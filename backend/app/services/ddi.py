@@ -186,7 +186,9 @@ class SnapshotSource(DDISource):
         self.version = str(d.get("version") or "")
         self.retrieved_at = d.get("retrieved_at")
         self.max_age_days = d.get("max_age_days")
-        self.exhaustive_pairs = bool(d.get("exhaustive_pairs", False))
+        # "Nothing listed" can only be relied on when the export says which version it is and how old it may get.
+        self.exhaustive_pairs = bool(d.get("exhaustive_pairs", False)
+                                     and self.version and self.retrieved_at and self.max_age_days)
         self._aliases = {normalize_name(k): normalize_name(v) for k, v in (d.get("aliases") or {}).items()}
         self._drugs = {normalize_name(x) for x in (d.get("drugs") or [])}
         for r in d["interactions"]:
@@ -292,7 +294,15 @@ class DDIChecker:
                 results.append(self._assess(s, old, a, b))
             pairs.append(self._combine(a, b, results))
 
-        unrec = [d for d in drugs if usable and not any(s.recognizes(d) for s, _ in usable)]
+        def known_to_any(drug: str) -> bool:
+            for s, _ in usable:
+                try:
+                    if s.recognizes(drug):
+                        return True
+                except Exception:          # already reported per pair as lookup_failed
+                    pass
+            return False
+        unrec = [d for d in drugs if usable and not known_to_any(d)]
         incomplete = [p for p in pairs if p.status not in _DEFINITIVE]
         if incomplete:
             counts: dict[str, int] = {}
@@ -333,6 +343,7 @@ class DDIChecker:
 
 
 _CACHE: dict[tuple, SnapshotSource] = {}
+_OPENFDA = None
 
 
 def get_default_checker() -> DDIChecker:
@@ -349,4 +360,10 @@ def get_default_checker() -> DDIChecker:
             _CACHE.clear()
             _CACHE[key] = SnapshotSource(path)
         sources.append(_CACHE[key])
+    if getattr(get_settings(), "openfda_enabled", False):
+        global _OPENFDA
+        if _OPENFDA is None:
+            from app.services.openfda import OpenFDALabelSource
+            _OPENFDA = OpenFDALabelSource()
+        sources.append(_OPENFDA)
     return DDIChecker(sources)

@@ -11,6 +11,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { friendlyMessage } from "@/lib/errors";
 
 type Ctx = {
   patientId: string;
@@ -24,8 +25,11 @@ type Ctx = {
   timeline: any[];
   chatHistory: any[];
   chatLoading: boolean;
-  error: string | null;
-  runAssessment: (payload: any) => Promise<any>;
+  patientError: string | null;
+  assessmentError: string | null;
+  sideError: string | null;
+  chatError: string | null;
+  runAssessment: (payload: any, onStep?: (step: any) => void) => Promise<any>;
   sendChatMessage: (message: string) => Promise<void>;
   refreshAll: () => Promise<void>;
 };
@@ -72,14 +76,18 @@ export function PatientProvider({ patientId, children }: { patientId: string; ch
   const [timeline, setTimeline] = useState<any[]>([]);
   const [chatHistory, setChatHistory] = useState<any[]>([]);
   const [chatLoading, setChatLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [patientError, setPatientError] = useState<string | null>(null);
+  const [assessmentError, setAssessmentError] = useState<string | null>(null);
+  const [sideError, setSideError] = useState<string | null>(null);
+  const [chatError, setChatError] = useState<string | null>(null);
 
   const loadCore = useCallback(async () => {
     setLoadingPatient(true);
+    setPatientError(null);
     try {
       setPatient(await api.getPatient(patientId));
     } catch (e: any) {
-      setError(e.message);
+      setPatientError(friendlyMessage(e.message));
     } finally {
       setLoadingPatient(false);
     }
@@ -87,6 +95,7 @@ export function PatientProvider({ patientId, children }: { patientId: string; ch
 
   const loadAssessments = useCallback(async () => {
     setLoadingWorkflow(true);
+    setAssessmentError(null);
     try {
       const history = await api.getSymptomAssessmentHistory(patientId);
       setAssessments(history || []);
@@ -99,28 +108,30 @@ export function PatientProvider({ patientId, children }: { patientId: string; ch
         setLatestWorkflow(null);
       }
     } catch (e: any) {
-      setError(e.message);
+      setAssessmentError(friendlyMessage(e.message));
     } finally {
       setLoadingWorkflow(false);
     }
   }, [patientId]);
 
   const loadSideData = useCallback(async () => {
+    setSideError(null);
     try {
       const [t, a] = await Promise.all([api.getTimeline(patientId), api.getPatientAlerts(patientId)]);
       setTimeline(t);
       setAlerts(a);
-    } catch {
-      // non-fatal: timeline/alerts are supplementary, not required for the
-      // main tabs to function
+    } catch (e: any) {
+      // The tabs still work without these, but the screen must not claim there are no alerts.
+      setSideError(friendlyMessage(e.message));
     }
   }, [patientId]);
 
   const loadChat = useCallback(async () => {
+    setChatError(null);
     try {
       setChatHistory((await api.getChatHistory(patientId)) || []);
-    } catch {
-      // non-fatal
+    } catch (e: any) {
+      setChatError(friendlyMessage(e.message));
     }
   }, [patientId]);
 
@@ -133,8 +144,8 @@ export function PatientProvider({ patientId, children }: { patientId: string; ch
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [patientId]);
 
-  async function runAssessment(payload: any) {
-    const result = await api.triggerSymptomAssessment(patientId, payload);
+  async function runAssessment(payload: any, onStep: (step: any) => void = () => {}) {
+    const result = await api.streamSymptomAssessment(patientId, payload, onStep);
     const assessmentRecord = result.assessment || {
       id: undefined,
       patient_id: patientId,
@@ -155,11 +166,11 @@ export function PatientProvider({ patientId, children }: { patientId: string; ch
     setChatHistory((prev) => [...prev, { role: "user", content: message, created_at: new Date().toISOString() }]);
     try {
       const result = await api.sendChat(patientId, message);
-      setChatHistory((prev) => [...prev, { role: "assistant", content: result.answer, created_at: new Date().toISOString(), is_emergency: !!result.is_emergency } as any]);
+      setChatHistory((prev) => [...prev, { role: "assistant", content: result.answer, created_at: new Date().toISOString(), is_emergency: !!result.is_emergency, citations: result.citations ?? [] } as any]);
     } catch (e: any) {
       setChatHistory((prev) => [
         ...prev,
-        { role: "assistant", content: `Something went wrong reaching the assistant: ${e.message}`, created_at: new Date().toISOString() },
+        { role: "assistant", content: `The assistant did not answer. ${friendlyMessage(e.message)}`, created_at: new Date().toISOString(), failed: true } as any,
       ]);
     } finally {
       setChatLoading(false);
@@ -180,7 +191,10 @@ export function PatientProvider({ patientId, children }: { patientId: string; ch
         timeline,
         chatHistory,
         chatLoading,
-        error,
+        patientError,
+        assessmentError,
+        sideError,
+        chatError,
         runAssessment,
         sendChatMessage,
         refreshAll,

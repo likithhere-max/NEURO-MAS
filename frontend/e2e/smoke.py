@@ -8,6 +8,7 @@ backend, Supabase, or any live integration.
 Usage:  npm run build && npx next start -p 3100 &   then   python3 e2e/smoke.py http://localhost:3100
 Exit code 0 only if every check passes.
 """
+import os
 import json
 import sys
 
@@ -57,7 +58,7 @@ def handler_factory(state):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(args=["--no-sandbox"])
+    browser = p.chromium.launch(args=["--no-sandbox"], executable_path=os.environ.get("CHROME_PATH") or None)
     page = browser.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))

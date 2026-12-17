@@ -1,0 +1,1346 @@
+{
+  "file": "symptom_sealed_v1.jsonl",
+  "file_sha256": "82c7061298081d5679b461ff7ba6a82874e26a722593b6df45fb726d9b6fef8a",
+  "reader_version": "2.0.0",
+  "reader_sha256": "c3eb65e792bcf7664dde1982889697f4e74d45f5592bd85c2a7bb584b4179fd9",
+  "readers": {
+    "legacy (previous release)": {
+      "sentences": 875,
+      "recall": {
+        "value": 0.23545706371191136,
+        "interval_95": [
+          0.20355096248469864,
+          0.26639470013947
+        ],
+        "of": 722
+      },
+      "precision": {
+        "value": 0.6227106227106227,
+        "interval_95": [
+          0.5601503759398496,
+          0.6825396825396826
+        ],
+        "of": 273
+      },
+      "f1": 0.3417085427135678,
+      "non_present_not_taken_as_present": {
+        "value": 0.3382352941176471,
+        "interval_95": [
+          0.27512896825396826,
+          0.4047721674876847
+        ],
+        "of": 204
+      },
+      "false_alarm_on_sentences_with_no_current_symptom": {
+        "value": 0.2842465753424658,
+        "interval_95": [
+          0.23370980015218873,
+          0.3345070422535211
+        ],
+        "of": 292
+      },
+      "no_symptom_read_share": 0.7188571428571429,
+      "no_symptom_read_when_one_was_there": {
+        "value": 0.7204116638078902,
+        "interval_95": [
+          0.6832496336809105,
+          0.7572206567762084
+        ],
+        "of": 583
+      },
+      "by_symptom": {
+        "action_tremor": {
+          "recall": 0.2857142857142857,
+          "precision": 0.8888888888888888,
+          "support": 28
+        },
+        "balance_problem": {
+          "recall": 0.1935483870967742,
+          "precision": 0.6,
+          "support": 31
+        },
+        "blurred_vision": {
+          "recall": 0.14285714285714285,
+          "precision": 0.36363636363636365,
+          "support": 28
+        },
+        "coordination_change": {
+          "recall": 0.2222222222222222,
+          "precision": 0.6,
+          "support": 27
+        },
+        "dizziness": {
+          "recall": 0.24242424242424243,
+          "precision": 0.6153846153846154,
+          "support": 33
+        },
+        "falls": {
+          "recall": 0.15625,
+          "precision": 0.3333333333333333,
+          "support": 32
+        },
+        "fatigue": {
+          "recall": 0.39473684210526316,
+          "precision": 0.8823529411764706,
+          "support": 38
+        },
+        "handwriting_change": {
+          "recall": 0.2,
+          "precision": 0.6,
+          "support": 30
+        },
+        "headache": {
+          "recall": 0.4,
+          "precision": 0.5714285714285714,
+          "support": 40
+        },
+        "light_sensitivity": {
+          "recall": 0.21428571428571427,
+          "precision": 0.6666666666666666,
+          "support": 28
+        },
+        "low_mood": {
+          "recall": 0.06666666666666667,
+          "precision": 0.5,
+          "support": 30
+        },
+        "memory_complaint": {
+          "recall": 0.3870967741935484,
+          "precision": 0.5217391304347826,
+          "support": 31
+        },
+        "nausea": {
+          "recall": 0.3870967741935484,
+          "precision": 0.8,
+          "support": 31
+        },
+        "neck_pain": {
+          "recall": 0.32142857142857145,
+          "precision": 0.75,
+          "support": 28
+        },
+        "numbness": {
+          "recall": 0.5161290322580645,
+          "precision": 0.8,
+          "support": 31
+        },
+        "palpitations": {
+          "recall": 0.0967741935483871,
+          "precision": 0.3,
+          "support": 31
+        },
+        "rest_tremor": {
+          "recall": 0.16129032258064516,
+          "precision": 0.7142857142857143,
+          "support": 31
+        },
+        "sleep_problem": {
+          "recall": 0.0625,
+          "precision": 0.4,
+          "support": 32
+        },
+        "slowness": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "support": 30
+        },
+        "speech_change": {
+          "recall": 0.13793103448275862,
+          "precision": 0.4,
+          "support": 29
+        },
+        "stiffness": {
+          "recall": 0.5483870967741935,
+          "precision": 0.7083333333333334,
+          "support": 31
+        },
+        "unspecified_tremor": {
+          "recall": 0.0,
+          "precision": null,
+          "support": 12
+        },
+        "walking_difficulty": {
+          "recall": 0.1935483870967742,
+          "precision": 0.75,
+          "support": 31
+        },
+        "word_finding": {
+          "recall": 0.06896551724137931,
+          "precision": 1.0,
+          "support": 29
+        }
+      },
+      "by_category": {
+        "ambiguous": {
+          "sentences": 52,
+          "recall": null,
+          "precision": null,
+          "sentences_with_a_false_symptom": 0.0
+        },
+        "context": {
+          "sentences": 94,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.6063829787234043
+        },
+        "indirect": {
+          "sentences": 64,
+          "recall": 0.046875,
+          "precision": 0.6,
+          "sentences_with_a_false_symptom": 0.03125
+        },
+        "informal": {
+          "sentences": 101,
+          "recall": 0.22857142857142856,
+          "precision": 1.0,
+          "sentences_with_a_false_symptom": 0.0
+        },
+        "misspelled": {
+          "sentences": 82,
+          "recall": 0.10256410256410256,
+          "precision": 0.6666666666666666,
+          "sentences_with_a_false_symptom": 0.04878048780487805
+        },
+        "multi": {
+          "sentences": 118,
+          "recall": 0.357429718875502,
+          "precision": 0.9270833333333334,
+          "sentences_with_a_false_symptom": 0.059322033898305086
+        },
+        "negation": {
+          "sentences": 81,
+          "recall": 0.3333333333333333,
+          "precision": 0.15625,
+          "sentences_with_a_false_symptom": 0.30864197530864196
+        },
+        "out_of_scope": {
+          "sentences": 72,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.027777777777777776
+        },
+        "plain": {
+          "sentences": 211,
+          "recall": 0.1943127962085308,
+          "precision": 0.9111111111111111,
+          "sentences_with_a_false_symptom": 0.018957345971563982
+        }
+      }
+    },
+    "final": {
+      "sentences": 875,
+      "recall": {
+        "value": 0.5983379501385041,
+        "interval_95": [
+          0.5618108529819695,
+          0.6355697112504494
+        ],
+        "of": 722
+      },
+      "precision": {
+        "value": 0.8554455445544554,
+        "interval_95": [
+          0.8247587235311662,
+          0.8864097363083164
+        ],
+        "of": 505
+      },
+      "f1": 0.7041564792176038,
+      "non_present_not_taken_as_present": {
+        "value": 0.6274509803921569,
+        "interval_95": [
+          0.560742424877415,
+          0.693143377569607
+        ],
+        "of": 204
+      },
+      "false_alarm_on_sentences_with_no_current_symptom": {
+        "value": 0.1541095890410959,
+        "interval_95": [
+          0.11378515529469309,
+          0.1940448762896924
+        ],
+        "of": 292
+      },
+      "no_symptom_read_share": 0.5268571428571428,
+      "no_symptom_read_when_one_was_there": {
+        "value": 0.3670668953687822,
+        "interval_95": [
+          0.32748619727507494,
+          0.40492328709541825
+        ],
+        "of": 583
+      },
+      "by_symptom": {
+        "action_tremor": {
+          "recall": 0.7142857142857143,
+          "precision": 1.0,
+          "support": 28
+        },
+        "balance_problem": {
+          "recall": 0.5161290322580645,
+          "precision": 0.8888888888888888,
+          "support": 31
+        },
+        "blurred_vision": {
+          "recall": 0.5714285714285714,
+          "precision": 0.8,
+          "support": 28
+        },
+        "coordination_change": {
+          "recall": 0.5925925925925926,
+          "precision": 0.8421052631578947,
+          "support": 27
+        },
+        "dizziness": {
+          "recall": 0.6666666666666666,
+          "precision": 0.9166666666666666,
+          "support": 33
+        },
+        "falls": {
+          "recall": 0.40625,
+          "precision": 0.8125,
+          "support": 32
+        },
+        "fatigue": {
+          "recall": 0.6578947368421053,
+          "precision": 0.9259259259259259,
+          "support": 38
+        },
+        "handwriting_change": {
+          "recall": 0.3,
+          "precision": 0.8181818181818182,
+          "support": 30
+        },
+        "headache": {
+          "recall": 0.725,
+          "precision": 0.8787878787878788,
+          "support": 40
+        },
+        "light_sensitivity": {
+          "recall": 0.4642857142857143,
+          "precision": 0.9285714285714286,
+          "support": 28
+        },
+        "low_mood": {
+          "recall": 0.5333333333333333,
+          "precision": 0.9411764705882353,
+          "support": 30
+        },
+        "memory_complaint": {
+          "recall": 0.6129032258064516,
+          "precision": 0.7307692307692307,
+          "support": 31
+        },
+        "nausea": {
+          "recall": 0.7419354838709677,
+          "precision": 0.9583333333333334,
+          "support": 31
+        },
+        "neck_pain": {
+          "recall": 0.6785714285714286,
+          "precision": 0.9047619047619048,
+          "support": 28
+        },
+        "numbness": {
+          "recall": 0.7096774193548387,
+          "precision": 0.9565217391304348,
+          "support": 31
+        },
+        "palpitations": {
+          "recall": 0.6451612903225806,
+          "precision": 0.8695652173913043,
+          "support": 31
+        },
+        "rest_tremor": {
+          "recall": 0.6129032258064516,
+          "precision": 0.8636363636363636,
+          "support": 31
+        },
+        "sleep_problem": {
+          "recall": 0.5,
+          "precision": 0.8888888888888888,
+          "support": 32
+        },
+        "slowness": {
+          "recall": 0.5,
+          "precision": 0.75,
+          "support": 30
+        },
+        "speech_change": {
+          "recall": 0.5172413793103449,
+          "precision": 0.7142857142857143,
+          "support": 29
+        },
+        "stiffness": {
+          "recall": 0.8064516129032258,
+          "precision": 0.8620689655172413,
+          "support": 31
+        },
+        "unspecified_tremor": {
+          "recall": 0.75,
+          "precision": 0.5294117647058824,
+          "support": 12
+        },
+        "walking_difficulty": {
+          "recall": 0.5806451612903226,
+          "precision": 0.8181818181818182,
+          "support": 31
+        },
+        "word_finding": {
+          "recall": 0.5862068965517241,
+          "precision": 0.85,
+          "support": 29
+        }
+      },
+      "by_category": {
+        "ambiguous": {
+          "sentences": 52,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.019230769230769232
+        },
+        "context": {
+          "sentences": 94,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.3191489361702128
+        },
+        "indirect": {
+          "sentences": 64,
+          "recall": 0.140625,
+          "precision": 0.75,
+          "sentences_with_a_false_symptom": 0.046875
+        },
+        "informal": {
+          "sentences": 101,
+          "recall": 0.5238095238095238,
+          "precision": 0.9482758620689655,
+          "sentences_with_a_false_symptom": 0.0297029702970297
+        },
+        "misspelled": {
+          "sentences": 82,
+          "recall": 0.6410256410256411,
+          "precision": 0.9433962264150944,
+          "sentences_with_a_false_symptom": 0.024390243902439025
+        },
+        "multi": {
+          "sentences": 118,
+          "recall": 0.6947791164658634,
+          "precision": 0.9301075268817204,
+          "sentences_with_a_false_symptom": 0.1016949152542373
+        },
+        "negation": {
+          "sentences": 81,
+          "recall": 0.8,
+          "precision": 0.5217391304347826,
+          "sentences_with_a_false_symptom": 0.13580246913580246
+        },
+        "out_of_scope": {
+          "sentences": 72,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.041666666666666664
+        },
+        "plain": {
+          "sentences": 211,
+          "recall": 0.6303317535545023,
+          "precision": 0.9568345323741008,
+          "sentences_with_a_false_symptom": 0.02843601895734597
+        }
+      }
+    },
+    "without spelling correction": {
+      "sentences": 875,
+      "recall": {
+        "value": 0.5457063711911357,
+        "interval_95": [
+          0.5071017697334534,
+          0.5833333333333334
+        ],
+        "of": 722
+      },
+      "precision": {
+        "value": 0.8454935622317596,
+        "interval_95": [
+          0.8120922433643325,
+          0.8787912759885854
+        ],
+        "of": 466
+      },
+      "f1": 0.6632996632996634,
+      "non_present_not_taken_as_present": {
+        "value": 0.6225490196078431,
+        "interval_95": [
+          0.5555555555555556,
+          0.690364487937621
+        ],
+        "of": 204
+      },
+      "false_alarm_on_sentences_with_no_current_symptom": {
+        "value": 0.1541095890410959,
+        "interval_95": [
+          0.11378515529469309,
+          0.1940448762896924
+        ],
+        "of": 292
+      },
+      "no_symptom_read_share": 0.5634285714285714,
+      "no_symptom_read_when_one_was_there": {
+        "value": 0.4219554030874786,
+        "interval_95": [
+          0.3821428571428571,
+          0.4624787303664922
+        ],
+        "of": 583
+      },
+      "by_symptom": {
+        "action_tremor": {
+          "recall": 0.6785714285714286,
+          "precision": 1.0,
+          "support": 28
+        },
+        "balance_problem": {
+          "recall": 0.41935483870967744,
+          "precision": 0.8666666666666667,
+          "support": 31
+        },
+        "blurred_vision": {
+          "recall": 0.5714285714285714,
+          "precision": 0.8,
+          "support": 28
+        },
+        "coordination_change": {
+          "recall": 0.5555555555555556,
+          "precision": 0.8333333333333334,
+          "support": 27
+        },
+        "dizziness": {
+          "recall": 0.6060606060606061,
+          "precision": 0.9090909090909091,
+          "support": 33
+        },
+        "falls": {
+          "recall": 0.40625,
+          "precision": 0.8666666666666667,
+          "support": 32
+        },
+        "fatigue": {
+          "recall": 0.5526315789473685,
+          "precision": 0.9130434782608695,
+          "support": 38
+        },
+        "handwriting_change": {
+          "recall": 0.23333333333333334,
+          "precision": 0.7777777777777778,
+          "support": 30
+        },
+        "headache": {
+          "recall": 0.65,
+          "precision": 0.8666666666666667,
+          "support": 40
+        },
+        "light_sensitivity": {
+          "recall": 0.42857142857142855,
+          "precision": 0.9230769230769231,
+          "support": 28
+        },
+        "low_mood": {
+          "recall": 0.4666666666666667,
+          "precision": 0.9333333333333333,
+          "support": 30
+        },
+        "memory_complaint": {
+          "recall": 0.5806451612903226,
+          "precision": 0.72,
+          "support": 31
+        },
+        "nausea": {
+          "recall": 0.7096774193548387,
+          "precision": 0.9565217391304348,
+          "support": 31
+        },
+        "neck_pain": {
+          "recall": 0.6785714285714286,
+          "precision": 0.9047619047619048,
+          "support": 28
+        },
+        "numbness": {
+          "recall": 0.6774193548387096,
+          "precision": 0.9545454545454546,
+          "support": 31
+        },
+        "palpitations": {
+          "recall": 0.6129032258064516,
+          "precision": 0.8636363636363636,
+          "support": 31
+        },
+        "rest_tremor": {
+          "recall": 0.5806451612903226,
+          "precision": 0.8571428571428571,
+          "support": 31
+        },
+        "sleep_problem": {
+          "recall": 0.375,
+          "precision": 0.8571428571428571,
+          "support": 32
+        },
+        "slowness": {
+          "recall": 0.4666666666666667,
+          "precision": 0.7368421052631579,
+          "support": 30
+        },
+        "speech_change": {
+          "recall": 0.4827586206896552,
+          "precision": 0.7,
+          "support": 29
+        },
+        "stiffness": {
+          "recall": 0.7096774193548387,
+          "precision": 0.8461538461538461,
+          "support": 31
+        },
+        "unspecified_tremor": {
+          "recall": 0.6666666666666666,
+          "precision": 0.47058823529411764,
+          "support": 12
+        },
+        "walking_difficulty": {
+          "recall": 0.5161290322580645,
+          "precision": 0.8421052631578947,
+          "support": 31
+        },
+        "word_finding": {
+          "recall": 0.5172413793103449,
+          "precision": 0.8333333333333334,
+          "support": 29
+        }
+      },
+      "by_category": {
+        "ambiguous": {
+          "sentences": 52,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.019230769230769232
+        },
+        "context": {
+          "sentences": 94,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.3191489361702128
+        },
+        "indirect": {
+          "sentences": 64,
+          "recall": 0.140625,
+          "precision": 0.8181818181818182,
+          "sentences_with_a_false_symptom": 0.03125
+        },
+        "informal": {
+          "sentences": 101,
+          "recall": 0.5047619047619047,
+          "precision": 0.9464285714285714,
+          "sentences_with_a_false_symptom": 0.0297029702970297
+        },
+        "misspelled": {
+          "sentences": 82,
+          "recall": 0.19230769230769232,
+          "precision": 0.8333333333333334,
+          "sentences_with_a_false_symptom": 0.036585365853658534
+        },
+        "multi": {
+          "sentences": 118,
+          "recall": 0.6907630522088354,
+          "precision": 0.9297297297297298,
+          "sentences_with_a_false_symptom": 0.1016949152542373
+        },
+        "negation": {
+          "sentences": 81,
+          "recall": 0.8,
+          "precision": 0.5217391304347826,
+          "sentences_with_a_false_symptom": 0.13580246913580246
+        },
+        "out_of_scope": {
+          "sentences": 72,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.041666666666666664
+        },
+        "plain": {
+          "sentences": 211,
+          "recall": 0.6303317535545023,
+          "precision": 0.9568345323741008,
+          "sentences_with_a_false_symptom": 0.02843601895734597
+        }
+      }
+    },
+    "without context status": {
+      "sentences": 875,
+      "recall": {
+        "value": 0.631578947368421,
+        "interval_95": [
+          0.5968655348318188,
+          0.6666666666666666
+        ],
+        "of": 722
+      },
+      "precision": {
+        "value": 0.7037037037037037,
+        "interval_95": [
+          0.6676642303628038,
+          0.7401462727742973
+        ],
+        "of": 648
+      },
+      "f1": 0.6656934306569343,
+      "non_present_not_taken_as_present": {
+        "value": 0.08333333333333333,
+        "interval_95": [
+          0.04812705676676265,
+          0.125
+        ],
+        "of": 204
+      },
+      "false_alarm_on_sentences_with_no_current_symptom": {
+        "value": 0.4863013698630137,
+        "interval_95": [
+          0.43102250957854404,
+          0.5431318523455995
+        ],
+        "of": 292
+      },
+      "no_symptom_read_share": 0.38857142857142857,
+      "no_symptom_read_when_one_was_there": {
+        "value": 0.3259005145797599,
+        "interval_95": [
+          0.28813115626941166,
+          0.3625476010772424
+        ],
+        "of": 583
+      },
+      "by_symptom": {
+        "action_tremor": {
+          "recall": 0.8214285714285714,
+          "precision": 0.8214285714285714,
+          "support": 28
+        },
+        "balance_problem": {
+          "recall": 0.5483870967741935,
+          "precision": 0.7727272727272727,
+          "support": 31
+        },
+        "blurred_vision": {
+          "recall": 0.6071428571428571,
+          "precision": 0.6296296296296297,
+          "support": 28
+        },
+        "coordination_change": {
+          "recall": 0.5925925925925926,
+          "precision": 0.7272727272727273,
+          "support": 27
+        },
+        "dizziness": {
+          "recall": 0.6666666666666666,
+          "precision": 0.6285714285714286,
+          "support": 33
+        },
+        "falls": {
+          "recall": 0.40625,
+          "precision": 0.5652173913043478,
+          "support": 32
+        },
+        "fatigue": {
+          "recall": 0.6842105263157895,
+          "precision": 0.8666666666666667,
+          "support": 38
+        },
+        "handwriting_change": {
+          "recall": 0.4,
+          "precision": 0.7058823529411765,
+          "support": 30
+        },
+        "headache": {
+          "recall": 0.75,
+          "precision": 0.6666666666666666,
+          "support": 40
+        },
+        "light_sensitivity": {
+          "recall": 0.5,
+          "precision": 0.8235294117647058,
+          "support": 28
+        },
+        "low_mood": {
+          "recall": 0.5666666666666667,
+          "precision": 0.7391304347826086,
+          "support": 30
+        },
+        "memory_complaint": {
+          "recall": 0.6451612903225806,
+          "precision": 0.5714285714285714,
+          "support": 31
+        },
+        "nausea": {
+          "recall": 0.7419354838709677,
+          "precision": 0.7419354838709677,
+          "support": 31
+        },
+        "neck_pain": {
+          "recall": 0.6785714285714286,
+          "precision": 0.76,
+          "support": 28
+        },
+        "numbness": {
+          "recall": 0.7419354838709677,
+          "precision": 0.7419354838709677,
+          "support": 31
+        },
+        "palpitations": {
+          "recall": 0.6451612903225806,
+          "precision": 0.6451612903225806,
+          "support": 31
+        },
+        "rest_tremor": {
+          "recall": 0.6129032258064516,
+          "precision": 0.7916666666666666,
+          "support": 31
+        },
+        "sleep_problem": {
+          "recall": 0.5,
+          "precision": 0.7272727272727273,
+          "support": 32
+        },
+        "slowness": {
+          "recall": 0.5666666666666667,
+          "precision": 0.7083333333333334,
+          "support": 30
+        },
+        "speech_change": {
+          "recall": 0.6896551724137931,
+          "precision": 0.6896551724137931,
+          "support": 29
+        },
+        "stiffness": {
+          "recall": 0.8064516129032258,
+          "precision": 0.7142857142857143,
+          "support": 31
+        },
+        "unspecified_tremor": {
+          "recall": 0.75,
+          "precision": 0.4090909090909091,
+          "support": 12
+        },
+        "walking_difficulty": {
+          "recall": 0.6451612903225806,
+          "precision": 0.7692307692307693,
+          "support": 31
+        },
+        "word_finding": {
+          "recall": 0.6206896551724138,
+          "precision": 0.75,
+          "support": 29
+        }
+      },
+      "by_category": {
+        "ambiguous": {
+          "sentences": 52,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.019230769230769232
+        },
+        "context": {
+          "sentences": 94,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.8617021276595744
+        },
+        "indirect": {
+          "sentences": 64,
+          "recall": 0.15625,
+          "precision": 0.7142857142857143,
+          "sentences_with_a_false_symptom": 0.0625
+        },
+        "informal": {
+          "sentences": 101,
+          "recall": 0.5333333333333333,
+          "precision": 0.9333333333333333,
+          "sentences_with_a_false_symptom": 0.039603960396039604
+        },
+        "misspelled": {
+          "sentences": 82,
+          "recall": 0.6666666666666666,
+          "precision": 0.8524590163934426,
+          "sentences_with_a_false_symptom": 0.0975609756097561
+        },
+        "multi": {
+          "sentences": 118,
+          "recall": 0.7389558232931727,
+          "precision": 0.9154228855721394,
+          "sentences_with_a_false_symptom": 0.13559322033898305
+        },
+        "negation": {
+          "sentences": 81,
+          "recall": 0.9333333333333333,
+          "precision": 0.1794871794871795,
+          "sentences_with_a_false_symptom": 0.7530864197530864
+        },
+        "out_of_scope": {
+          "sentences": 72,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.041666666666666664
+        },
+        "plain": {
+          "sentences": 211,
+          "recall": 0.6635071090047393,
+          "precision": 0.9523809523809523,
+          "sentences_with_a_false_symptom": 0.03317535545023697
+        }
+      }
+    },
+    "learned classifier only": {
+      "sentences": 875,
+      "recall": {
+        "value": 0.5775623268698061,
+        "interval_95": [
+          0.5405008617615595,
+          0.6111924917188075
+        ],
+        "of": 722
+      },
+      "precision": {
+        "value": 0.5728021978021978,
+        "interval_95": [
+          0.5353791468334591,
+          0.6093780920184696
+        ],
+        "of": 728
+      },
+      "f1": 0.5751724137931035,
+      "non_present_not_taken_as_present": {
+        "value": 0.10294117647058823,
+        "interval_95": [
+          0.06310679611650485,
+          0.1457286432160804
+        ],
+        "of": 204
+      },
+      "false_alarm_on_sentences_with_no_current_symptom": {
+        "value": 0.613013698630137,
+        "interval_95": [
+          0.5586357799405245,
+          0.6690123811779033
+        ],
+        "of": 292
+      },
+      "no_symptom_read_share": 0.31314285714285717,
+      "no_symptom_read_when_one_was_there": {
+        "value": 0.27615780445969124,
+        "interval_95": [
+          0.24107568291302608,
+          0.3155174572563468
+        ],
+        "of": 583
+      },
+      "by_symptom": {
+        "action_tremor": {
+          "recall": 0.75,
+          "precision": 0.5384615384615384,
+          "support": 28
+        },
+        "balance_problem": {
+          "recall": 0.3225806451612903,
+          "precision": 0.5882352941176471,
+          "support": 31
+        },
+        "blurred_vision": {
+          "recall": 0.5714285714285714,
+          "precision": 0.5714285714285714,
+          "support": 28
+        },
+        "coordination_change": {
+          "recall": 0.5185185185185185,
+          "precision": 0.6086956521739131,
+          "support": 27
+        },
+        "dizziness": {
+          "recall": 0.2727272727272727,
+          "precision": 0.42857142857142855,
+          "support": 33
+        },
+        "falls": {
+          "recall": 0.5625,
+          "precision": 0.4864864864864865,
+          "support": 32
+        },
+        "fatigue": {
+          "recall": 0.5263157894736842,
+          "precision": 0.7692307692307693,
+          "support": 38
+        },
+        "handwriting_change": {
+          "recall": 0.6666666666666666,
+          "precision": 0.6451612903225806,
+          "support": 30
+        },
+        "headache": {
+          "recall": 0.6,
+          "precision": 0.5714285714285714,
+          "support": 40
+        },
+        "light_sensitivity": {
+          "recall": 0.5714285714285714,
+          "precision": 0.6956521739130435,
+          "support": 28
+        },
+        "low_mood": {
+          "recall": 0.3333333333333333,
+          "precision": 0.35714285714285715,
+          "support": 30
+        },
+        "memory_complaint": {
+          "recall": 0.4838709677419355,
+          "precision": 0.39473684210526316,
+          "support": 31
+        },
+        "nausea": {
+          "recall": 0.4838709677419355,
+          "precision": 0.7142857142857143,
+          "support": 31
+        },
+        "neck_pain": {
+          "recall": 0.7857142857142857,
+          "precision": 0.7096774193548387,
+          "support": 28
+        },
+        "numbness": {
+          "recall": 0.7096774193548387,
+          "precision": 0.5,
+          "support": 31
+        },
+        "palpitations": {
+          "recall": 0.7096774193548387,
+          "precision": 0.6285714285714286,
+          "support": 31
+        },
+        "rest_tremor": {
+          "recall": 0.9032258064516129,
+          "precision": 0.5185185185185185,
+          "support": 31
+        },
+        "sleep_problem": {
+          "recall": 0.65625,
+          "precision": 0.6,
+          "support": 32
+        },
+        "slowness": {
+          "recall": 0.5,
+          "precision": 0.5555555555555556,
+          "support": 30
+        },
+        "speech_change": {
+          "recall": 0.5862068965517241,
+          "precision": 0.6538461538461539,
+          "support": 29
+        },
+        "stiffness": {
+          "recall": 0.5806451612903226,
+          "precision": 0.6,
+          "support": 31
+        },
+        "unspecified_tremor": {
+          "recall": 0.0,
+          "precision": null,
+          "support": 12
+        },
+        "walking_difficulty": {
+          "recall": 0.6774193548387096,
+          "precision": 0.5675675675675675,
+          "support": 31
+        },
+        "word_finding": {
+          "recall": 0.7931034482758621,
+          "precision": 0.6571428571428571,
+          "support": 29
+        }
+      },
+      "by_category": {
+        "ambiguous": {
+          "sentences": 52,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.36538461538461536
+        },
+        "context": {
+          "sentences": 94,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.8829787234042553
+        },
+        "indirect": {
+          "sentences": 64,
+          "recall": 0.28125,
+          "precision": 0.72,
+          "sentences_with_a_false_symptom": 0.09375
+        },
+        "informal": {
+          "sentences": 101,
+          "recall": 0.6190476190476191,
+          "precision": 0.7831325301204819,
+          "sentences_with_a_false_symptom": 0.1485148514851485
+        },
+        "misspelled": {
+          "sentences": 82,
+          "recall": 0.6282051282051282,
+          "precision": 0.7777777777777778,
+          "sentences_with_a_false_symptom": 0.17073170731707318
+        },
+        "multi": {
+          "sentences": 118,
+          "recall": 0.5742971887550201,
+          "precision": 0.8461538461538461,
+          "sentences_with_a_false_symptom": 0.1864406779661017
+        },
+        "negation": {
+          "sentences": 81,
+          "recall": 0.8,
+          "precision": 0.14285714285714285,
+          "sentences_with_a_false_symptom": 0.8148148148148148
+        },
+        "out_of_scope": {
+          "sentences": 72,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.2222222222222222
+        },
+        "plain": {
+          "sentences": 211,
+          "recall": 0.6161137440758294,
+          "precision": 0.7558139534883721,
+          "sentences_with_a_false_symptom": 0.1943127962085308
+        }
+      }
+    },
+    "final + classifier when nothing was read": {
+      "sentences": 875,
+      "recall": {
+        "value": 0.6523545706371191,
+        "interval_95": [
+          0.6175191917700718,
+          0.6884647014352575
+        ],
+        "of": 722
+      },
+      "precision": {
+        "value": 0.8321554770318021,
+        "interval_95": [
+          0.7999912891986063,
+          0.8639476272436685
+        ],
+        "of": 566
+      },
+      "f1": 0.7313664596273292,
+      "non_present_not_taken_as_present": {
+        "value": 0.6078431372549019,
+        "interval_95": [
+          0.5404010483986788,
+          0.6761483774310266
+        ],
+        "of": 204
+      },
+      "false_alarm_on_sentences_with_no_current_symptom": {
+        "value": 0.22602739726027396,
+        "interval_95": [
+          0.1793809315040231,
+          0.2724506578947367
+        ],
+        "of": 292
+      },
+      "no_symptom_read_share": 0.45714285714285713,
+      "no_symptom_read_when_one_was_there": {
+        "value": 0.29845626072041165,
+        "interval_95": [
+          0.2618617990094264,
+          0.33505176895821087
+        ],
+        "of": 583
+      },
+      "by_symptom": {
+        "action_tremor": {
+          "recall": 0.7857142857142857,
+          "precision": 1.0,
+          "support": 28
+        },
+        "balance_problem": {
+          "recall": 0.5161290322580645,
+          "precision": 0.8888888888888888,
+          "support": 31
+        },
+        "blurred_vision": {
+          "recall": 0.6071428571428571,
+          "precision": 0.8095238095238095,
+          "support": 28
+        },
+        "coordination_change": {
+          "recall": 0.5925925925925926,
+          "precision": 0.8,
+          "support": 27
+        },
+        "dizziness": {
+          "recall": 0.696969696969697,
+          "precision": 0.92,
+          "support": 33
+        },
+        "falls": {
+          "recall": 0.4375,
+          "precision": 0.6666666666666666,
+          "support": 32
+        },
+        "fatigue": {
+          "recall": 0.6842105263157895,
+          "precision": 0.896551724137931,
+          "support": 38
+        },
+        "handwriting_change": {
+          "recall": 0.4666666666666667,
+          "precision": 0.7777777777777778,
+          "support": 30
+        },
+        "headache": {
+          "recall": 0.775,
+          "precision": 0.8857142857142857,
+          "support": 40
+        },
+        "light_sensitivity": {
+          "recall": 0.5357142857142857,
+          "precision": 0.9375,
+          "support": 28
+        },
+        "low_mood": {
+          "recall": 0.6,
+          "precision": 0.9473684210526315,
+          "support": 30
+        },
+        "memory_complaint": {
+          "recall": 0.6451612903225806,
+          "precision": 0.6896551724137931,
+          "support": 31
+        },
+        "nausea": {
+          "recall": 0.7419354838709677,
+          "precision": 0.9583333333333334,
+          "support": 31
+        },
+        "neck_pain": {
+          "recall": 0.75,
+          "precision": 0.9130434782608695,
+          "support": 28
+        },
+        "numbness": {
+          "recall": 0.7096774193548387,
+          "precision": 0.8461538461538461,
+          "support": 31
+        },
+        "palpitations": {
+          "recall": 0.7096774193548387,
+          "precision": 0.88,
+          "support": 31
+        },
+        "rest_tremor": {
+          "recall": 0.6451612903225806,
+          "precision": 0.8333333333333334,
+          "support": 31
+        },
+        "sleep_problem": {
+          "recall": 0.625,
+          "precision": 0.8,
+          "support": 32
+        },
+        "slowness": {
+          "recall": 0.6333333333333333,
+          "precision": 0.7916666666666666,
+          "support": 30
+        },
+        "speech_change": {
+          "recall": 0.5172413793103449,
+          "precision": 0.6521739130434783,
+          "support": 29
+        },
+        "stiffness": {
+          "recall": 0.8387096774193549,
+          "precision": 0.8387096774193549,
+          "support": 31
+        },
+        "unspecified_tremor": {
+          "recall": 0.75,
+          "precision": 0.5294117647058824,
+          "support": 12
+        },
+        "walking_difficulty": {
+          "recall": 0.7096774193548387,
+          "precision": 0.8461538461538461,
+          "support": 31
+        },
+        "word_finding": {
+          "recall": 0.6896551724137931,
+          "precision": 0.8,
+          "support": 29
+        }
+      },
+      "by_category": {
+        "ambiguous": {
+          "sentences": 52,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.1346153846153846
+        },
+        "context": {
+          "sentences": 94,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.3617021276595745
+        },
+        "indirect": {
+          "sentences": 64,
+          "recall": 0.171875,
+          "precision": 0.7857142857142857,
+          "sentences_with_a_false_symptom": 0.046875
+        },
+        "informal": {
+          "sentences": 101,
+          "recall": 0.6666666666666666,
+          "precision": 0.958904109589041,
+          "sentences_with_a_false_symptom": 0.0297029702970297
+        },
+        "misspelled": {
+          "sentences": 82,
+          "recall": 0.7435897435897436,
+          "precision": 0.9354838709677419,
+          "sentences_with_a_false_symptom": 0.036585365853658534
+        },
+        "multi": {
+          "sentences": 118,
+          "recall": 0.7028112449799196,
+          "precision": 0.9308510638297872,
+          "sentences_with_a_false_symptom": 0.1016949152542373
+        },
+        "negation": {
+          "sentences": 81,
+          "recall": 0.8,
+          "precision": 0.4,
+          "sentences_with_a_false_symptom": 0.2222222222222222
+        },
+        "out_of_scope": {
+          "sentences": 72,
+          "recall": null,
+          "precision": 0.0,
+          "sentences_with_a_false_symptom": 0.09722222222222222
+        },
+        "plain": {
+          "sentences": 211,
+          "recall": 0.6872037914691943,
+          "precision": 0.9602649006622517,
+          "sentences_with_a_false_symptom": 0.02843601895734597
+        }
+      }
+    }
+  }
+}

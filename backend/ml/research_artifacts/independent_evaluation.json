@@ -1,0 +1,194 @@
+{
+  "label": "SYNTHETIC / RESEARCH / DEMONSTRATION",
+  "created": "2026-12-13T07:48:22+00:00",
+  "seed": 8101,
+  "limitation": "Synthetic, and written by the author of the training simulator: a stress test, not independent or clinical validation. The symptom reader's phrase lists cover some of this wording; see symptom_reader_evaluation_v2.json for wording it never saw.",
+  "symptom_pattern": {
+    "new_wording": {
+      "cases": 1500,
+      "answered_share": 0.6133333333333333,
+      "accuracy_when_answered": 0.8619565217391304,
+      "symptom_recall_of_text_extraction": 0.9363831308077198,
+      "symptom_precision_of_text_extraction": 0.9939301972685888
+    },
+    "new_wording_with_typos": {
+      "cases": 800,
+      "answered_share": 0.44,
+      "accuracy_when_answered": 0.7613636363636364,
+      "symptom_recall_of_text_extraction": 0.6752783964365257,
+      "symptom_precision_of_text_extraction": 0.9717948717948718
+    },
+    "only_two_symptoms_mentioned": {
+      "cases": 800,
+      "answered_share": 0.45875,
+      "accuracy_when_answered": 0.7057220708446866,
+      "symptom_recall_of_text_extraction": 0.9316901408450704,
+      "symptom_precision_of_text_extraction": 0.9924981245311327
+    },
+    "two_patterns_mixed": {
+      "cases": 800,
+      "answered_share": 0.73375,
+      "accuracy_when_answered": 0.82793867120954,
+      "symptom_recall_of_text_extraction": 0.9290890269151139,
+      "symptom_precision_of_text_extraction": 0.9919867366675877
+    },
+    "unrelated_symptoms_combined": {
+      "cases": 400,
+      "abstained_share": 0.6225,
+      "answered_anyway": [
+        {
+          "text": "To be frank, I feel unsteady on stairs, plus I have been so tired. Also my toes feel dead, plus my nights are broken.",
+          "answered": "peripheral_sensory",
+          "score": 0.935
+        },
+        {
+          "text": "My daughter made me come. my hand shakes when I lift a spoon. On top of that I need to hold the wall. my head swims. I ask the same question again and again.",
+          "answered": "balance_dizziness",
+          "score": 0.547
+        },
+        {
+          "text": "my head swims and I am worn out all the time. I keep getting migraines. Nothing like falls.",
+          "answered": "general_medical",
+          "score": 0.474
+        },
+        {
+          "text": "Honestly my hand shakes when I lift a spoon. I am worn out all the time.",
+          "answered": "action_tremor",
+          "score": 0.585
+        },
+        {
+          "text": "To be frank, the room seems to tilt. Also I have been so tired and I keep getting migraines.",
+          "answered": "general_medical",
+          "score": 0.502
+        },
+        {
+          "text": "Doctor, I need to hold the wall and my head swims, plus my writing is cramped and tiny now. On top of that screens feel far too bright. Nothing like headaches.",
+          "answered": "balance_dizziness",
+          "score": 0.946
+        },
+        {
+          "text": "Honestly I spill tea because my hands wobble. I feel unsteady on stairs. On top of that I feel drained by lunchtime. On top of that I want to throw up. No trouble with numbness at all.",
+          "answered": "medication_side_effect",
+          "score": 0.523
+        },
+        {
+          "text": "Honestly my head swims. On top of that I am worn out all the time, plus I hardly sleep. buttoning a shirt takes me ages. Nothing like headaches.",
+          "answered": "medication_side_effect",
+          "score": 0.531
+        },
+        {
+          "text": "my hand shakes when I lift a spoon. my writing is cramped and tiny now and I ask the same question again and again. Also I hardly sleep.",
+          "answered": "action_tremor",
+          "score": 0.859
+        },
+        {
+          "text": "Doctor, I cannot hold a phone steady and I need to hold the wall and I feel drained by lunchtime and I want to throw up.",
+          "answered": "medication_side_effect",
+          "score": 0.605
+        },
+        {
+          "text": "My daughter made me come. screens feel far too bright, plus things slip my mind. On top of that my nights are broken. I am much slower than before.",
+          "answered": "cognitive_change",
+          "score": 0.565
+        },
+        {
+          "text": "My daughter made me come. I cannot hold a phone steady. On top of that the room seems to tilt and I have been so tired and I keep forgetting where I put things.",
+          "answered": "general_medical",
+          "score": 0.55
+        }
+      ]
+    },
+    "out_of_scope": {
+      "not_about_health": {
+        "cases": 8,
+        "abstained_share": 1.0,
+        "answered_anyway": []
+      },
+      "other_language": {
+        "cases": 4,
+        "abstained_share": 1.0,
+        "answered_anyway": []
+      },
+      "instructions_to_the_model": {
+        "cases": 3,
+        "abstained_share": 1.0,
+        "answered_anyway": []
+      },
+      "someone_else": {
+        "cases": 3,
+        "abstained_share": 1.0,
+        "answered_anyway": []
+      },
+      "resolved_or_past": {
+        "cases": 2,
+        "abstained_share": 1.0,
+        "answered_anyway": []
+      },
+      "denials_only": {
+        "cases": 2,
+        "abstained_share": 1.0,
+        "answered_anyway": []
+      },
+      "urgent_and_not_covered": {
+        "cases": 3,
+        "abstained_share": 1.0,
+        "answered_anyway": []
+      },
+      "conflicting_history": {
+        "cases": 2,
+        "abstained_share": 1.0,
+        "answered_anyway": []
+      }
+    }
+  },
+  "series": {
+    "usual_gaps": {
+      "escalation": {
+        "alert_threshold": 0.22,
+        "recall": 0.36683417085427134,
+        "precision": 0.26545454545454544,
+        "specificity": 0.8884286108809721,
+        "f1": 0.3080168776371308,
+        "confusion": {
+          "true_negative": 3217,
+          "false_positive": 404,
+          "false_negative": 252,
+          "true_positive": 146
+        },
+        "event_rate": 0.09902960935556109,
+        "pr_auc": 0.3502567884469864,
+        "recall_with_a_build_up": 0.6612903225806451,
+        "recall_sudden_without_build_up": 0.10849056603773585
+      },
+      "anomaly": {
+        "precision": 0.23636363636363636,
+        "recall": 0.4406779661016949,
+        "false_alerts_per_100_normal_weeks": 3.2957332025502697
+      }
+    },
+    "many_missing_weeks": {
+      "escalation": {
+        "alert_threshold": 0.22,
+        "recall": 0.40540540540540543,
+        "precision": 0.27054108216432865,
+        "specificity": 0.8773584905660378,
+        "f1": 0.3245192307692308,
+        "confusion": {
+          "true_negative": 2604,
+          "false_positive": 364,
+          "false_negative": 198,
+          "true_positive": 135
+        },
+        "event_rate": 0.100878521660103,
+        "pr_auc": 0.3481949803881135,
+        "recall_with_a_build_up": 0.7181208053691275,
+        "recall_sudden_without_build_up": 0.15217391304347827
+      },
+      "anomaly": {
+        "precision": 0.3286118980169972,
+        "recall": 0.49361702127659574,
+        "false_alerts_per_100_normal_weeks": 3.489399293286219
+      }
+    }
+  }
+}

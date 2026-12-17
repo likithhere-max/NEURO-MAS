@@ -1,11 +1,15 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.schemas.api import KnowledgeSearchIn
+from app.core.ratelimit import rate_limit_user
+from app.services.auth import get_current_user
 from app.services.knowledge_base import get_knowledge_base
 
-router = APIRouter(prefix="/knowledge", tags=["knowledge"])
+# Signed-in callers only. The content is curated reference material with no patient data, but nothing needs it before
+# sign-in, and leaving it open invites scraping and load.
+router = APIRouter(prefix="/knowledge", tags=["knowledge"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("/diseases")
@@ -26,7 +30,7 @@ def get_disease(disease_id: str):
     return record
 
 
-@router.post("/search")
+@router.post("/search", dependencies=[Depends(rate_limit_user("knowledge", "chat_rate_limit_per_minute"))])
 def search_knowledge(payload: KnowledgeSearchIn):
     kb = get_knowledge_base()
     return {"query": payload.query, "results": kb.search(payload.query, top_k=payload.top_k)}

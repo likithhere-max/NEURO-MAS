@@ -26,6 +26,7 @@ import asyncio
 from pydantic import BaseModel
 
 from app.agents.base import BaseNeuroAgent
+from app.services import synthetic_research
 from app.ai.gemini_service import GeminiServiceError, generate_structured
 from app.core.metric_semantics import classify_change
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
@@ -116,6 +117,11 @@ class LongitudinalAgent(BaseNeuroAgent):
     name = "longitudinal_agent"
     capabilities = ["trend_detection", "baseline_comparison", "personal_anomaly_detection"]
     reliability_weight = 0.75
+
+    def research_view(self, state: PatientState) -> dict | None:
+        """SYNTHETIC research output about the recorded series, for a clinician. Separate from execute(): the
+        baseline and trend rules below do not see it. None when the channel is off."""
+        return synthetic_research.signal("series", series=state.metric_series)
 
     async def execute(self, task: AgentTask, state: PatientState) -> AgentResult:
         trends = state.longitudinal_trends or []

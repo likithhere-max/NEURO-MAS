@@ -126,7 +126,9 @@ def test_q_statistics_are_standard_normal_and_uncorrelated_under_the_null():
 
 
 @settings(max_examples=40, deadline=None)
-@given(st.lists(st.floats(-1e3, 1e3, allow_nan=False), min_size=5, max_size=15, unique=True),
+# Readings with 3 decimals, as measurements are recorded. Values closer than floating-point noise (1e-11 beside 0)
+# cannot stay exact through a shift, which says nothing about the statistic.
+@given(st.lists(st.integers(-1_000_000, 1_000_000).map(lambda i: i / 1000), min_size=5, max_size=15, unique=True),
        st.floats(0.5, 20), st.floats(-100, 100))
 def test_property_q_is_location_scale_invariant_and_odd(xs, a, b):
     base = L.q_statistics(xs)

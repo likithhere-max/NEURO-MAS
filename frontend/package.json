@@ -6,28 +6,28 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "e2e": "bash e2e/run.sh"
   },
   "dependencies": {
-    "next": "15.5.23",
+    "next": "^16.5.1",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "6.6.3",
     "@testing-library/react": "16.1.0",
-    "@types/node": "20.14.0",
+    "@types/node": "^22.20.8",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
-    "@vitejs/plugin-react": "4.3.4",
+    "@vitejs/plugin-react": "^5.2.0",
     "autoprefixer": "10.4.19",
     "jsdom": "25.0.1",
     "postcss": "8.5.26",
     "tailwindcss": "3.4.7",
-    "typescript": "5.5.4",
-    "vitest": "2.1.9"
+    "typescript": "~5.9",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
   }
 }

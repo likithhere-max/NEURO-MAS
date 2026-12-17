@@ -225,3 +225,13 @@ def test_signup_failure_does_not_leak_detail_in_confirmation_flow(monkeypatch):
     monkeypatch.setattr(auth, "new_public_client", lambda: pub)
     r = client.post("/api/v1/auth/signup", json={**BODY, "role": "patient"})
     assert r.status_code == 400 and "secret-internal-detail" not in r.text
+
+
+def test_api_responses_are_not_cacheable_or_sniffable():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    r = TestClient(app).get("/api/v1/patients")
+    assert r.status_code == 401
+    assert r.headers["cache-control"] == "no-store" and r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["referrer-policy"] == "no-referrer"

@@ -117,7 +117,7 @@ def generate_structured(
         elapsed_ms = round((time.monotonic() - started) * 1000)
         logger.error(
             "gemini_call_failed model=%s elapsed_ms=%d error=%s",
-            chosen_model, elapsed_ms, repr(exc),
+            chosen_model, elapsed_ms, type(exc).__name__,
         )
         raise GeminiServiceError(f"Gemini call failed after retries: {exc}") from exc
 
@@ -180,7 +180,7 @@ def embed_text(text: str, *, task_hint: str | None = None) -> list[float]:
         elapsed_ms = round((time.monotonic() - started) * 1000)
         logger.error(
             "gemini_embed_failed model=%s elapsed_ms=%d error=%s",
-            settings.gemini_embedding_model, elapsed_ms, repr(exc),
+            settings.gemini_embedding_model, elapsed_ms, type(exc).__name__,
         )
         raise GeminiServiceError(f"Gemini embedding call failed after retries: {exc}") from exc
 

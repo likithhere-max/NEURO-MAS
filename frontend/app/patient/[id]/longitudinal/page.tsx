@@ -14,6 +14,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
 import { api } from "@/lib/api";
+import { metricLabel } from "@/lib/format";
+import MonitoringPanel from "@/components/MonitoringPanel";
+import { PageHeader } from "@/components/ui";
 
 const COMMON_METRICS = [
   "tremor_amplitude",
@@ -35,8 +38,8 @@ function cleanLabel(label: string) {
   // backend finding labels look like "trend:tremor_amplitude" or
   // "personal_anomaly:gait_speed_m_s" -- split the prefix out for display.
   const [kind, metric] = label.split(":");
-  if (kind === "personal_anomaly") return `${metric} — personal anomaly`;
-  if (kind === "trend") return `${metric} — trend`;
+  if (kind === "personal_anomaly") return `${metricLabel(metric)}: unusual for this patient`;
+  if (kind === "trend") return `${metricLabel(metric)}: trend`;
   return label;
 }
 
@@ -111,14 +114,9 @@ export default function LongitudinalPage() {
   const findings = agentResult?.findings || [];
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold mb-1">Longitudinal &amp; personal baseline</h1>
-        <p className="text-sm text-neuro-muted max-w-2xl">
-          Track a metric over time. Every comparison here is against this patient&apos;s own history — never a
-          population average — computed by real z-score statistics, not an LLM guess.
-        </p>
-      </div>
+    <div className="max-w-4xl space-y-4">
+      <PageHeader title="Monitoring" subtitle="Each comparison is with this patient's own history, never a population average. Computed by statistics, not by a language model." />
+      <MonitoringPanel patientId={patientId} />
 
       <div className="card">
         <h2 className="font-semibold mb-3">Log a reading</h2>
@@ -128,11 +126,11 @@ export default function LongitudinalPage() {
             <select
               value={metric}
               onChange={(e) => setMetric(e.target.value)}
-              className="bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
+              className="input"
             >
               {COMMON_METRICS.map((m) => (
                 <option key={m} value={m}>
-                  {m}
+                  {metricLabel(m)}
                 </option>
               ))}
               <option value="__custom__">Custom…</option>
@@ -145,7 +143,7 @@ export default function LongitudinalPage() {
                 value={customMetric}
                 onChange={(e) => setCustomMetric(e.target.value)}
                 placeholder="e.g. handwriting_size_mm"
-                className="bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
+                className="input"
               />
             </label>
           )}
@@ -156,13 +154,13 @@ export default function LongitudinalPage() {
               step="any"
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              className="bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm w-32"
+              className="input w-32"
             />
           </label>
           <button
             type="submit"
             disabled={submitting}
-            className="bg-neuro-accent text-neuro-bg font-medium rounded-lg px-4 py-2 text-sm disabled:opacity-50"
+            className="btn btn-primary"
           >
             {submitting ? "Logging…" : "Log reading"}
           </button>
@@ -189,11 +187,11 @@ export default function LongitudinalPage() {
             <select
               value={baselineMetric}
               onChange={(e) => setBaselineMetric(e.target.value)}
-              className="bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
+              className="input"
             >
               {COMMON_METRICS.map((m) => (
                 <option key={m} value={m}>
-                  {m}
+                  {metricLabel(m)}
                 </option>
               ))}
               <option value="__custom__">Custom…</option>
@@ -206,7 +204,7 @@ export default function LongitudinalPage() {
                 value={baselineCustomMetric}
                 onChange={(e) => setBaselineCustomMetric(e.target.value)}
                 placeholder="e.g. handwriting_size_mm"
-                className="bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
+                className="input"
               />
             </label>
           )}
@@ -217,7 +215,7 @@ export default function LongitudinalPage() {
               step="any"
               value={baselineValue}
               onChange={(e) => setBaselineValue(e.target.value)}
-              className="bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm w-28"
+              className="input w-28"
             />
           </label>
           <label className="text-xs">
@@ -227,13 +225,13 @@ export default function LongitudinalPage() {
               step="any"
               value={currentValue}
               onChange={(e) => setCurrentValue(e.target.value)}
-              className="bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm w-28"
+              className="input w-28"
             />
           </label>
           <button
             type="submit"
             disabled={baselineSubmitting}
-            className="bg-neuro-accent text-neuro-bg font-medium rounded-lg px-4 py-2 text-sm disabled:opacity-50"
+            className="btn btn-primary"
           >
             {baselineSubmitting ? "Saving…" : "Set values"}
           </button>

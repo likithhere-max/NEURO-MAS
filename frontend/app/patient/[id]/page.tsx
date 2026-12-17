@@ -11,9 +11,10 @@ import PersonalizationPanel from "@/components/PersonalizationPanel";
 import ActionsPanel from "@/components/ActionsPanel";
 import AlertCenter from "@/components/AlertCenter";
 import TimelinePanel from "@/components/TimelinePanel";
+import { EmptyState, ErrorState, PageHeader } from "@/components/ui";
 
 export default function PatientDashboard() {
-  const { patientId, latestAssessment, latestWorkflow, alerts, timeline, refreshAll, loadingWorkflow } = usePatient();
+  const { patientId, latestAssessment, latestWorkflow, alerts, timeline, refreshAll, loadingWorkflow, sideError } = usePatient();
   const [showPipeline, setShowPipeline] = useState(false);
   const { role } = loadSession();
 
@@ -23,19 +24,15 @@ export default function PatientDashboard() {
 
   if (!latestWorkflow) {
     return (
-      <div className="card text-center py-12">
-        <div className="text-lg font-semibold mb-2">No assessment yet</div>
-        <p className="text-sm text-neuro-muted mb-4 max-w-md mx-auto">
-          Describe symptoms in the patient&apos;s own words to run the full neurological multi-agent
-          assessment — candidate conditions, risk, evidence, and next steps.
-        </p>
-        <Link
-          href={`/patient/${patientId}/assessment`}
-          className="inline-block bg-neuro-accent text-neuro-bg font-medium rounded-lg px-4 py-2 text-sm"
-        >
-          Start Symptom Assessment
-        </Link>
-      </div>
+      <>
+        <PageHeader title="Summary" />
+        <div className="card">
+          <EmptyState icon="diagnostics" title="No assessment yet"
+            action={<Link href={`/patient/${patientId}/assessment`} className="btn btn-primary">Start Symptom Assessment</Link>}>
+            Describe the symptoms in the patient&apos;s own words to get candidate conditions, rule-based risk, evidence and next steps.
+          </EmptyState>
+        </div>
+      </>
     );
   }
 
@@ -46,7 +43,8 @@ export default function PatientDashboard() {
   const extracted = latestAssessment?.extracted_json || {};
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      <PageHeader title="Summary" subtitle="From the most recent assessment. AI and rule-based output, awaiting clinician review." />
       {latestWorkflow.is_emergency && (
         <div className="rounded-lg border border-neuro-critical bg-neuro-critical/10 px-4 py-3 text-sm text-neuro-critical font-medium">
           ⚠ Deterministic emergency detector triggered on this assessment — independent of agent consensus. If this
@@ -54,6 +52,7 @@ export default function PatientDashboard() {
         </div>
       )}
 
+      {sideError && <ErrorState message={`Alerts and timeline could not be loaded. ${sideError}`} onRetry={refreshAll} />}
       {latestWorkflow.persisted === false && (
         <div className="rounded-lg border border-neuro-critical bg-neuro-critical/10 px-4 py-3 text-sm text-neuro-critical">
           This result could not be saved to the record. Do not rely on it appearing in history; repeat the assessment later.
@@ -63,6 +62,13 @@ export default function PatientDashboard() {
         <div className="rounded-lg border border-neuro-warn bg-neuro-warn/10 px-4 py-3 text-sm">
           Incomplete analysis: {(latestWorkflow.failed_agents || []).join(", ")} did not complete. Treat the findings below as partial.
         </div>
+      )}
+
+      {risk.insufficient_information && (
+        <p role="status" className="notice notice-warn">
+          There was not enough in this assessment to judge risk. This does not mean the risk is low. Describe what happens,
+          when and how often, or speak to a clinician. If something is sudden or severe, seek urgent care.
+        </p>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -79,7 +85,7 @@ export default function PatientDashboard() {
         </div>
         <div className="card">
           <div className="text-xs text-neuro-muted mb-1">Current risk</div>
-          <RiskBadge bucket={risk.overall_bucket} size="lg" />
+          <RiskBadge bucket={risk.overall_bucket} size="lg" insufficient={risk.insufficient_information} />
           <Link href={`/patient/${patientId}/risk`} className="block text-xs text-neuro-accent mt-2">
             Why? &rarr;
           </Link>
@@ -105,7 +111,7 @@ export default function PatientDashboard() {
           {topCandidates.map((c: any) => (
             <div key={c.disease_id} className="flex items-center justify-between border border-neuro-border rounded-lg px-3 py-2">
               <span className="text-sm">{c.preferred_name}</span>
-              <span className="text-xs text-neuro-muted">{Math.round((c.confidence || 0) * 100)}% match</span>
+              <span className="text-xs text-neuro-muted">match score {(c.confidence || 0).toFixed(2)}</span>
             </div>
           ))}
         </div>
@@ -131,7 +137,7 @@ export default function PatientDashboard() {
           <p className="text-sm text-neuro-muted mb-3">Ask about your assessment, risk, or what to do next.</p>
           <Link
             href={`/patient/${patientId}/chat`}
-            className="inline-block bg-neuro-accent text-neuro-bg font-medium rounded-lg px-4 py-2 text-sm"
+            className="btn btn-primary"
           >
             Open AI Assistant
           </Link>
@@ -151,7 +157,7 @@ export default function PatientDashboard() {
             </div>
             <div className="space-y-6">
               <ActionsPanel actions={latestWorkflow.proposed_actions || []} role={role} onChanged={refreshAll} />
-              <AlertCenter alerts={alerts} onChanged={refreshAll} />
+              <AlertCenter alerts={alerts} onChanged={refreshAll} unavailable={!!sideError} />
               <TimelinePanel events={latestWorkflow.audit_trail || timeline} />
             </div>
           </div>

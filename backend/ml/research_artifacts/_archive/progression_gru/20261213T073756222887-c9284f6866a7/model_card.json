@@ -1,0 +1,437 @@
+{
+  "task": "progression_gru",
+  "title": "B2. Symptom-course neural research model",
+  "label": "SYNTHETIC / RESEARCH / DEMONSTRATION",
+  "data_kind": "synthetic",
+  "version": "1.0.0",
+  "created": "2026-12-13T05:36:59+00:00",
+  "algorithm": "2-layer GRU, 64 units",
+  "classes": [
+    "fluctuating",
+    "improving",
+    "stable",
+    "worsening"
+  ],
+  "relative_to_baseline": false,
+  "threshold": 0.4,
+  "calibration": "temperature on separate patients",
+  "calibration_method": "temperature",
+  "hardware": {
+    "device": "cpu",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "logical_cores": 2,
+    "ram_total_gb": 7.8,
+    "system": "Linux 6.18.44-fc-v1607",
+    "python": "3.13.18",
+    "torch": "2.15.0+cpu",
+    "gpu": null
+  },
+  "training_seconds": 11.0,
+  "selected_by": "promotion rule written beforehand (docs/EXPERIMENT_PROTOCOL.md)",
+  "promotion_rules": {
+    "lower_brier_on_selection_patients": true,
+    "frozen_accuracy_gain_interval_above_zero": true,
+    "not_worse_on_independent_generator": true
+  },
+  "frozen_accuracy_gain_over_served": {
+    "mean": 0.08466666666666667,
+    "interval_95": [
+      0.06333333333333334,
+      0.10533333333333333
+    ]
+  },
+  "test_set": "frozen cohort: another seed, scored once",
+  "evaluation": {
+    "test": {
+      "n": 1500,
+      "accuracy": 0.862,
+      "macro_precision": 0.8741883963990481,
+      "macro_recall": 0.8604529435264305,
+      "macro_f1": 0.8624829342739118,
+      "roc_auc_ovr_macro": 0.9708650969921762,
+      "pr_auc_macro": 0.9071799081682661,
+      "brier_multiclass": 0.20141052882227473,
+      "expected_calibration_error": 0.015840806378944,
+      "reliability": [
+        {
+          "low": 0.3,
+          "high": 0.4,
+          "n": 2,
+          "mean_confidence": 0.3582140190771228,
+          "observed": 0.5
+        },
+        {
+          "low": 0.4,
+          "high": 0.5,
+          "n": 27,
+          "mean_confidence": 0.45830933205658925,
+          "observed": 0.3333333333333333
+        },
+        {
+          "low": 0.5,
+          "high": 0.6,
+          "n": 101,
+          "mean_confidence": 0.5573955632921321,
+          "observed": 0.5445544554455446
+        },
+        {
+          "low": 0.6,
+          "high": 0.7,
+          "n": 115,
+          "mean_confidence": 0.6531484214634691,
+          "observed": 0.6782608695652174
+        },
+        {
+          "low": 0.7,
+          "high": 0.8,
+          "n": 153,
+          "mean_confidence": 0.7543087010123194,
+          "observed": 0.7124183006535948
+        },
+        {
+          "low": 0.8,
+          "high": 0.9,
+          "n": 271,
+          "mean_confidence": 0.8483448967360466,
+          "observed": 0.8191881918819188
+        },
+        {
+          "low": 0.9,
+          "high": 1.0,
+          "n": 831,
+          "mean_confidence": 0.9836249049982161,
+          "observed": 0.9855595667870036
+        }
+      ],
+      "per_class": {
+        "fluctuating": {
+          "precision": 0.9264705882352942,
+          "recall": 0.9545454545454546,
+          "f1": 0.9402985074626866,
+          "support": 396
+        },
+        "improving": {
+          "precision": 0.9395770392749244,
+          "recall": 0.8141361256544503,
+          "f1": 0.8723702664796634,
+          "support": 382
+        },
+        "stable": {
+          "precision": 0.6984478935698448,
+          "recall": 0.8725761772853186,
+          "f1": 0.7758620689655172,
+          "support": 361
+        },
+        "worsening": {
+          "precision": 0.932258064516129,
+          "recall": 0.8005540166204986,
+          "f1": 0.8614008941877794,
+          "support": 361
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "fluctuating",
+          "improving",
+          "stable",
+          "worsening"
+        ],
+        "rows_are_true": [
+          [
+            378,
+            2,
+            15,
+            1
+          ],
+          [
+            14,
+            311,
+            56,
+            1
+          ],
+          [
+            9,
+            18,
+            315,
+            19
+          ],
+          [
+            7,
+            0,
+            65,
+            289
+          ]
+        ]
+      },
+      "with_abstention": {
+        "threshold": 0.4,
+        "answered_share": 0.9986666666666667,
+        "accuracy_when_answered": 0.8624833110814419,
+        "accuracy_if_forced": 0.862
+      }
+    },
+    "shifted": {
+      "n": 500,
+      "accuracy": 0.792,
+      "macro_precision": 0.8019685285732635,
+      "macro_recall": 0.7983234020192306,
+      "macro_f1": 0.792917625173967,
+      "roc_auc_ovr_macro": 0.9451055547570835,
+      "pr_auc_macro": 0.8671528595388728,
+      "brier_multiclass": 0.31610457582731893,
+      "expected_calibration_error": 0.057479273561398925,
+      "reliability": [
+        {
+          "low": 0.2,
+          "high": 0.3,
+          "n": 1,
+          "mean_confidence": 0.28927636628298303,
+          "observed": 0.0
+        },
+        {
+          "low": 0.3,
+          "high": 0.4,
+          "n": 4,
+          "mean_confidence": 0.3563186966689062,
+          "observed": 0.75
+        },
+        {
+          "low": 0.4,
+          "high": 0.5,
+          "n": 29,
+          "mean_confidence": 0.4614620141908935,
+          "observed": 0.4482758620689655
+        },
+        {
+          "low": 0.5,
+          "high": 0.6,
+          "n": 35,
+          "mean_confidence": 0.5513392679444761,
+          "observed": 0.5428571428571428
+        },
+        {
+          "low": 0.6,
+          "high": 0.7,
+          "n": 44,
+          "mean_confidence": 0.6559399158519693,
+          "observed": 0.6363636363636364
+        },
+        {
+          "low": 0.7,
+          "high": 0.8,
+          "n": 49,
+          "mean_confidence": 0.7519595422629158,
+          "observed": 0.6938775510204082
+        },
+        {
+          "low": 0.8,
+          "high": 0.9,
+          "n": 68,
+          "mean_confidence": 0.8434238348756156,
+          "observed": 0.7205882352941176
+        },
+        {
+          "low": 0.9,
+          "high": 1.0,
+          "n": 270,
+          "mean_confidence": 0.9782821028577339,
+          "observed": 0.9259259259259259
+        }
+      ],
+      "per_class": {
+        "fluctuating": {
+          "precision": 0.695364238410596,
+          "recall": 0.9545454545454546,
+          "f1": 0.8045977011494253,
+          "support": 110
+        },
+        "improving": {
+          "precision": 0.8909090909090909,
+          "recall": 0.7716535433070866,
+          "f1": 0.8270042194092827,
+          "support": 127
+        },
+        "stable": {
+          "precision": 0.6991869918699187,
+          "recall": 0.6564885496183206,
+          "f1": 0.6771653543307087,
+          "support": 131
+        },
+        "worsening": {
+          "precision": 0.9224137931034483,
+          "recall": 0.8106060606060606,
+          "f1": 0.8629032258064516,
+          "support": 132
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "fluctuating",
+          "improving",
+          "stable",
+          "worsening"
+        ],
+        "rows_are_true": [
+          [
+            105,
+            3,
+            2,
+            0
+          ],
+          [
+            11,
+            98,
+            18,
+            0
+          ],
+          [
+            27,
+            9,
+            86,
+            9
+          ],
+          [
+            8,
+            0,
+            17,
+            107
+          ]
+        ]
+      }
+    },
+    "independent": {
+      "n": 1000,
+      "accuracy": 0.8,
+      "macro_precision": 0.808801813343879,
+      "macro_recall": 0.8,
+      "macro_f1": 0.8017982923396894,
+      "roc_auc_ovr_macro": 0.9384319999999999,
+      "pr_auc_macro": 0.8635406187676888,
+      "brier_multiclass": 0.3103798840255121,
+      "expected_calibration_error": 0.05642814350015575,
+      "reliability": [
+        {
+          "low": 0.3,
+          "high": 0.4,
+          "n": 9,
+          "mean_confidence": 0.3814425010889048,
+          "observed": 0.4444444444444444
+        },
+        {
+          "low": 0.4,
+          "high": 0.5,
+          "n": 28,
+          "mean_confidence": 0.46628272389410225,
+          "observed": 0.2857142857142857
+        },
+        {
+          "low": 0.5,
+          "high": 0.6,
+          "n": 75,
+          "mean_confidence": 0.5470625531035758,
+          "observed": 0.56
+        },
+        {
+          "low": 0.6,
+          "high": 0.7,
+          "n": 69,
+          "mean_confidence": 0.6499328182786492,
+          "observed": 0.6231884057971014
+        },
+        {
+          "low": 0.7,
+          "high": 0.8,
+          "n": 109,
+          "mean_confidence": 0.7566416864701483,
+          "observed": 0.7431192660550459
+        },
+        {
+          "low": 0.8,
+          "high": 0.9,
+          "n": 195,
+          "mean_confidence": 0.8488380211899537,
+          "observed": 0.841025641025641
+        },
+        {
+          "low": 0.9,
+          "high": 1.0,
+          "n": 515,
+          "mean_confidence": 0.9766838423401462,
+          "observed": 0.8893203883495145
+        }
+      ],
+      "per_class": {
+        "fluctuating": {
+          "precision": 0.7581227436823105,
+          "recall": 0.84,
+          "f1": 0.7969639468690702,
+          "support": 250
+        },
+        "improving": {
+          "precision": 0.7857142857142857,
+          "recall": 0.792,
+          "f1": 0.7888446215139442,
+          "support": 250
+        },
+        "stable": {
+          "precision": 0.7348484848484849,
+          "recall": 0.776,
+          "f1": 0.754863813229572,
+          "support": 250
+        },
+        "worsening": {
+          "precision": 0.9565217391304348,
+          "recall": 0.792,
+          "f1": 0.8665207877461707,
+          "support": 250
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "fluctuating",
+          "improving",
+          "stable",
+          "worsening"
+        ],
+        "rows_are_true": [
+          [
+            210,
+            30,
+            6,
+            4
+          ],
+          [
+            19,
+            198,
+            33,
+            0
+          ],
+          [
+            27,
+            24,
+            194,
+            5
+          ],
+          [
+            21,
+            0,
+            31,
+            198
+          ]
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Trained and tested only on SYNTHETIC data: scores show how well it recovers the simulator's rules.",
+    "Not clinically validated. Never a diagnosis, never a basis for treatment.",
+    "Applies only to severity scores from 0 to 10.",
+    "Previous model (progression) is kept and used when this one cannot be."
+  ],
+  "model_sha256": "c9284f6866a7461d53960e3350e888def8ce82739ae3b09f1abd8a512f63a7bc",
+  "quality_gate": {
+    "passed": true,
+    "rule": "promotion rule",
+    "value": 0.971
+  }
+}

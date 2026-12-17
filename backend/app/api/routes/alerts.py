@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from app.core import audit
 from app.core.supabase_client import get_authed_client
 from app.schemas.api import AlertAcknowledgeIn
 from app.services.auth import get_current_user
@@ -31,6 +32,9 @@ def acknowledge_alert(alert_id: str, payload: AlertAcknowledgeIn, user: dict = D
     if not result.data:
         raise HTTPException(404, "alert not found")
     alert = result.data[0]
+    if alert.get("patient_id"):
+        audit.record(client, alert["patient_id"], "alert_acknowledged", {"by": user["sub"], "alert_id": alert["id"]},
+                     alert.get("workflow_id"))
     return {"id": alert["id"], "status": alert["status"]}
 
 
@@ -47,18 +51,43 @@ def list_alerts(status_filter: str | None = None, user: dict = Depends(get_curre
     } for a in alerts]
 
 
+@router.get("/actions/pending")
+def pending_approvals(user: dict = Depends(get_current_user)):
+    """Actions waiting for this clinician's decision, across the patients they treat, oldest first."""
+    client = get_authed_client(user["_access_token"])
+    if _caller_role(client, user) != "clinician":
+        raise HTTPException(403, "only a clinician has a review list")
+    actions = client.table("actions").select("*").eq("status", "pending_approval").execute().data
+    if not actions:
+        return []
+    patient_ids = sorted({a["patient_id"] for a in actions})
+    workflow_ids = sorted({a["workflow_id"] for a in actions if a.get("workflow_id")})
+    names, started = {}, {}
+    for i in range(0, len(patient_ids), 100):
+        for p in client.table("patients").select("id,full_name").in_("id", patient_ids[i:i + 100]).execute().data:
+            names[p["id"]] = p["full_name"]
+    for i in range(0, len(workflow_ids), 100):
+        for w in client.table("workflows").select("id,started_at").in_("id", workflow_ids[i:i + 100]).execute().data:
+            started[w["id"]] = w["started_at"]
+    items = [{
+        "action_id": a["id"], "patient_id": a["patient_id"], "patient_name": names.get(a["patient_id"]),
+        "workflow_id": a.get("workflow_id"), "raised_at": started.get(a.get("workflow_id")),
+        "action_type": a["action_type"], "reason": a.get("reason"), "risk_level": a.get("risk_level"),
+        "autonomy_level": a.get("autonomy_level"),
+    } for a in actions]
+    return sorted(items, key=lambda x: x["raised_at"] or "")
+
+
 @router.post("/actions/{action_id}/approve")
 def approve_action(action_id: str, user: dict = Depends(get_current_user)):
     client = get_authed_client(user["_access_token"])
     if _caller_role(client, user) != "clinician":
         raise HTTPException(403, "only a clinician may authorize a restricted action")
-    # Only an action that is actually awaiting approval can be approved (previously ANY visible action
-    # could be flipped to "executed", including already-approved or auto-proposed ones).
-    # NOTE: the status value "executed" is kept for DB/UI compatibility, but here it means "approved by a
-    # clinician", not "delivered" -- see docs/audit/OUTSTANDING_ISSUES.md (introduce an "approved" status).
+    # Only an action that is actually awaiting approval can be approved. "approved" records the clinician's decision
+    # and nothing more: nothing has been performed or delivered.
     result = (
         client.table("actions")
-        .update({"status": "executed", "approved_by": user["sub"]})
+        .update({"status": "approved", "approved_by": user["sub"]})
         .eq("id", action_id)
         .eq("status", "pending_approval")
         .execute()
@@ -66,4 +95,8 @@ def approve_action(action_id: str, user: dict = Depends(get_current_user)):
     if not result.data:
         raise HTTPException(404, "no pending action with that id")
     action = result.data[0]
+    if action.get("patient_id"):
+        audit.record(client, action["patient_id"], "action_approved",
+                     {"by": user["sub"], "action_id": action["id"], "action_type": action.get("action_type")},
+                     action.get("workflow_id"))
     return {"id": action["id"], "status": action["status"], "approved_by": action["approved_by"]}

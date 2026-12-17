@@ -1,17 +1,22 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
 import uuid
 
 from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import StreamingResponse
 
-from app.core import privacy
+from app.core import privacy, progress
+from app.services.clinical_rules import detect_emergency_detailed
 from app.core.supabase_client import get_authed_client
 from app.orchestrator.orchestrator import run_workflow
 from app.schemas.api import WorkflowTriggerIn
-from app.schemas.symptom_assessment import SymptomAssessmentIn
+from app.schemas.api import SymptomIn
+from app.schemas.symptom_assessment import SymptomAssessmentIn, ExtractedSymptomProfile
 from app.services.auth import get_current_user
 from app.services import notification_service
 from app.services.repository import (
@@ -26,6 +31,7 @@ from app.services.symptom_extraction import (
     extracted_profile_to_symptom_ins,
 )
 
+from app.core.actions import shown_status
 from app.core.config import get_settings
 from app.core.ratelimit import rate_limit_user  # noqa: E402
 
@@ -66,7 +72,7 @@ async def _deliver_notifications(client, workflow_state, patient: dict) -> None:
             admin = get_supabase_admin_client()
         dispatcher = notification_service.build_dispatcher(
             admin, escalate=notification_service.make_alert_escalation(client),
-            audit=lambda e: logger.info("notification_audit %s", e))
+            audit=lambda event: logger.info("notification_audit %s", event))
         if dispatcher is None:
             return
         await notification_service.dispatch_workflow_notifications(workflow_state, patient, dispatcher, client)
@@ -92,11 +98,52 @@ def _persist_or_degrade(client, workflow_state) -> bool:
         persist_workflow(client, workflow_state)
         return True
     except Exception as exc:
-        logger.error("persist_workflow_failed workflow_id=%s emergency=%s error=%r",
-                     workflow_state.workflow_id, workflow_state.is_emergency, exc)
+        logger.error("persist_workflow_failed workflow_id=%s emergency=%s error=%s",
+                     workflow_state.workflow_id, workflow_state.is_emergency, type(exc).__name__)
         if workflow_state.is_emergency:
             return False
         raise HTTPException(500, "could not save the assessment; please retry")
+
+
+def _save_observations(client, rows: list[dict]) -> bool:
+    """The raw inputs behind a run that is already stored. A failure here is logged and reported in the response; it
+    must not turn a finished (possibly emergency) result into an error that never reaches the person."""
+    if not rows:
+        return True
+    try:
+        client.table("observations").insert(rows).execute()
+        return True
+    except Exception as exc:
+        logger.error("observations_save_failed error_class=%s", type(exc).__name__)
+        return False
+
+
+# An emergency wording must never wait on, or be lost with, the language model: extraction gets this long at most.
+EMERGENCY_EXTRACTION_BUDGET_S = 8.0
+SEEK_CARE = " If this is sudden or severe, seek urgent care now; do not wait for this app."
+_FOLLOW_UPS = ("onset_answer", "worsening_answer", "severity_answer", "frequency_answer", "location_answer",
+               "triggers_answer", "associated_symptoms_answer")
+
+
+def _can_read_patient(user: dict, patient_id: str) -> bool:
+    try:
+        client = get_authed_client(user["_access_token"])
+        return bool(client.table("patients").select("id").eq("id", patient_id).execute().data)
+    except Exception as exc:  # noqa: BLE001 -- the assessment itself reports the failure
+        logger.warning("urgent_precheck_failed error_class=%s", type(exc).__name__)
+        return False
+
+
+def _follow_up_answers(payload: SymptomAssessmentIn) -> list[str]:
+    return [a.strip() for a in (getattr(payload, f) for f in _FOLLOW_UPS) if a and a.strip()]
+
+
+def _sounds_urgent(payload: SymptomAssessmentIn) -> bool:
+    """The deterministic rules over everything the person typed, before any model is involved."""
+    return detect_emergency_detailed([payload.free_text or "", *_follow_up_answers(payload)])["is_emergency"]
+
+
+_running: set = set()   # keeps streaming tasks referenced until they finish
 
 
 @router.post("/neurological-assessment/{patient_id}",
@@ -161,11 +208,10 @@ async def trigger_neurological_assessment(
             "modality": "caregiver_report",
             "payload": {"note": payload.observations.caregiver_notes},
         })
-    if observation_rows:
-        client.table("observations").insert(observation_rows).execute()
+    observations_saved = _save_observations(client, observation_rows)
 
     await _deliver_notifications(client, workflow_state, patient)
-    return _serialize_workflow(workflow_state)
+    return {**_serialize_workflow(workflow_state), "observations_saved": observations_saved}
 
 
 @router.post("/symptom-assessment/{patient_id}",
@@ -203,18 +249,30 @@ async def trigger_symptom_assessment(
                 "extracted": stored[0]["extracted_json"] if stored else None,
                 "workflow": _load_workflow(client, workflow_id)}
 
+    urgent = _sounds_urgent(payload)
+    extracted = None
     with privacy.processing_scope(purpose="symptom_extraction", consent=bool(patient.get("external_ai_consent", False)),
                                   identifiers=[patient.get("full_name")]):
         gate = privacy.decide("generate")
         if not gate.allowed:
             # Extraction has no local fallback, so say why instead of returning a misleading 502.
-            raise HTTPException(403, f"external AI processing is not permitted for this patient ({gate.reason})")
-        try:
-            extracted = await extract_symptom_profile(payload)
-        except SymptomExtractionError as exc:
-            raise HTTPException(502, str(exc))
+            if not urgent:
+                raise HTTPException(403, f"external AI processing is not permitted for this patient ({gate.reason}).{SEEK_CARE}")
+        else:
+            try:
+                extracted = await asyncio.wait_for(extract_symptom_profile(payload),
+                                                   EMERGENCY_EXTRACTION_BUDGET_S if urgent else None)
+            except (SymptomExtractionError, asyncio.TimeoutError) as exc:
+                if not urgent:
+                    raise HTTPException(502, f"{exc}{SEEK_CARE}")
+    extraction_available = extracted is not None
+    if extracted is None:            # only reachable for urgent wording: run the rules on the patient's own words
+        extracted = ExtractedSymptomProfile(missing_information=["symptom details could not be read automatically"])
 
     symptom_ins = extracted_profile_to_symptom_ins(payload.free_text, extracted)
+    answers = _follow_up_answers(payload)
+    if answers:                      # the emergency rules must see these even if extraction drops them
+        symptom_ins.insert(1, SymptomIn.model_construct(name="patient answers to guided questions", free_text=". ".join(answers)))
 
     patient_state = build_patient_state(client, patient)
     input_payload = {
@@ -249,8 +307,7 @@ async def trigger_symptom_assessment(
         }
         for s in symptom_ins
     ]
-    if observation_rows:
-        client.table("observations").insert(observation_rows).execute()
+    observations_saved = _save_observations(client, observation_rows)
 
     assessment_row = {
         "patient_id": patient_id,
@@ -258,15 +315,67 @@ async def trigger_symptom_assessment(
         "free_text": payload.free_text,
         "extracted_json": extracted.model_dump(),
     }
-    assessment_result = client.table("symptom_assessments").insert(assessment_row).execute()
-    assessment = assessment_result.data[0] if assessment_result.data else None
+    try:
+        assessment_result = client.table("symptom_assessments").insert(assessment_row).execute()
+        assessment = assessment_result.data[0] if assessment_result.data else None
+    except Exception as exc:
+        logger.error("symptom_assessment_save_failed emergency=%s error_class=%s",
+                     workflow_state.is_emergency, type(exc).__name__)
+        if not workflow_state.is_emergency:
+            raise HTTPException(500, "could not save the assessment; please retry")
+        assessment = None
 
     await _deliver_notifications(client, workflow_state, patient)
     return {
         "assessment": assessment,
         "extracted": extracted.model_dump(),
         "workflow": _serialize_workflow(workflow_state),
+        "observations_saved": observations_saved,
+        "extraction_available": extraction_available,
     }
+
+
+@router.post("/symptom-assessment/{patient_id}/stream",
+             dependencies=[Depends(rate_limit_user("workflow", "workflow_rate_limit_per_minute"))])
+async def stream_symptom_assessment(
+    patient_id: str,
+    payload: SymptomAssessmentIn,
+    user: dict = Depends(get_current_user),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+):
+    """Same pipeline as above, as Server-Sent Events: real agent start/finish events, then one `result` or `error`."""
+    queue: asyncio.Queue = asyncio.Queue()
+
+    async def work():
+        try:
+            if _sounds_urgent(payload) and _can_read_patient(user, patient_id):
+                queue.put_nowait({"event": "urgent"})          # shown at once, not after the whole analysis
+            with progress.listen(queue.put_nowait):
+                body = await trigger_symptom_assessment(patient_id, payload, user, idempotency_key)
+            queue.put_nowait({"event": "result", "data": jsonable_encoder(body)})
+        except HTTPException as exc:
+            queue.put_nowait({"event": "error", "status": exc.status_code, "detail": exc.detail})
+        except Exception as exc:  # noqa: BLE001
+            logger.error("stream_assessment_failed error_class=%s", type(exc).__name__)
+            queue.put_nowait({"event": "error", "status": 500, "detail": "The assessment failed."})
+
+    async def events():
+        # Not cancelled if the browser disconnects: a started assessment must still be persisted.
+        task = asyncio.create_task(work())
+        _running.add(task)
+        task.add_done_callback(_running.discard)
+        while True:
+            try:
+                item = await asyncio.wait_for(queue.get(), timeout=15)
+            except asyncio.TimeoutError:
+                yield ": keep-alive\n\n"
+                continue
+            yield f"data: {json.dumps(item)}\n\n"
+            if item["event"] in ("result", "error"):
+                return
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @router.get("/symptom-assessment/{patient_id}/history")
@@ -316,7 +425,7 @@ def _load_workflow(client, workflow_id: str) -> dict:
             for e in events
         ],
         "actions": [{
-            "action_id": a["id"], "action_type": a["action_type"], "status": a["status"], "risk_level": a["risk_level"],
+            "action_id": a["id"], "action_type": a["action_type"], "status": shown_status(a), "risk_level": a["risk_level"],
             "autonomy_level": a["autonomy_level"], "requires_human_approval": a["requires_human_approval"], "reason": a["reason"],
         } for a in actions],
         "audit_trail": [{"timestamp": e["timestamp"], "event": e["event"], "detail": e["detail_json"]} for e in audit],

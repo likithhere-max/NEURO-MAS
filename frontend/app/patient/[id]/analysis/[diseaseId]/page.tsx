@@ -65,7 +65,7 @@ export default function DiseaseInfoPage() {
         <div className="rounded-lg bg-neuro-panel2 border border-neuro-border px-3 py-2 text-xs text-neuro-muted mb-4">
           The system identified this as a condition worth considering based on the available information — this is
           not a confirmed diagnosis.
-          {candidate && ` Match confidence: ${Math.round((candidate.confidence || 0) * 100)}%.`}
+          {candidate && ` Match score ${(candidate.confidence || 0).toFixed(2)} of 1 (heuristic, not a probability).`}
         </div>
 
         <Section title="What it is">{disease.definition}</Section>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
+import { EmptyState, PageHeader } from "@/components/ui";
 
 export default function HistoryPage() {
   const { patientId, assessments } = usePatient();
@@ -9,8 +10,8 @@ export default function HistoryPage() {
 
   return (
     <div className="max-w-3xl space-y-4">
-      <h1 className="font-semibold text-lg">Assessment history</h1>
-      {assessments.length === 0 && <div className="text-sm text-neuro-muted">No assessments yet.</div>}
+      <PageHeader title="Assessment history" subtitle="Symptoms as they were reported, newest first." />
+      {assessments.length === 0 && <div className="card"><EmptyState icon="records" title="No assessments yet" /></div>}
       <div className="space-y-3">
         {assessments.map((a: any, i: number) => (
           <div key={a.id || i} className="card">

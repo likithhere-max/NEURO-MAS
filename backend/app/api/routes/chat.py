@@ -87,5 +87,6 @@ async def send_chat_message(
         "used_context": result["used_context"],
         "warnings": result["warnings"],
         "is_emergency": bool(result.get("is_emergency", False)),
+        "citations": result.get("citations", []),
         "message": saved_assistant_message,
     }

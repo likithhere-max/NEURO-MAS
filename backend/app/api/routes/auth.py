@@ -2,14 +2,17 @@ from __future__ import annotations
 
 import hmac
 import logging
+import time
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, EmailStr, Field
 
+from app.core import gotrue
 from app.core.config import get_settings
 from app.core.ratelimit import rate_limit_auth
 from app.core.supabase_client import get_authed_client, get_supabase_admin_client, new_public_client
 from app.schemas.api import Token, UserCreate
+from app.services.auth import get_current_user
 
 logger = logging.getLogger("neuromas.auth")
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -61,17 +64,17 @@ def signup(payload: UserCreate, response: Response):
         created = public.auth.sign_up({"email": payload.email, "password": payload.password})
         user_id = created.user.id
     except Exception as exc:
-        logger.warning("signup_failed error=%r", exc)
+        logger.warning("signup_failed error=%s", type(exc).__name__)
         raise HTTPException(400, "could not create account (the email may already be registered)")
 
     try:
         admin.table("profiles").insert({"id": user_id, "full_name": payload.full_name, "role": payload.role}).execute()
     except Exception as exc:
-        logger.error("signup_profile_step_failed user_id=%s error=%r", user_id, exc)
+        logger.error("signup_profile_step_failed user_id=%s error=%s", user_id, type(exc).__name__)
         try:
             admin.auth.admin.delete_user(user_id)
         except Exception as cleanup_exc:  # pragma: no cover
-            logger.error("signup_cleanup_failed user_id=%s error=%r", user_id, cleanup_exc)
+            logger.error("signup_cleanup_failed user_id=%s error=%s", user_id, type(cleanup_exc).__name__)
         raise HTTPException(500, "account setup failed; please try again")
 
     if getattr(created, "session", None) is not None:
@@ -91,7 +94,7 @@ def _signup_preconfirmed(payload: UserCreate, admin, public):
             "email_confirm": True,  # development only (AUTO_CONFIRM_EMAIL); impossible to enable elsewhere
         })
     except Exception as exc:
-        logger.warning("signup_create_user_failed error=%r", exc)
+        logger.warning("signup_create_user_failed error=%s", type(exc).__name__)
         raise HTTPException(400, "could not create account (the email may already be registered)")
 
     user_id = created.user.id
@@ -104,11 +107,11 @@ def _signup_preconfirmed(payload: UserCreate, admin, public):
         }).execute()
     except Exception as exc:
         # Do not leave an orphan auth user without a profile (login would break for it).
-        logger.error("signup_profile_step_failed user_id=%s error=%r", user_id, exc)
+        logger.error("signup_profile_step_failed user_id=%s error=%s", user_id, type(exc).__name__)
         try:
             admin.auth.admin.delete_user(user_id)
         except Exception as cleanup_exc:  # pragma: no cover
-            logger.error("signup_cleanup_failed user_id=%s error=%r", user_id, cleanup_exc)
+            logger.error("signup_cleanup_failed user_id=%s error=%s", user_id, type(cleanup_exc).__name__)
         raise HTTPException(500, "account setup failed; please try again")
 
     return Token(access_token=session.session.access_token, role=payload.role)
@@ -127,3 +130,80 @@ def login(payload: LoginRequest):
     if not profile.data:
         raise HTTPException(403, "account has no profile; contact an administrator")
     return Token(access_token=session.session.access_token, role=profile.data[0]["role"])
+
+
+# ---------------- passwords ----------------
+
+RECOVERY_METHODS = {"recovery", "otp", "magiclink"}     # sign-ins that prove control of the e-mail address
+RECOVERY_WINDOW_SECONDS = 900
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class NewPasswordIn(BaseModel):
+    new_password: str = Field(min_length=10, max_length=128)
+
+
+class ChangePasswordIn(NewPasswordIn):
+    current_password: str = Field(min_length=1, max_length=128)
+
+
+def _set_password_and_end_sessions(token: str, new_password: str) -> dict:
+    try:
+        gotrue.set_password(token, new_password)
+    except gotrue.AuthServiceError as exc:
+        if exc.code in ("weak_password", "same_password"):
+            raise HTTPException(422, "choose a stronger password that you have not used here before")
+        logger.error("password_update_failed status=%s code=%s", exc.status, exc.code)
+        raise HTTPException(503 if exc.status >= 500 else 400, "the password could not be changed; please try again")
+    try:
+        gotrue.sign_out_everywhere(token)
+        ended = True
+    except gotrue.AuthServiceError as exc:
+        logger.error("password_changed_but_signout_failed status=%s code=%s", exc.status, exc.code)
+        ended = False
+    return {"status": "password_changed", "other_sessions_ended": ended}
+
+
+@router.post("/forgot-password", status_code=202, dependencies=[Depends(rate_limit_auth)])
+def forgot_password(payload: ForgotPasswordIn):
+    """Same answer whether or not the address has an account, so it cannot be used to find accounts."""
+    link = get_settings().frontend_url.rstrip("/") + "/reset-password"
+    try:
+        gotrue.send_recovery_email(payload.email, link)
+    except gotrue.AuthServiceError as exc:
+        logger.error("password_recovery_email_failed status=%s code=%s", exc.status, exc.code)
+    return {"message": "If that address has an account, a reset link has been sent to it."}
+
+
+@router.post("/reset-password", dependencies=[Depends(rate_limit_auth)])
+def reset_password(payload: NewPasswordIn, user: dict = Depends(get_current_user)):
+    """
+    Set a new password from the e-mailed link. Only a session that was just opened through an e-mail link is
+    accepted: an ordinary (or stolen) signed-in token cannot change the password without the current one.
+    """
+    now = time.time()
+    fresh = any(isinstance(m, dict) and m.get("method") in RECOVERY_METHODS
+                and now - float(m.get("timestamp") or 0) <= RECOVERY_WINDOW_SECONDS
+                for m in user.get("amr") or [])
+    if not fresh:
+        raise HTTPException(403, "this reset link is no longer valid; request a new one")
+    return _set_password_and_end_sessions(user["_access_token"], payload.new_password)
+
+
+@router.post("/change-password", dependencies=[Depends(rate_limit_auth)])
+def change_password(payload: ChangePasswordIn, user: dict = Depends(get_current_user)):
+    email = user.get("email")
+    if not email:
+        raise HTTPException(400, "this account has no e-mail sign-in")
+    if payload.new_password == payload.current_password:
+        raise HTTPException(422, "the new password must be different")
+    try:
+        session = new_public_client().auth.sign_in_with_password({"email": email, "password": payload.current_password})
+    except Exception:
+        raise HTTPException(400, "the current password is not correct")
+    if session.user.id != user["sub"]:
+        raise HTTPException(403, "that password belongs to another account")
+    return _set_password_and_end_sessions(session.session.access_token, payload.new_password)

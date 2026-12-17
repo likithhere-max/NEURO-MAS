@@ -23,6 +23,7 @@ from app.agents.base import BaseNeuroAgent
 from app.ai.gemini_service import GeminiServiceError, generate_structured
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
 from app.schemas.patient_state import PatientState
+from app.services import symptom_features
 from app.services.clinical_rules import detect_emergency_detailed
 import math
 
@@ -271,6 +272,7 @@ class DataIntakeAgent(BaseNeuroAgent):
             reasoning_summary=reasoning_summary,
             raw_payload={
                 "observations": observations,
+                "structured_features": symptom_features.extract(observations, state),
                 "data_quality": data_quality,
                 "completeness": completeness,
                 "invalid_inputs": invalid,

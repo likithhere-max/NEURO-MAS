@@ -25,6 +25,9 @@ from pydantic import BaseModel
 from app.agents.base import BaseNeuroAgent
 from app.core.evidence import Direction, EvidenceType, HypothesisEvidence
 from app.ai.gemini_service import GeminiServiceError, generate_structured
+from app.core.config import get_settings
+from app.services import diagnosis_model, symptom_features, synthetic_research
+from app.services.knowledge_base import get_knowledge_base
 from app.core.messaging import EvidenceItem
 from app.rag import knowledge_retriever
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
@@ -88,17 +91,50 @@ async def _explain_diagnosis_with_gemini(candidates: list[dict], red_flags: list
         )
         return result.explanation
     except GeminiServiceError as exc:
-        logger.warning("gemini_diagnosis_narrative_failed error=%s", repr(exc))
+        logger.warning("gemini_diagnosis_narrative_failed error=%s", type(exc).__name__)
         return None
 
 
 PLACEHOLDER_SYMPTOM_NAMES = {"patient-reported symptoms (verbatim)"}
 
 
+def _ask_about(candidates: list[dict], said: list[str]) -> dict[str, list[str]]:
+    """For the leading candidates, listed symptoms the patient has not mentioned: questions for the clinician."""
+    words = set(" ".join(said).lower().split())
+    known = {d["preferred_name"]: d.get("symptoms") or [] for d in get_knowledge_base().list_all()}
+    out = {}
+    for c in candidates[:3]:
+        missing = [s for s in known.get(c["preferred_name"], []) if not words & {w for w in s.lower().split() if len(w) > 3}]
+        if missing:
+            out[c["preferred_name"]] = missing[:4]
+    return out
+
+
+def _trained_model(text: str, age: int | None) -> tuple[dict | None, str | None]:
+    folder = getattr(get_settings(), "diagnosis_model_path", "")
+    if not folder:
+        return None, None
+    bundle, why = diagnosis_model.load(folder)
+    if bundle is None:
+        return None, why
+    from ml.training.diagnosis import predict
+    return predict(bundle, text, {"age": age}), None
+
+
 class NeuroDiagnosticAgent(BaseNeuroAgent):
     name = "neuro_diagnostic_agent"
     capabilities = ["differential_diagnosis", "syndrome_matching"]
     reliability_weight = 0.65  # heuristic retrieval matcher -> moderate trust
+
+    def research_view(self, state: PatientState, observations: list[dict] | None) -> dict | None:
+        """SYNTHETIC research output for a clinician. Separate from execute(): nothing here becomes a finding, a
+        confidence or a consensus input. None when the channel is off."""
+        if not synthetic_research.enabled():
+            return None
+        if not observations:
+            return {"label": synthetic_research.LABEL, "note": synthetic_research.NOTE, "status": "abstained",
+                    "reason": "no saved symptom assessment yet"}
+        return synthetic_research.signal("symptoms", features=symptom_features.extract(observations, state))
 
     async def execute(self, task: AgentTask, state: PatientState) -> AgentResult:
         observations = (task.input_payload or {}).get("observations", [])
@@ -170,6 +206,14 @@ class NeuroDiagnosticAgent(BaseNeuroAgent):
             for c in candidates
         ]
 
+        model_output, model_problem = await asyncio.to_thread(
+            _trained_model, ". ".join(symptom_terms), state.demographics.age)
+        for r in (model_output or {}).get("ranked", [])[:3]:
+            findings.append(AgentFinding(
+                label=f"model_candidate:{r['label']}",
+                detail=f"trained model probability={r['probability']} (research use; not externally validated)",
+                severity="info", value=r["probability"]))
+
         template_summary = (
             f"Matched {len(candidates)} candidate condition(s) via symptom retrieval "
             f"against the curated knowledge base. Top candidate confidence capped at "
@@ -177,6 +221,11 @@ class NeuroDiagnosticAgent(BaseNeuroAgent):
             f"validated diagnostic model."
         )
         warnings = ["heuristic_retrieval_only_not_a_clinical_diagnosis"]
+        if model_problem:
+            warnings.append(f"trained_model_not_used:{model_problem}")
+        if model_output:
+            warnings.append("trained_model_not_externally_validated" if model_output["status"] != "abstained"
+                            else f"trained_model_abstained:{model_output['reason']}")
         if used_fallback:
             warnings.append("semantic_search_unavailable_used_lexical_fallback")
 
@@ -220,6 +269,8 @@ class NeuroDiagnosticAgent(BaseNeuroAgent):
             raw_payload={
                 "candidate_conditions": candidates,
                 "missing_information": missing_info,
+                "ask_about": _ask_about(candidates, symptom_terms),
+                "trained_model": model_output,
                 "red_flags": sorted(set(red_flags)),
                 "narrative_source": narrative_source,
                 "retrieval_method": candidates[0]["retrieval_method"] if candidates else "n/a",

@@ -116,6 +116,9 @@ class PatientState(BaseModel):
     longitudinal_trends: list[LongitudinalTrend] = Field(default_factory=list)
     wearable_metrics: dict[str, Any] = Field(default_factory=dict)
 
+    # Raw readings per metric as (timestamps, values), for trained-model inputs. Never serialised.
+    metric_series: dict[str, tuple[list, list]] = Field(default_factory=dict, exclude=True)
+
     patient_preferences: PatientPreferences = Field(default_factory=PatientPreferences)
     clinician_constraints: ClinicianConstraints = Field(default_factory=ClinicianConstraints)
 

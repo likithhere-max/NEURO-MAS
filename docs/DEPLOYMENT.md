@@ -1,5 +1,7 @@
 # Deploying NEURO-MAS: Netlify (frontend) + Render (backend) + Supabase + Gemini
 
+**Status: BLOCKED — PRE-DEPLOYMENT ACCEPTANCE NOT YET COMPLETE.** Start with `DEPLOYMENT_CHECKLIST.md`.
+
 ```
 Browser --> Netlify (Next.js frontend) --HTTPS--> Render (FastAPI, Docker) --> Supabase (Auth + Postgres)
                                                                           \--> Google Gemini
@@ -20,13 +22,13 @@ git push -u origin phase2/advanced-ml-hardening
 Deploy from that branch (Render: Branch field; Netlify: Production branch). If you would rather deploy `main`, merge the branch into it first; `main` does not contain the Dockerfile or `render.yaml`.
 
 ## 1. Supabase (5 min)
-1. No SQL migration is required for the demo. (`backend/scripts/migration_phase2_privacy.sql` only matters if you later turn the consent gate back on.)
+1. Apply the SQL migrations listed in `DEPLOYMENT_CHECKLIST.md` section A.
 2. Authentication -> URL Configuration: set **Site URL** to your Netlify URL once you have it (step 4). Until then confirmation emails link to the wrong place.
 3. Accounts: signup now sends a confirmation email, and clinician signup needs `CLINICIAN_INVITE_CODE`. For the review, **reuse accounts that already work** or create them in advance (Authentication -> Users -> Add user -> tick Auto Confirm User, then make sure a matching row exists in `profiles`; the app's own signup creates that row, so the easiest route is to sign up through the deployed site once and confirm the email).
 4. AI is always on: since 2026-10-24 the backend no longer asks for per-patient consent before calling Gemini (`REQUIRE_PATIENT_CONSENT` defaults to false). Identifier masking (`EXTERNAL_PROCESSING_MODE=redacted`) still applies. Because patient text now always goes to Google, use **fictional patients only**.
 
 ## 2. Backend on Render (10 min)
-1. render.com -> New -> **Blueprint** -> connect the GitHub repo -> branch `phase2/advanced-ml-hardening`. It reads `render.yaml`.
+1. render.com -> New -> **Blueprint** -> connect the GitHub repo -> the branch you accepted. It reads `render.yaml` (auto-deploy is off).
 2. Fill the secret variables when asked:
 
 | Variable | Value |
@@ -36,7 +38,7 @@ Deploy from that branch (Render: Branch field; Netlify: Production branch). If y
 | `SUPABASE_SECRET_KEY` | `sb_secret_...` (server only; never in the frontend or Git) |
 | `GEMINI_API_KEY` | Google AI Studio key |
 | `CLINICIAN_INVITE_CODE` | any long random string you choose |
-| `CORS_ORIGINS` | for now `["*"]`; you tighten it in step 5 |
+| `CORS_ORIGINS` | your Netlify address as a JSON list; if not known yet use `[]` and set it in step 4 |
 
    `ENVIRONMENT=production` and `TRUSTED_PROXY_COUNT=1` are already set by the blueprint.
 3. Wait for "Live". Open `https://<your-service>.onrender.com/health` -> `{"status":"ok"}`.
@@ -82,4 +84,11 @@ On Windows PowerShell use `$env:API_BASE="..."` instead of `export`. All lines m
 | Render deploy fails at build | open the build log; the usual cause is a wrong Dockerfile path: it must be `./backend/Dockerfile` with context `./backend`. |
 
 ## 7. Fallback if hosting misbehaves on the day
-Run the backend on your laptop and expose it over HTTPS: `cd backend && uvicorn app.main:app --port 8000`, then `ngrok http 8000` (or `cloudflared tunnel --url http://localhost:8000`). Put that HTTPS URL + `/api/v1` into `NEXT_PUBLIC_API_BASE_URL`, redeploy Netlify, and set `CORS_ORIGINS=["*"]` in `backend/.env`. This is the setup you used before, so it is the known quantity.
+Run the backend on your laptop and expose it over HTTPS: `cd backend && uvicorn app.main:app --port 8000`, then `ngrok http 8000` (or `cloudflared tunnel --url http://localhost:8000`). Put that HTTPS URL + `/api/v1` into `NEXT_PUBLIC_API_BASE_URL`, redeploy Netlify, and set `CORS_ORIGINS` to your Netlify address in `backend/.env`. This is the setup you used before, so it is the known quantity.
+
+## Database migration for medication history
+In the Supabase SQL editor run `backend/scripts/migration_phase7_history.sql` (safe to run twice). Without it the app
+still runs, but start/stop dates are rejected with a message, and a half-failed report save cannot remove its rows.
+It grants update on medications and delete on medications, allergies, conditions and metric_readings to users who can
+already access that patient. Review that before applying, and check the live tables match
+`scripts/schema_reconstructed.sql`, which was rebuilt from the code.

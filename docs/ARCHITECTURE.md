@@ -171,3 +171,33 @@ The earlier SQLAlchemy/SQLite layer was dead code and was removed. Writes are se
   neurological conditions (epilepsy, Parkinson's, Alzheimer's, stroke, peripheral neuropathy, MS,
   ALS, Huntington's, myasthenia gravis, Guillain-Barré); no other specialty was introduced anywhere
   in the schema, agents, or UI.
+
+## 9. Synthetic research channel (added 2026-12-13)
+```text
+seeds -> ml/synthetic (generator) -> ml/research/train.py, progression_neural.py
+                                        -> ml/research_artifacts/<task> (hash, card, gate)
+                                                                   |
+                         services/synthetic_research.py (hash, data kind, gate, abstention, versions)
+                             |                          |                              |
+          GET /patients/{id}/research-signal    GET /model-registry        POST /research-sandbox/{task}
+                             |                  (Models page)              (generated input, or typed made-up text)
+          Orchestrator.research_review
+             |                        |
+     DiagnosticAgent.research_view   LongitudinalAgent.research_view
+          (clinicians only, computed on request, never stored; only if SYNTHETIC_RESEARCH_ENABLED)
+```
+**The research views are separate from the agents' work.** `execute()` of every agent, the consensus, the risk level,
+actions, alerts and messages do not use any research model. The research views have no way to write a finding or a
+score. Patients can read their own stored records and workflow responses, so research output is kept out of both.
+The orchestrator review reports what was raised and what gave no answer, says that this is not reassurance, and
+leaves a recorded urgent or high risk as it is. Tests run the seven agents with the channel off and on, compare the
+results, and check that nothing research-related is stored. Data Intake records `structured_features` (stated,
+denied or unknown symptoms, with provenance, urgent-warning and context notes).
+
+The neural course model is served by a numpy forward pass (`ml/research/gru_numpy.py`), so the app needs no PyTorch.
+
+## Model lifecycle and monitoring (2026-12-13)
+Training writes candidates; `ml/research/registry.py` checks, promotes, archives and rolls back served models.
+`app/services/model_monitor.py` counts outcomes in memory (no inputs or identifiers) for the clinician-only
+`/model-monitoring` route. Symptom text is read by `app/services/symptom_language.py` before any model sees it.
+

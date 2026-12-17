@@ -1,0 +1,1423 @@
+{
+ "final": {
+  "constraints": {
+   "actions:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "actions_patient_id_fkey",
+   "actions:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE": "actions_workflow_id_fkey",
+   "actions:PRIMARY KEY (id)": "actions_pkey",
+   "agent_event_log:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "agent_event_log_patient_id_fkey",
+   "agent_event_log:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE": "agent_event_log_workflow_id_fkey",
+   "agent_event_log:PRIMARY KEY (id)": "agent_event_log_pkey",
+   "alerts:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "alerts_patient_id_fkey",
+   "alerts:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE": "alerts_workflow_id_fkey",
+   "alerts:PRIMARY KEY (id)": "alerts_pkey",
+   "allergies:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "allergies_patient_id_fkey",
+   "allergies:PRIMARY KEY (id)": "allergies_pkey",
+   "audit_events:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "audit_events_patient_id_fkey",
+   "audit_events:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE": "audit_events_workflow_id_fkey",
+   "audit_events:PRIMARY KEY (id)": "audit_events_pkey",
+   "caregiver_links:CHECK (((status <> 'active'::text) OR (caregiver_user_id IS NOT NULL)))": "caregiver_links_check",
+   "caregiver_links:CHECK ((alert_detail = ANY (ARRAY['minimal'::text, 'summary'::text, 'full'::text])))": "caregiver_links_alert_detail_check",
+   "caregiver_links:CHECK ((notify = ANY (ARRAY['off'::text, 'emergency_only'::text, 'all'::text])))": "caregiver_links_notify_check",
+   "caregiver_links:CHECK ((permission = ANY (ARRAY['alerts'::text, 'monitoring'::text, 'records'::text])))": "caregiver_links_permission_check",
+   "caregiver_links:CHECK ((status = ANY (ARRAY['invited'::text, 'active'::text, 'revoked'::text])))": "caregiver_links_status_check",
+   "caregiver_links:FOREIGN KEY (caregiver_user_id) REFERENCES auth.users(id) ON DELETE CASCADE": "caregiver_links_caregiver_user_id_fkey",
+   "caregiver_links:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "caregiver_links_patient_id_fkey",
+   "caregiver_links:PRIMARY KEY (id)": "caregiver_links_pkey",
+   "caregiver_links:UNIQUE (token_hash)": "caregiver_links_token_hash_key",
+   "chat_messages:CHECK ((role = ANY (ARRAY['user'::text, 'assistant'::text])))": "chat_messages_role_check",
+   "chat_messages:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "chat_messages_patient_id_fkey",
+   "chat_messages:PRIMARY KEY (id)": "chat_messages_pkey",
+   "conditions:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "conditions_patient_id_fkey",
+   "conditions:PRIMARY KEY (id)": "conditions_pkey",
+   "emergency_contacts:CHECK (((priority >= 1) AND (priority <= 9)))": "emergency_contacts_priority_check",
+   "emergency_contacts:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "emergency_contacts_patient_id_fkey",
+   "emergency_contacts:PRIMARY KEY (id)": "emergency_contacts_pkey",
+   "longitudinal_metrics:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "longitudinal_metrics_patient_id_fkey",
+   "longitudinal_metrics:PRIMARY KEY (id)": "longitudinal_metrics_pkey",
+   "medications:CHECK (((stopped_on IS NULL) OR (started_on IS NULL) OR (stopped_on >= started_on)))": "medications_dates_ordered",
+   "medications:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "medications_patient_id_fkey",
+   "medications:PRIMARY KEY (id)": "medications_pkey",
+   "metric_readings:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "metric_readings_patient_id_fkey",
+   "metric_readings:PRIMARY KEY (id)": "metric_readings_pkey",
+   "notifications:CHECK ((state = ANY (ARRAY['proposed'::text, 'approved'::text, 'queued'::text, 'sent'::text, 'delivered'::text, 'failed'::text, 'acknowledged'::text, 'escalated'::text])))": "notifications_state_check",
+   "notifications:PRIMARY KEY (id)": "notifications_pkey",
+   "notifications:UNIQUE (idempotency_key)": "notifications_idempotency_key_key",
+   "observations:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "observations_patient_id_fkey",
+   "observations:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE SET NULL": "observations_workflow_id_fkey",
+   "observations:PRIMARY KEY (id)": "observations_pkey",
+   "patients:FOREIGN KEY (clinician_id) REFERENCES profiles(id) ON DELETE SET NULL": "patients_clinician_id_fkey",
+   "patients:FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL": "patients_user_id_fkey",
+   "patients:PRIMARY KEY (id)": "patients_pkey",
+   "profiles:CHECK ((role = ANY (ARRAY['clinician'::text, 'patient'::text, 'caregiver'::text])))": "profiles_role_check",
+   "profiles:FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE": "profiles_id_fkey",
+   "profiles:PRIMARY KEY (id)": "profiles_pkey",
+   "symptom_assessments:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "symptom_assessments_patient_id_fkey",
+   "symptom_assessments:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE SET NULL": "symptom_assessments_workflow_id_fkey",
+   "symptom_assessments:PRIMARY KEY (id)": "symptom_assessments_pkey",
+   "workflows:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "workflows_patient_id_fkey",
+   "workflows:PRIMARY KEY (id)": "workflows_pkey"
+  },
+  "functions": {
+   "audit_caregiver_link()": "security definer",
+   "audit_emergency_contact()": "security definer",
+   "can_access(pid uuid)": "security invoker",
+   "caregiver_accept(code text)": "security definer",
+   "caregiver_leave(link uuid)": "security definer",
+   "caregiver_set_notify(link uuid, choice text)": "security definer",
+   "caregiver_shared_data(pid uuid)": "security definer",
+   "guard_patient_access()": "security invoker",
+   "is_treating_clinician(pid uuid)": "security invoker",
+   "owns_patient(pid uuid)": "security invoker",
+   "persist_workflow_atomic(p_payload jsonb)": "security invoker",
+   "stamp_actor_id()": "security invoker",
+   "stamp_created_by()": "security invoker"
+  },
+  "indexes": {
+   "actions:btree (id) unique": "actions_pkey",
+   "actions:btree (patient_id)": "actions_patient_idx",
+   "actions:btree (patient_id) WHERE (status = 'pending_approval'::text)": "actions_pending_idx",
+   "actions:btree (workflow_id)": "actions_workflow_idx",
+   "agent_event_log:btree (id) unique": "agent_event_log_pkey",
+   "agent_event_log:btree (patient_id, \"timestamp\" DESC)": "agent_event_log_patient_idx",
+   "agent_event_log:btree (workflow_id)": "agent_event_log_workflow_id_idx",
+   "alerts:btree (id) unique": "alerts_pkey",
+   "alerts:btree (patient_id, created_at DESC)": "alerts_patient_id_created_at_idx",
+   "alerts:btree (workflow_id)": "alerts_workflow_idx",
+   "allergies:btree (id) unique": "allergies_pkey",
+   "allergies:btree (patient_id)": "allergies_patient_idx",
+   "audit_events:btree (id) unique": "audit_events_pkey",
+   "audit_events:btree (patient_id, \"timestamp\")": "audit_events_patient_id_timestamp_idx",
+   "audit_events:btree (workflow_id)": "audit_events_workflow_idx",
+   "caregiver_links:btree (caregiver_user_id)": "caregiver_links_caregiver",
+   "caregiver_links:btree (id) unique": "caregiver_links_pkey",
+   "caregiver_links:btree (patient_id, lower(invite_email)) WHERE (status <> 'revoked'::text) unique": "caregiver_links_one_live",
+   "caregiver_links:btree (token_hash) unique": "caregiver_links_token_hash_key",
+   "chat_messages:btree (id) unique": "chat_messages_pkey",
+   "chat_messages:btree (patient_id, created_at)": "idx_chat_messages_patient_created",
+   "conditions:btree (id) unique": "conditions_pkey",
+   "conditions:btree (patient_id)": "conditions_patient_idx",
+   "emergency_contacts:btree (id) unique": "emergency_contacts_pkey",
+   "emergency_contacts:btree (patient_id, priority)": "emergency_contacts_patient",
+   "longitudinal_metrics:btree (id) unique": "longitudinal_metrics_pkey",
+   "longitudinal_metrics:btree (patient_id)": "longitudinal_metrics_patient_idx",
+   "medications:btree (id) unique": "medications_pkey",
+   "medications:btree (patient_id)": "medications_patient_idx",
+   "metric_readings:btree (id) unique": "metric_readings_pkey",
+   "metric_readings:btree (patient_id, recorded_at)": "metric_readings_patient_id_recorded_at_idx",
+   "notifications:btree (id) unique": "notifications_pkey",
+   "notifications:btree (idempotency_key) unique": "notifications_idempotency_key_key",
+   "observations:btree (id) unique": "observations_pkey",
+   "observations:btree (patient_id, modality)": "observations_patient_id_modality_idx",
+   "patients:btree (clinician_id)": "patients_clinician_idx",
+   "patients:btree (id) unique": "patients_pkey",
+   "patients:btree (user_id)": "patients_user_idx",
+   "profiles:btree (id) unique": "profiles_pkey",
+   "symptom_assessments:btree (id) unique": "symptom_assessments_pkey",
+   "symptom_assessments:btree (patient_id, created_at DESC)": "idx_symptom_assessments_patient_created",
+   "workflows:btree (id) unique": "workflows_pkey",
+   "workflows:btree (patient_id, idempotency_key) WHERE (idempotency_key IS NOT NULL) unique": "workflows_patient_idem_uidx",
+   "workflows:btree (patient_id, started_at DESC)": "workflows_patient_id_started_at_idx"
+  },
+  "policies": {
+   "actions:actions_delete": {
+    "check": "",
+    "cmd": "DELETE",
+    "roles": "{public}",
+    "using": "(can_access(patient_id) AND (EXISTS ( SELECT 1\n   FROM workflows w\n  WHERE ((w.id = actions.workflow_id) AND ((w.result_json ->> 'persist_state'::text) <> 'complete'::text)))))"
+   },
+   "actions:actions_insert": {
+    "check": "(can_access(patient_id) AND (approved_by IS NULL) AND\nCASE\n    WHEN requires_human_approval THEN (status = 'pending_approval'::text)\n    ELSE (status = ANY (ARRAY['proposed'::text, 'executed'::text]))\nEND)",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "actions:actions_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "actions:actions_update": {
+    "check": "(is_treating_clinician(patient_id) OR (can_access(patient_id) AND (NOT requires_human_approval) AND (approved_by IS NULL)))",
+    "cmd": "UPDATE",
+    "roles": "{public}",
+    "using": "(is_treating_clinician(patient_id) OR (can_access(patient_id) AND (NOT requires_human_approval)))"
+   },
+   "agent_event_log:agent_event_log_delete": {
+    "check": "",
+    "cmd": "DELETE",
+    "roles": "{public}",
+    "using": "(can_access(patient_id) AND (EXISTS ( SELECT 1\n   FROM workflows w\n  WHERE ((w.id = agent_event_log.workflow_id) AND ((w.result_json ->> 'persist_state'::text) <> 'complete'::text)))))"
+   },
+   "agent_event_log:agent_event_log_insert": {
+    "check": "can_access(patient_id)",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "agent_event_log:agent_event_log_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "alerts:alerts_insert": {
+    "check": "(can_access(patient_id) AND (status = 'open'::text) AND (acknowledged_by IS NULL) AND (acknowledged_at IS NULL))",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "alerts:alerts_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "alerts:alerts_update": {
+    "check": "is_treating_clinician(patient_id)",
+    "cmd": "UPDATE",
+    "roles": "{public}",
+    "using": "is_treating_clinician(patient_id)"
+   },
+   "allergies:allergies_delete": {
+    "check": "",
+    "cmd": "DELETE",
+    "roles": "{public}",
+    "using": "(is_treating_clinician(patient_id) OR (can_access(patient_id) AND (created_by = auth.uid())))"
+   },
+   "allergies:allergies_insert": {
+    "check": "can_access(patient_id)",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "allergies:allergies_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "audit_events:audit_events_insert": {
+    "check": "can_access(patient_id)",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "audit_events:audit_events_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "caregiver_links:caregiver_links_insert": {
+    "check": "(owns_patient(patient_id) AND (status = 'invited'::text) AND (caregiver_user_id IS NULL) AND (accepted_at IS NULL))",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "caregiver_links:caregiver_links_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(can_access(patient_id) OR (caregiver_user_id = auth.uid()))"
+   },
+   "caregiver_links:caregiver_links_update": {
+    "check": "owns_patient(patient_id)",
+    "cmd": "UPDATE",
+    "roles": "{public}",
+    "using": "(owns_patient(patient_id) AND (status <> 'revoked'::text))"
+   },
+   "chat_messages:chat_messages_insert_own": {
+    "check": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = chat_messages.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "chat_messages:chat_messages_select_own": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = chat_messages.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))"
+   },
+   "conditions:conditions_delete": {
+    "check": "",
+    "cmd": "DELETE",
+    "roles": "{public}",
+    "using": "(is_treating_clinician(patient_id) OR (can_access(patient_id) AND (created_by = auth.uid())))"
+   },
+   "conditions:conditions_insert": {
+    "check": "can_access(patient_id)",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "conditions:conditions_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "emergency_contacts:emergency_contacts_all": {
+    "check": "can_access(patient_id)",
+    "cmd": "ALL",
+    "roles": "{public}",
+    "using": "can_access(patient_id)"
+   },
+   "longitudinal_metrics:longitudinal_metrics_insert": {
+    "check": "can_access(patient_id)",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "longitudinal_metrics:longitudinal_metrics_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "medications:medications_delete": {
+    "check": "",
+    "cmd": "DELETE",
+    "roles": "{public}",
+    "using": "(is_treating_clinician(patient_id) OR (can_access(patient_id) AND (created_by = auth.uid())))"
+   },
+   "medications:medications_insert": {
+    "check": "can_access(patient_id)",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "medications:medications_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "medications:medications_update": {
+    "check": "can_access(patient_id)",
+    "cmd": "UPDATE",
+    "roles": "{public}",
+    "using": "can_access(patient_id)"
+   },
+   "metric_readings:metric_readings_delete": {
+    "check": "",
+    "cmd": "DELETE",
+    "roles": "{public}",
+    "using": "(is_treating_clinician(patient_id) OR (can_access(patient_id) AND (created_by = auth.uid())))"
+   },
+   "metric_readings:metric_readings_insert": {
+    "check": "can_access(patient_id)",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "metric_readings:metric_readings_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "observations:observations_delete_report": {
+    "check": "",
+    "cmd": "DELETE",
+    "roles": "{public}",
+    "using": "(can_access(patient_id) AND ((payload ->> 'kind'::text) = 'lab_report'::text))"
+   },
+   "observations:observations_insert": {
+    "check": "can_access(patient_id)",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "observations:observations_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "patients:patients_insert": {
+    "check": "((user_id = auth.uid()) OR ((clinician_id = auth.uid()) AND (user_id IS NULL) AND (EXISTS ( SELECT 1\n   FROM profiles\n  WHERE ((profiles.id = auth.uid()) AND (profiles.role = 'clinician'::text))))))",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "patients:patients_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "((auth.uid() = user_id) OR (auth.uid() = clinician_id))"
+   },
+   "patients:patients_update": {
+    "check": "((auth.uid() = user_id) OR (auth.uid() = clinician_id))",
+    "cmd": "UPDATE",
+    "roles": "{public}",
+    "using": "((auth.uid() = user_id) OR (auth.uid() = clinician_id))"
+   },
+   "profiles:profiles_insert_own": {
+    "check": "((id = auth.uid()) AND (role <> 'clinician'::text))",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "profiles:profiles_select_own": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(id = auth.uid())"
+   },
+   "symptom_assessments:symptom_assessments_insert_own": {
+    "check": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = symptom_assessments.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "symptom_assessments:symptom_assessments_select_own": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = symptom_assessments.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))"
+   },
+   "workflows:workflows_insert": {
+    "check": "can_access(patient_id)",
+    "cmd": "INSERT",
+    "roles": "{public}",
+    "using": ""
+   },
+   "workflows:workflows_select": {
+    "check": "",
+    "cmd": "SELECT",
+    "roles": "{public}",
+    "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
+   },
+   "workflows:workflows_update": {
+    "check": "can_access(patient_id)",
+    "cmd": "UPDATE",
+    "roles": "{public}",
+    "using": "can_access(patient_id)"
+   }
+  },
+  "tables": {
+   "actions": {
+    "columns": {
+     "action_type": "text not null",
+     "approved_by": "uuid",
+     "autonomy_level": "integer",
+     "evidence_json": "jsonb",
+     "id": "uuid not null",
+     "patient_id": "uuid not null",
+     "reason": "text",
+     "requires_human_approval": "boolean not null",
+     "risk_level": "text",
+     "safety_reasons_json": "jsonb",
+     "status": "text not null",
+     "workflow_id": "uuid"
+    },
+    "rls": true
+   },
+   "agent_event_log": {
+    "columns": {
+     "agent_name": "text not null",
+     "confidence": "double precision",
+     "id": "uuid not null",
+     "patient_id": "uuid not null",
+     "result_json": "jsonb",
+     "status": "text not null",
+     "timestamp": "timestamp with time zone not null",
+     "workflow_id": "uuid not null"
+    },
+    "rls": true
+   },
+   "alerts": {
+    "columns": {
+     "acknowledged_at": "timestamp with time zone",
+     "acknowledged_by": "uuid",
+     "created_at": "timestamp with time zone not null",
+     "evidence_json": "jsonb",
+     "id": "uuid not null",
+     "patient_id": "uuid not null",
+     "reason": "text not null",
+     "severity": "text not null",
+     "status": "text not null",
+     "workflow_id": "uuid"
+    },
+    "rls": true
+   },
+   "allergies": {
+    "columns": {
+     "created_by": "uuid",
+     "id": "uuid not null",
+     "patient_id": "uuid not null",
+     "substance": "text not null"
+    },
+    "rls": true
+   },
+   "audit_events": {
+    "columns": {
+     "actor_id": "uuid",
+     "detail_json": "jsonb",
+     "event": "text not null",
+     "id": "uuid not null",
+     "patient_id": "uuid not null",
+     "timestamp": "timestamp with time zone not null",
+     "workflow_id": "uuid"
+    },
+    "rls": true
+   },
+   "caregiver_links": {
+    "columns": {
+     "accepted_at": "timestamp with time zone",
+     "alert_detail": "text not null",
+     "caregiver_name": "text",
+     "caregiver_user_id": "uuid",
+     "consented_at": "timestamp with time zone not null",
+     "created_at": "timestamp with time zone not null",
+     "expires_at": "timestamp with time zone not null",
+     "id": "uuid not null",
+     "invite_email": "text not null",
+     "is_emergency_contact": "boolean not null",
+     "notify": "text not null",
+     "patient_id": "uuid not null",
+     "permission": "text not null",
+     "relationship": "text not null",
+     "revoked_at": "timestamp with time zone",
+     "status": "text not null",
+     "token_hash": "text not null"
+    },
+    "rls": true
+   },
+   "chat_messages": {
+    "columns": {
+     "content": "text not null",
+     "created_at": "timestamp with time zone not null",
+     "id": "uuid not null",
+     "patient_id": "uuid not null",
+     "role": "text not null"
+    },
+    "rls": true
+   },
+   "conditions": {
+    "columns": {
+     "created_by": "uuid",
+     "diagnosed_at": "timestamp with time zone",
+     "disease_id": "text not null",
+     "id": "uuid not null",
+     "patient_id": "uuid not null",
+     "preferred_name": "text not null",
+     "stage": "text",
+     "subtype": "text"
+    },
+    "rls": true
+   },
+   "emergency_contacts": {
+    "columns": {
+     "created_at": "timestamp with time zone not null",
+     "id": "uuid not null",
+     "name": "text not null",
+     "patient_id": "uuid not null",
+     "phone": "text not null",
+     "priority": "integer not null",
+     "relationship": "text not null"
+    },
+    "rls": true
+   },
+   "longitudinal_metrics": {
+    "columns": {
+     "baseline_value": "double precision",
+     "current_value": "double precision",
+     "id": "uuid not null",
+     "metric": "text not null",
+     "patient_id": "uuid not null",
+     "window": "text not null"
+    },
+    "rls": true
+   },
+   "medications": {
+    "columns": {
+     "active": "boolean not null",
+     "adherence_pct_30d": "double precision",
+     "created_at": "timestamp with time zone not null",
+     "created_by": "uuid",
+     "id": "uuid not null",
+     "name": "text not null",
+     "patient_id": "uuid not null",
+     "schedule": "text",
+     "started_on": "date",
+     "stopped_on": "date"
+    },
+    "rls": true
+   },
+   "metric_readings": {
+    "columns": {
+     "created_by": "uuid",
+     "id": "uuid not null",
+     "metric": "text not null",
+     "patient_id": "uuid not null",
+     "recorded_at": "timestamp with time zone not null",
+     "value": "double precision not null"
+    },
+    "rls": true
+   },
+   "notifications": {
+    "columns": {
+     "action_id": "uuid not null",
+     "action_type": "text not null",
+     "attempts": "integer not null",
+     "channel": "text not null",
+     "created_at": "timestamp with time zone not null",
+     "history": "jsonb not null",
+     "id": "uuid not null",
+     "idempotency_key": "text not null",
+     "last_error_class": "text",
+     "patient_id": "uuid not null",
+     "provider_message_id": "text",
+     "recipient_ref": "text",
+     "state": "text not null",
+     "workflow_id": "uuid not null"
+    },
+    "rls": true
+   },
+   "observations": {
+    "columns": {
+     "created_at": "timestamp with time zone not null",
+     "id": "uuid not null",
+     "modality": "text not null",
+     "patient_id": "uuid not null",
+     "payload": "jsonb not null",
+     "workflow_id": "uuid"
+    },
+    "rls": true
+   },
+   "patients": {
+    "columns": {
+     "age": "integer",
+     "clinician_id": "uuid",
+     "created_at": "timestamp with time zone not null",
+     "external_ai_consent": "boolean not null",
+     "external_ai_consent_at": "timestamp with time zone",
+     "external_ai_consent_by": "uuid",
+     "full_name": "text not null",
+     "id": "uuid not null",
+     "notification_opt_in": "boolean not null",
+     "preferred_language": "text",
+     "sex": "text",
+     "user_id": "uuid"
+    },
+    "rls": true
+   },
+   "profiles": {
+    "columns": {
+     "created_at": "timestamp with time zone not null",
+     "full_name": "text not null",
+     "id": "uuid not null",
+     "role": "text not null"
+    },
+    "rls": true
+   },
+   "symptom_assessments": {
+    "columns": {
+     "created_at": "timestamp with time zone not null",
+     "extracted_json": "jsonb not null",
+     "free_text": "text not null",
+     "id": "uuid not null",
+     "patient_id": "uuid not null",
+     "workflow_id": "uuid"
+    },
+    "rls": true
+   },
+   "workflows": {
+    "columns": {
+     "completed_at": "timestamp with time zone",
+     "id": "uuid not null",
+     "idempotency_key": "text",
+     "is_emergency": "boolean not null",
+     "patient_id": "uuid not null",
+     "result_json": "jsonb not null",
+     "started_at": "timestamp with time zone",
+     "status": "text not null",
+     "trigger_reason": "text"
+    },
+    "rls": true
+   }
+  }
+ },
+ "stages": [
+  {
+   "adds": {
+    "constraints": {
+     "actions:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "actions_patient_id_fkey",
+     "actions:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE": "actions_workflow_id_fkey",
+     "actions:PRIMARY KEY (id)": "actions_pkey",
+     "agent_event_log:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "agent_event_log_patient_id_fkey",
+     "agent_event_log:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE": "agent_event_log_workflow_id_fkey",
+     "agent_event_log:PRIMARY KEY (id)": "agent_event_log_pkey",
+     "alerts:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "alerts_patient_id_fkey",
+     "alerts:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE": "alerts_workflow_id_fkey",
+     "alerts:PRIMARY KEY (id)": "alerts_pkey",
+     "allergies:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "allergies_patient_id_fkey",
+     "allergies:PRIMARY KEY (id)": "allergies_pkey",
+     "audit_events:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "audit_events_patient_id_fkey",
+     "audit_events:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE": "audit_events_workflow_id_fkey",
+     "audit_events:PRIMARY KEY (id)": "audit_events_pkey",
+     "conditions:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "conditions_patient_id_fkey",
+     "conditions:PRIMARY KEY (id)": "conditions_pkey",
+     "longitudinal_metrics:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "longitudinal_metrics_patient_id_fkey",
+     "longitudinal_metrics:PRIMARY KEY (id)": "longitudinal_metrics_pkey",
+     "medications:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "medications_patient_id_fkey",
+     "medications:PRIMARY KEY (id)": "medications_pkey",
+     "metric_readings:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "metric_readings_patient_id_fkey",
+     "metric_readings:PRIMARY KEY (id)": "metric_readings_pkey",
+     "observations:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "observations_patient_id_fkey",
+     "observations:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE SET NULL": "observations_workflow_id_fkey",
+     "observations:PRIMARY KEY (id)": "observations_pkey",
+     "patients:FOREIGN KEY (clinician_id) REFERENCES profiles(id) ON DELETE SET NULL": "patients_clinician_id_fkey",
+     "patients:FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL": "patients_user_id_fkey",
+     "patients:PRIMARY KEY (id)": "patients_pkey",
+     "profiles:CHECK ((role = ANY (ARRAY['clinician'::text, 'patient'::text, 'caregiver'::text])))": "profiles_role_check",
+     "profiles:FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE": "profiles_id_fkey",
+     "profiles:PRIMARY KEY (id)": "profiles_pkey",
+     "workflows:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "workflows_patient_id_fkey",
+     "workflows:PRIMARY KEY (id)": "workflows_pkey"
+    },
+    "functions": {
+     "can_access(pid uuid)": "security invoker",
+     "is_treating_clinician(pid uuid)": "security invoker"
+    },
+    "indexes": {
+     "actions:btree (id) unique": "actions_pkey",
+     "agent_event_log:btree (id) unique": "agent_event_log_pkey",
+     "agent_event_log:btree (workflow_id)": "agent_event_log_workflow_id_idx",
+     "alerts:btree (id) unique": "alerts_pkey",
+     "alerts:btree (patient_id, created_at DESC)": "alerts_patient_id_created_at_idx",
+     "allergies:btree (id) unique": "allergies_pkey",
+     "audit_events:btree (id) unique": "audit_events_pkey",
+     "audit_events:btree (patient_id, \"timestamp\")": "audit_events_patient_id_timestamp_idx",
+     "conditions:btree (id) unique": "conditions_pkey",
+     "longitudinal_metrics:btree (id) unique": "longitudinal_metrics_pkey",
+     "medications:btree (id) unique": "medications_pkey",
+     "metric_readings:btree (id) unique": "metric_readings_pkey",
+     "metric_readings:btree (patient_id, recorded_at)": "metric_readings_patient_id_recorded_at_idx",
+     "observations:btree (id) unique": "observations_pkey",
+     "observations:btree (patient_id, modality)": "observations_patient_id_modality_idx",
+     "patients:btree (id) unique": "patients_pkey",
+     "profiles:btree (id) unique": "profiles_pkey",
+     "workflows:btree (id) unique": "workflows_pkey",
+     "workflows:btree (patient_id, started_at DESC)": "workflows_patient_id_started_at_idx"
+    },
+    "policies": {
+     "actions:actions_delete": {
+      "check": "",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "using": "(can_access(patient_id) AND (EXISTS ( SELECT 1\n   FROM workflows w\n  WHERE ((w.id = actions.workflow_id) AND ((w.result_json ->> 'persist_state'::text) <> 'complete'::text)))))"
+     },
+     "actions:actions_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "actions:actions_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "actions:actions_update": {
+      "check": "(is_treating_clinician(patient_id) OR (can_access(patient_id) AND (NOT requires_human_approval) AND (approved_by IS NULL)))",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "using": "(is_treating_clinician(patient_id) OR (can_access(patient_id) AND (NOT requires_human_approval)))"
+     },
+     "agent_event_log:agent_event_log_delete": {
+      "check": "",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "using": "(can_access(patient_id) AND (EXISTS ( SELECT 1\n   FROM workflows w\n  WHERE ((w.id = agent_event_log.workflow_id) AND ((w.result_json ->> 'persist_state'::text) <> 'complete'::text)))))"
+     },
+     "agent_event_log:agent_event_log_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "agent_event_log:agent_event_log_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "alerts:alerts_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "alerts:alerts_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "alerts:alerts_update": {
+      "check": "is_treating_clinician(patient_id)",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "using": "is_treating_clinician(patient_id)"
+     },
+     "allergies:allergies_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "allergies:allergies_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "audit_events:audit_events_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "audit_events:audit_events_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "conditions:conditions_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "conditions:conditions_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "longitudinal_metrics:longitudinal_metrics_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "longitudinal_metrics:longitudinal_metrics_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "medications:medications_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "medications:medications_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "metric_readings:metric_readings_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "metric_readings:metric_readings_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "observations:observations_delete_report": {
+      "check": "",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "using": "(can_access(patient_id) AND ((payload ->> 'kind'::text) = 'lab_report'::text))"
+     },
+     "observations:observations_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "observations:observations_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "patients:patients_insert": {
+      "check": "((user_id = auth.uid()) OR ((clinician_id = auth.uid()) AND (user_id IS NULL) AND (EXISTS ( SELECT 1\n   FROM profiles\n  WHERE ((profiles.id = auth.uid()) AND (profiles.role = 'clinician'::text))))))",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "patients:patients_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "((auth.uid() = user_id) OR (auth.uid() = clinician_id))"
+     },
+     "patients:patients_update": {
+      "check": "((auth.uid() = user_id) OR (auth.uid() = clinician_id))",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "using": "((auth.uid() = user_id) OR (auth.uid() = clinician_id))"
+     },
+     "profiles:profiles_insert_own": {
+      "check": "((id = auth.uid()) AND (role <> 'clinician'::text))",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "profiles:profiles_select_own": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "(id = auth.uid())"
+     },
+     "workflows:workflows_insert": {
+      "check": "can_access(patient_id)",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "workflows:workflows_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "workflows:workflows_update": {
+      "check": "can_access(patient_id)",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     }
+    },
+    "tables": {
+     "actions": {
+      "columns": {
+       "action_type": "text not null",
+       "approved_by": "uuid",
+       "autonomy_level": "integer",
+       "evidence_json": "jsonb",
+       "id": "uuid not null",
+       "patient_id": "uuid not null",
+       "reason": "text",
+       "requires_human_approval": "boolean not null",
+       "risk_level": "text",
+       "safety_reasons_json": "jsonb",
+       "status": "text not null",
+       "workflow_id": "uuid"
+      },
+      "rls": true
+     },
+     "agent_event_log": {
+      "columns": {
+       "agent_name": "text not null",
+       "confidence": "double precision",
+       "id": "uuid not null",
+       "patient_id": "uuid not null",
+       "result_json": "jsonb",
+       "status": "text not null",
+       "timestamp": "timestamp with time zone not null",
+       "workflow_id": "uuid not null"
+      },
+      "rls": true
+     },
+     "alerts": {
+      "columns": {
+       "acknowledged_at": "timestamp with time zone",
+       "acknowledged_by": "uuid",
+       "created_at": "timestamp with time zone not null",
+       "evidence_json": "jsonb",
+       "id": "uuid not null",
+       "patient_id": "uuid not null",
+       "reason": "text not null",
+       "severity": "text not null",
+       "status": "text not null",
+       "workflow_id": "uuid"
+      },
+      "rls": true
+     },
+     "allergies": {
+      "columns": {
+       "id": "uuid not null",
+       "patient_id": "uuid not null",
+       "substance": "text not null"
+      },
+      "rls": true
+     },
+     "audit_events": {
+      "columns": {
+       "detail_json": "jsonb",
+       "event": "text not null",
+       "id": "uuid not null",
+       "patient_id": "uuid not null",
+       "timestamp": "timestamp with time zone not null",
+       "workflow_id": "uuid"
+      },
+      "rls": true
+     },
+     "conditions": {
+      "columns": {
+       "diagnosed_at": "timestamp with time zone",
+       "disease_id": "text not null",
+       "id": "uuid not null",
+       "patient_id": "uuid not null",
+       "preferred_name": "text not null",
+       "stage": "text",
+       "subtype": "text"
+      },
+      "rls": true
+     },
+     "longitudinal_metrics": {
+      "columns": {
+       "baseline_value": "double precision",
+       "current_value": "double precision",
+       "id": "uuid not null",
+       "metric": "text not null",
+       "patient_id": "uuid not null",
+       "window": "text not null"
+      },
+      "rls": true
+     },
+     "medications": {
+      "columns": {
+       "active": "boolean not null",
+       "adherence_pct_30d": "double precision",
+       "created_at": "timestamp with time zone not null",
+       "id": "uuid not null",
+       "name": "text not null",
+       "patient_id": "uuid not null",
+       "schedule": "text"
+      },
+      "rls": true
+     },
+     "metric_readings": {
+      "columns": {
+       "id": "uuid not null",
+       "metric": "text not null",
+       "patient_id": "uuid not null",
+       "recorded_at": "timestamp with time zone not null",
+       "value": "double precision not null"
+      },
+      "rls": true
+     },
+     "observations": {
+      "columns": {
+       "created_at": "timestamp with time zone not null",
+       "id": "uuid not null",
+       "modality": "text not null",
+       "patient_id": "uuid not null",
+       "payload": "jsonb not null",
+       "workflow_id": "uuid"
+      },
+      "rls": true
+     },
+     "patients": {
+      "columns": {
+       "age": "integer",
+       "clinician_id": "uuid",
+       "created_at": "timestamp with time zone not null",
+       "full_name": "text not null",
+       "id": "uuid not null",
+       "notification_opt_in": "boolean not null",
+       "preferred_language": "text",
+       "sex": "text",
+       "user_id": "uuid"
+      },
+      "rls": true
+     },
+     "profiles": {
+      "columns": {
+       "created_at": "timestamp with time zone not null",
+       "full_name": "text not null",
+       "id": "uuid not null",
+       "role": "text not null"
+      },
+      "rls": true
+     },
+     "workflows": {
+      "columns": {
+       "completed_at": "timestamp with time zone",
+       "id": "uuid not null",
+       "is_emergency": "boolean not null",
+       "patient_id": "uuid not null",
+       "result_json": "jsonb not null",
+       "started_at": "timestamp with time zone",
+       "status": "text not null",
+       "trigger_reason": "text"
+      },
+      "rls": true
+     }
+    }
+   },
+   "file": "schema_reconstructed.sql"
+  },
+  {
+   "adds": {
+    "constraints": {
+     "chat_messages:CHECK ((role = ANY (ARRAY['user'::text, 'assistant'::text])))": "chat_messages_role_check",
+     "chat_messages:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "chat_messages_patient_id_fkey",
+     "chat_messages:PRIMARY KEY (id)": "chat_messages_pkey",
+     "symptom_assessments:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "symptom_assessments_patient_id_fkey",
+     "symptom_assessments:FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE SET NULL": "symptom_assessments_workflow_id_fkey",
+     "symptom_assessments:PRIMARY KEY (id)": "symptom_assessments_pkey"
+    },
+    "functions": {},
+    "indexes": {
+     "chat_messages:btree (id) unique": "chat_messages_pkey",
+     "chat_messages:btree (patient_id, created_at)": "idx_chat_messages_patient_created",
+     "symptom_assessments:btree (id) unique": "symptom_assessments_pkey",
+     "symptom_assessments:btree (patient_id, created_at DESC)": "idx_symptom_assessments_patient_created"
+    },
+    "policies": {
+     "chat_messages:chat_messages_insert_own": {
+      "check": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = chat_messages.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "chat_messages:chat_messages_select_own": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = chat_messages.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))"
+     },
+     "symptom_assessments:symptom_assessments_insert_own": {
+      "check": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = symptom_assessments.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "symptom_assessments:symptom_assessments_select_own": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = symptom_assessments.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))"
+     }
+    },
+    "tables": {
+     "chat_messages": {
+      "columns": {
+       "content": "text not null",
+       "created_at": "timestamp with time zone not null",
+       "id": "uuid not null",
+       "patient_id": "uuid not null",
+       "role": "text not null"
+      },
+      "rls": true
+     },
+     "symptom_assessments": {
+      "columns": {
+       "created_at": "timestamp with time zone not null",
+       "extracted_json": "jsonb not null",
+       "free_text": "text not null",
+       "id": "uuid not null",
+       "patient_id": "uuid not null",
+       "workflow_id": "uuid"
+      },
+      "rls": true
+     }
+    }
+   },
+   "file": "migration_symptom_assessments_chat_messages.sql"
+  },
+  {
+   "adds": {
+    "constraints": {},
+    "functions": {},
+    "indexes": {},
+    "policies": {},
+    "tables": {
+     "patients": {
+      "columns_only": [
+       "external_ai_consent",
+       "external_ai_consent_at",
+       "external_ai_consent_by"
+      ]
+     }
+    }
+   },
+   "file": "migration_phase2_privacy.sql"
+  },
+  {
+   "adds": {
+    "constraints": {},
+    "functions": {
+     "persist_workflow_atomic(p_payload jsonb)": "security invoker"
+    },
+    "indexes": {
+     "workflows:btree (patient_id, idempotency_key) WHERE (idempotency_key IS NOT NULL) unique": "workflows_patient_idem_uidx"
+    },
+    "policies": {},
+    "tables": {
+     "workflows": {
+      "columns_only": [
+       "idempotency_key"
+      ]
+     }
+    }
+   },
+   "file": "migration_phase2_persistence.sql"
+  },
+  {
+   "adds": {
+    "constraints": {
+     "notifications:CHECK ((state = ANY (ARRAY['proposed'::text, 'approved'::text, 'queued'::text, 'sent'::text, 'delivered'::text, 'failed'::text, 'acknowledged'::text, 'escalated'::text])))": "notifications_state_check",
+     "notifications:PRIMARY KEY (id)": "notifications_pkey",
+     "notifications:UNIQUE (idempotency_key)": "notifications_idempotency_key_key"
+    },
+    "functions": {},
+    "indexes": {
+     "notifications:btree (id) unique": "notifications_pkey",
+     "notifications:btree (idempotency_key) unique": "notifications_idempotency_key_key"
+    },
+    "policies": {},
+    "tables": {
+     "notifications": {
+      "columns": {
+       "action_id": "uuid not null",
+       "action_type": "text not null",
+       "attempts": "integer not null",
+       "channel": "text not null",
+       "created_at": "timestamp with time zone not null",
+       "history": "jsonb not null",
+       "id": "uuid not null",
+       "idempotency_key": "text not null",
+       "last_error_class": "text",
+       "patient_id": "uuid not null",
+       "provider_message_id": "text",
+       "recipient_ref": "text",
+       "state": "text not null",
+       "workflow_id": "uuid not null"
+      },
+      "rls": true
+     }
+    }
+   },
+   "file": "migration_phase2_notifications.sql"
+  },
+  {
+   "adds": {
+    "constraints": {
+     "medications:CHECK (((stopped_on IS NULL) OR (started_on IS NULL) OR (stopped_on >= started_on)))": "medications_dates_ordered"
+    },
+    "functions": {},
+    "indexes": {},
+    "policies": {
+     "allergies:allergies_delete": {
+      "check": "",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "conditions:conditions_delete": {
+      "check": "",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "medications:medications_delete": {
+      "check": "",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "medications:medications_update": {
+      "check": "can_access(patient_id)",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     },
+     "metric_readings:metric_readings_delete": {
+      "check": "",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     }
+    },
+    "tables": {
+     "medications": {
+      "columns_only": [
+       "started_on",
+       "stopped_on"
+      ]
+     }
+    }
+   },
+   "file": "migration_phase7_history.sql"
+  },
+  {
+   "adds": {
+    "constraints": {
+     "caregiver_links:CHECK (((status <> 'active'::text) OR (caregiver_user_id IS NOT NULL)))": "caregiver_links_check",
+     "caregiver_links:CHECK ((alert_detail = ANY (ARRAY['minimal'::text, 'summary'::text, 'full'::text])))": "caregiver_links_alert_detail_check",
+     "caregiver_links:CHECK ((notify = ANY (ARRAY['off'::text, 'emergency_only'::text, 'all'::text])))": "caregiver_links_notify_check",
+     "caregiver_links:CHECK ((permission = ANY (ARRAY['alerts'::text, 'monitoring'::text, 'records'::text])))": "caregiver_links_permission_check",
+     "caregiver_links:CHECK ((status = ANY (ARRAY['invited'::text, 'active'::text, 'revoked'::text])))": "caregiver_links_status_check",
+     "caregiver_links:FOREIGN KEY (caregiver_user_id) REFERENCES auth.users(id) ON DELETE CASCADE": "caregiver_links_caregiver_user_id_fkey",
+     "caregiver_links:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "caregiver_links_patient_id_fkey",
+     "caregiver_links:PRIMARY KEY (id)": "caregiver_links_pkey",
+     "caregiver_links:UNIQUE (token_hash)": "caregiver_links_token_hash_key",
+     "emergency_contacts:CHECK (((priority >= 1) AND (priority <= 9)))": "emergency_contacts_priority_check",
+     "emergency_contacts:FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE": "emergency_contacts_patient_id_fkey",
+     "emergency_contacts:PRIMARY KEY (id)": "emergency_contacts_pkey"
+    },
+    "functions": {
+     "audit_caregiver_link()": "security definer",
+     "audit_emergency_contact()": "security definer",
+     "caregiver_accept(code text)": "security definer",
+     "caregiver_leave(link uuid)": "security definer",
+     "caregiver_set_notify(link uuid, choice text)": "security definer",
+     "caregiver_shared_data(pid uuid)": "security definer",
+     "owns_patient(pid uuid)": "security invoker"
+    },
+    "indexes": {
+     "caregiver_links:btree (caregiver_user_id)": "caregiver_links_caregiver",
+     "caregiver_links:btree (id) unique": "caregiver_links_pkey",
+     "caregiver_links:btree (patient_id, lower(invite_email)) WHERE (status <> 'revoked'::text) unique": "caregiver_links_one_live",
+     "caregiver_links:btree (token_hash) unique": "caregiver_links_token_hash_key",
+     "emergency_contacts:btree (id) unique": "emergency_contacts_pkey",
+     "emergency_contacts:btree (patient_id, priority)": "emergency_contacts_patient"
+    },
+    "policies": {
+     "caregiver_links:caregiver_links_insert": {
+      "check": "(owns_patient(patient_id) AND (status = 'invited'::text) AND (caregiver_user_id IS NULL) AND (accepted_at IS NULL))",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "using": ""
+     },
+     "caregiver_links:caregiver_links_select": {
+      "check": "",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "using": "(can_access(patient_id) OR (caregiver_user_id = auth.uid()))"
+     },
+     "caregiver_links:caregiver_links_update": {
+      "check": "owns_patient(patient_id)",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "using": "(owns_patient(patient_id) AND (status <> 'revoked'::text))"
+     },
+     "emergency_contacts:emergency_contacts_all": {
+      "check": "can_access(patient_id)",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "using": "can_access(patient_id)"
+     }
+    },
+    "tables": {
+     "caregiver_links": {
+      "columns": {
+       "accepted_at": "timestamp with time zone",
+       "alert_detail": "text not null",
+       "caregiver_name": "text",
+       "caregiver_user_id": "uuid",
+       "consented_at": "timestamp with time zone not null",
+       "created_at": "timestamp with time zone not null",
+       "expires_at": "timestamp with time zone not null",
+       "id": "uuid not null",
+       "invite_email": "text not null",
+       "is_emergency_contact": "boolean not null",
+       "notify": "text not null",
+       "patient_id": "uuid not null",
+       "permission": "text not null",
+       "relationship": "text not null",
+       "revoked_at": "timestamp with time zone",
+       "status": "text not null",
+       "token_hash": "text not null"
+      },
+      "rls": true
+     },
+     "emergency_contacts": {
+      "columns": {
+       "created_at": "timestamp with time zone not null",
+       "id": "uuid not null",
+       "name": "text not null",
+       "patient_id": "uuid not null",
+       "phone": "text not null",
+       "priority": "integer not null",
+       "relationship": "text not null"
+      },
+      "rls": true
+     }
+    }
+   },
+   "file": "migration_phase8_caregivers.sql"
+  },
+  {
+   "adds": {
+    "constraints": {},
+    "functions": {
+     "guard_patient_access()": "security invoker",
+     "stamp_actor_id()": "security invoker",
+     "stamp_created_by()": "security invoker"
+    },
+    "indexes": {},
+    "policies": {},
+    "tables": {
+     "allergies": {
+      "columns_only": [
+       "created_by"
+      ]
+     },
+     "audit_events": {
+      "columns_only": [
+       "actor_id"
+      ]
+     },
+     "conditions": {
+      "columns_only": [
+       "created_by"
+      ]
+     },
+     "medications": {
+      "columns_only": [
+       "created_by"
+      ]
+     },
+     "metric_readings": {
+      "columns_only": [
+       "created_by"
+      ]
+     }
+    }
+   },
+   "file": "migration_phase9_access_hardening.sql"
+  },
+  {
+   "adds": {
+    "constraints": {},
+    "functions": {},
+    "indexes": {
+     "actions:btree (patient_id)": "actions_patient_idx",
+     "actions:btree (patient_id) WHERE (status = 'pending_approval'::text)": "actions_pending_idx",
+     "actions:btree (workflow_id)": "actions_workflow_idx",
+     "agent_event_log:btree (patient_id, \"timestamp\" DESC)": "agent_event_log_patient_idx",
+     "alerts:btree (workflow_id)": "alerts_workflow_idx",
+     "allergies:btree (patient_id)": "allergies_patient_idx",
+     "audit_events:btree (workflow_id)": "audit_events_workflow_idx",
+     "conditions:btree (patient_id)": "conditions_patient_idx",
+     "longitudinal_metrics:btree (patient_id)": "longitudinal_metrics_patient_idx",
+     "medications:btree (patient_id)": "medications_patient_idx",
+     "patients:btree (clinician_id)": "patients_clinician_idx",
+     "patients:btree (user_id)": "patients_user_idx"
+    },
+    "policies": {},
+    "tables": {}
+   },
+   "file": "migration_phase10_performance.sql"
+  }
+ ]
+}

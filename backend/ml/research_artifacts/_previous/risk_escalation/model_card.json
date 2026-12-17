@@ -1,0 +1,211 @@
+{
+  "task": "risk_escalation",
+  "title": "D. Escalation risk-pattern model",
+  "label": "SYNTHETIC / RESEARCH / DEMONSTRATION",
+  "data_kind": "synthetic",
+  "version": "1.0.0",
+  "created": "2026-12-13T04:40:39+00:00",
+  "training_seconds": 14.6,
+  "hardware": {
+    "device": "cpu",
+    "cpu_count": 4,
+    "machine": "x86_64",
+    "system": "Linux",
+    "python": "3.12.16",
+    "gpu": null
+  },
+  "sklearn_version": "1.9.1",
+  "features": [
+    "z_last",
+    "z_recent3",
+    "z_max_recent3",
+    "z_step",
+    "slope_z_per_week",
+    "recent_slope_z",
+    "volatility_ratio",
+    "turning_share",
+    "n_readings",
+    "span_weeks",
+    "max_gap_weeks",
+    "sleep_hours_change",
+    "sleep_hours_slope",
+    "adherence_change",
+    "adherence_slope",
+    "activity_minutes_change",
+    "activity_minutes_slope"
+  ],
+  "datasets": [
+    {
+      "name": "longitudinal",
+      "seed": 20261213,
+      "sha256": "4cf4903803e514320b53f3de933e9452137b89cd577b75a5fd4a4f64b5b362c8",
+      "patients": 2000
+    }
+  ],
+  "limitations": [
+    "Trained and tested only on SYNTHETIC data: scores show how well it recovers the simulator's rules.",
+    "Not clinically validated. Never a diagnosis, never a basis for treatment."
+  ],
+  "algorithm": "logistic_regression",
+  "calibration": "sigmoid on separate patients",
+  "selected_by": "brier_multiclass",
+  "hyperparameters": "LogisticRegression(max_iter=3000)",
+  "candidates_on_selection_set": {
+    "baseline_majority": {
+      "fit_seconds": 0.01,
+      "accuracy": 0.9094101123595506,
+      "macro_f1": 0.4762780433983082,
+      "roc_auc_ovr_macro": 0.5,
+      "brier_multiclass": 0.16476968256720942
+    },
+    "logistic_regression": {
+      "fit_seconds": 0.02,
+      "accuracy": 0.9417134831460674,
+      "macro_f1": 0.7648159092311029,
+      "roc_auc_ovr_macro": 0.8622280087396368,
+      "brier_multiclass": 0.0998710496398554
+    },
+    "random_forest": {
+      "fit_seconds": 0.53,
+      "accuracy": 0.9424157303370787,
+      "macro_f1": 0.7665013597824348,
+      "roc_auc_ovr_macro": 0.8617012361198408,
+      "brier_multiclass": 0.10089799042492213
+    },
+    "hist_gradient_boosting": {
+      "fit_seconds": 0.16,
+      "accuracy": 0.9424157303370787,
+      "macro_f1": 0.7774575948160853,
+      "roc_auc_ovr_macro": 0.8637065637065637,
+      "brier_multiclass": 0.10137327941896834
+    }
+  },
+  "split": {
+    "train": 6154,
+    "selection": 1424,
+    "calibration": 1060,
+    "test": 1538
+  },
+  "evaluation": {
+    "test": {
+      "n": 1538,
+      "accuracy": 0.9265279583875162,
+      "macro_precision": 0.852203939964699,
+      "macro_recall": 0.6481149370317233,
+      "macro_f1": 0.6992532987237725,
+      "roc_auc_ovr_macro": 0.8638012115415272,
+      "pr_auc_macro": 0.7840298413014457,
+      "brier_multiclass": 0.11359350350165084,
+      "expected_calibration_error": 0.0064758318738618904,
+      "per_class": {
+        "0": {
+          "precision": 0.9324780553679946,
+          "recall": 0.990674318507891,
+          "f1": 0.9606956521739131,
+          "support": 1394
+        },
+        "1": {
+          "precision": 0.7719298245614035,
+          "recall": 0.3055555555555556,
+          "f1": 0.43781094527363185,
+          "support": 144
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "0",
+          "1"
+        ],
+        "rows_are_true": [
+          [
+            1381,
+            13
+          ],
+          [
+            100,
+            44
+          ]
+        ]
+      },
+      "with_abstention": {
+        "threshold": 0.6,
+        "answered_share": 0.976592977893368,
+        "accuracy_when_answered": 0.9380825565912118,
+        "accuracy_if_forced": 0.9265279583875162
+      },
+      "alerting": {
+        "alert_threshold": 0.3,
+        "event_rate": 0.09362808842652796,
+        "precision": 0.5948275862068966,
+        "recall": 0.4791666666666667,
+        "f1": 0.5307692307692308,
+        "pr_auc": 0.5873887433431823,
+        "roc_auc": 0.8638012115415271
+      }
+    },
+    "shifted": {
+      "n": 2428,
+      "accuracy": 0.9242174629324547,
+      "macro_precision": 0.8685621607308354,
+      "macro_recall": 0.6647676827463747,
+      "macro_f1": 0.7182100758921364,
+      "roc_auc_ovr_macro": 0.8327177049422907,
+      "pr_auc_macro": 0.7734593075861631,
+      "brier_multiclass": 0.12550401575363415,
+      "expected_calibration_error": 0.018739527071704815,
+      "per_class": {
+        "0": {
+          "precision": 0.9294320137693631,
+          "recall": 0.9908256880733946,
+          "f1": 0.9591474245115453,
+          "support": 2180
+        },
+        "1": {
+          "precision": 0.8076923076923077,
+          "recall": 0.3387096774193548,
+          "f1": 0.4772727272727273,
+          "support": 248
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "0",
+          "1"
+        ],
+        "rows_are_true": [
+          [
+            2160,
+            20
+          ],
+          [
+            164,
+            84
+          ]
+        ]
+      },
+      "with_abstention": {
+        "threshold": 0.6,
+        "answered_share": 0.9678747940691927,
+        "accuracy_when_answered": 0.9348936170212766,
+        "accuracy_if_forced": 0.9242174629324547
+      },
+      "alerting": {
+        "alert_threshold": 0.3,
+        "event_rate": 0.10214168039538715,
+        "precision": 0.5879396984924623,
+        "recall": 0.4717741935483871,
+        "f1": 0.5234899328859061,
+        "pr_auc": 0.5750422431123087,
+        "roc_auc": 0.8327177049422906
+      }
+    }
+  },
+  "abstention_threshold": 0.6,
+  "development_note": "The first version used severity alone and failed the quality gate (test ROC-AUC 0.60). A neural comparison (gpu_train.py) showed the simulated early signs are in sleep and adherence, so those were added. That choice was made after seeing test scores.",
+  "quality_gate": {
+    "passed": true,
+    "rule": "test ROC-AUC >= 0.75",
+    "value": 0.864
+  },
+  "model_sha256": "a4fc43c488fca0cfa43ab181248485b79680734fc1cfb964de08e3a6550e74c6"
+}

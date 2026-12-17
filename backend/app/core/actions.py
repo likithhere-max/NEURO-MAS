@@ -55,12 +55,20 @@ class ProposedAction:
     autonomy_level: int
     requires_human_approval: bool
     approved_by: str | None
-    status: str  # "proposed" | "executed" (ONLY if delivery confirmed) | "pending_approval" | "rejected"
+    status: str  # "proposed" | "executed" (ONLY if delivery confirmed) | "pending_approval" | "approved" | "rejected"
     created_at: str
     safety_reasons: list[str] = field(default_factory=list)
 
 
 RISK_LEVEL_BY_AUTONOMY = {0: "none", 1: "none", 2: "low", 3: "low", 4: "high", 5: "restricted"}
+
+
+def shown_status(row: dict) -> str:
+    """Status of a stored action as callers should see it. Rows approved before the "approved" status existed hold
+    "executed" with an approver: that meant approved by a clinician, never performed or delivered."""
+    if row.get("status") == "executed" and row.get("requires_human_approval") and row.get("approved_by"):
+        return "approved"
+    return row.get("status")
 
 
 def build_action(
@@ -107,7 +115,7 @@ def build_action(
             )
         except Exception as exc:  # a failing provider must never crash the workflow or fake success
             delivery = None
-            delivery_note = f"delivery_failed:{exc!r}"
+            delivery_note = f"delivery_failed:{type(exc).__name__}"
         if delivery is not None and delivery.delivered:
             status = "executed"
             delivery_note = f"delivered_via:{delivery.channel}"

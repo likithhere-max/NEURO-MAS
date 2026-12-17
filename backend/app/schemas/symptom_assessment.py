@@ -52,18 +52,18 @@ class ExtractedSymptomProfile(BaseModel):
 
 
 class SymptomAssessmentIn(BaseModel):
-    free_text: str
+    free_text: str = Field(max_length=20_000)
     # Optional structured follow-up answers from the guided questions in the
     # UI (section 18 of the brief) -- merged into the extraction prompt as
     # additional, explicitly-labeled patient-provided context, never treated
     # as more authoritative than the free text.
-    onset_answer: Optional[str] = None
-    worsening_answer: Optional[str] = None
-    severity_answer: Optional[str] = None
-    frequency_answer: Optional[str] = None
-    location_answer: Optional[str] = None
-    triggers_answer: Optional[str] = None
-    associated_symptoms_answer: Optional[str] = None
+    onset_answer: Optional[str] = Field(default=None, max_length=2_000)
+    worsening_answer: Optional[str] = Field(default=None, max_length=2_000)
+    severity_answer: Optional[str] = Field(default=None, max_length=2_000)
+    frequency_answer: Optional[str] = Field(default=None, max_length=2_000)
+    location_answer: Optional[str] = Field(default=None, max_length=2_000)
+    triggers_answer: Optional[str] = Field(default=None, max_length=2_000)
+    associated_symptoms_answer: Optional[str] = Field(default=None, max_length=2_000)
 
 
 class SymptomAssessmentOut(BaseModel):

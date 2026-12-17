@@ -1,0 +1,44 @@
+[
+  {
+    "date": "2026-12-13",
+    "experiment": "Symptom-pattern calibration",
+    "question": "Why were the scores badly calibrated, and what fixes it?",
+    "result": "Calibration error 0.234 (previous, other test patients) to 0.027 on the frozen cohort with temperature scaling.",
+    "decision": "Version 1.3.0 replaces 1.0.0; abstention target raised to 0.85."
+  },
+  {
+    "date": "2026-12-13",
+    "experiment": "Escalation, weekly history added, new sealed test cohort",
+    "question": "Do the scores hold when the test set chooses nothing?",
+    "result": "Sealed cohort: recall 0.66, precision 0.57, PR-AUC 0.69 (features: weekly history and summaries).",
+    "decision": "Version 1.2.0 replaces 1.0.0. Recall is still poor beyond two weeks' warning."
+  },
+  {
+    "date": "2026-12-13",
+    "experiment": "Symptom course: neural against served",
+    "question": "Is the neural model genuinely better on the same target and patients?",
+    "result": "Frozen accuracy 0.862 against 0.777; independent generator 0.800 against 0.488.",
+    "decision": "Neural model preferred for 0-10 severity; previous model kept."
+  },
+  {
+    "date": "2026-12-13",
+    "experiment": "Symptom reader, sentences it never saw",
+    "question": "How many described symptoms are read from wording written by someone else?",
+    "result": "873 sealed sentences: found 17% before and 55% now; right when it reads one 60% before and 85% now.",
+    "decision": "Shipped. The 95% target is not met: indirect descriptions are mostly still missed."
+  },
+  {
+    "date": "2026-12-13",
+    "experiment": "Symptom course: robustness to gaps and short history",
+    "question": "Does training on damaged histories hold up on a sealed cohort?",
+    "result": "Accuracy 88% to 91% on complete histories; 67% to 82% with 12 weeks only.",
+    "decision": "Promoted; the previous model is kept for rollback."
+  },
+  {
+    "date": "2026-12-13",
+    "experiment": "Synthetic stress test (same author as the simulator)",
+    "question": "What happens on wording and dynamics the models never saw?",
+    "result": "New wording: 94% of symptoms read, 61% of cases answered, 86% of those right. Escalation recall 0.37.",
+    "decision": "Not independent for the newer reader, whose phrase lists cover some of this wording: use the sealed-sentence result for that."
+  }
+]

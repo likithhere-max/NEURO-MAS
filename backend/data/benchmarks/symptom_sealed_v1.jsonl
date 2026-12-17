@@ -1,0 +1,875 @@
+{"id": "T0001", "category": "plain", "text": "My head has been hurting since I woke up this morning.", "labels": {"headache": "present"}}
+{"id": "T0002", "category": "plain", "text": "There's a dull ache right across my forehead that won't shift.", "labels": {"headache": "present"}}
+{"id": "T0003", "category": "plain", "text": "I keep getting a pounding pain behind one eye and into the temple.", "labels": {"headache": "present"}}
+{"id": "T0004", "category": "plain", "text": "Since Tuesday the back of my head has been sore and throbbing.", "labels": {"headache": "present"}}
+{"id": "T0005", "category": "plain", "text": "It feels like someone is squeezing my skull with a tight band, and it hurts.", "labels": {"headache": "present"}}
+{"id": "T0006", "category": "plain", "text": "Every evening my head starts paining and I have to lie down.", "labels": {"headache": "present"}}
+{"id": "T0007", "category": "plain", "text": "The top of my head aches something awful today.", "labels": {"headache": "present"}}
+{"id": "T0008", "category": "plain", "text": "I've had a sore head for most of the week now.", "labels": {"headache": "present"}}
+{"id": "T0009", "category": "plain", "text": "Honestly the pain in my head is the worst bit at the moment.", "labels": {"headache": "present"}}
+{"id": "T0010", "category": "plain", "text": "The room spins whenever I get out of bed.", "labels": {"dizziness": "present"}}
+{"id": "T0011", "category": "plain", "text": "I feel faint when I stand up too quickly.", "labels": {"dizziness": "present"}}
+{"id": "T0012", "category": "plain", "text": "My head goes all swimmy while I'm queuing at the shops.", "labels": {"dizziness": "present"}}
+{"id": "T0013", "category": "plain", "text": "I am getting giddiness since two days, especially in the mornings.", "labels": {"dizziness": "present"}}
+{"id": "T0014", "category": "plain", "text": "Turning over in bed makes everything whirl round and round.", "labels": {"dizziness": "present"}}
+{"id": "T0015", "category": "plain", "text": "There's this light-headed feeling, like I might pass out, that keeps coming on.", "labels": {"dizziness": "present"}}
+{"id": "T0016", "category": "plain", "text": "When I look up at a high shelf the whole kitchen seems to tilt and swirl.", "labels": {"dizziness": "present"}}
+{"id": "T0017", "category": "plain", "text": "I came over all woozy in church and had to sit down.", "labels": {"dizziness": "present"}}
+{"id": "T0018", "category": "plain", "text": "My head is reeling, I feel as though I've just stepped off a merry-go-round.", "labels": {"dizziness": "present"}}
+{"id": "T0019", "category": "plain", "text": "I have no energy at all these days.", "labels": {"fatigue": "present"}}
+{"id": "T0020", "category": "plain", "text": "By lunchtime I'm completely worn out.", "labels": {"fatigue": "present"}}
+{"id": "T0021", "category": "plain", "text": "I'm shattered all the time, even after doing next to nothing.", "labels": {"fatigue": "present"}}
+{"id": "T0022", "category": "plain", "text": "Climbing one flight of stairs leaves me drained for an hour.", "labels": {"fatigue": "present"}}
+{"id": "T0023", "category": "plain", "text": "I just feel tired from morning to night.", "labels": {"fatigue": "present"}}
+{"id": "T0024", "category": "plain", "text": "My body feels like the battery is flat and it never charges back up.", "labels": {"fatigue": "present"}}
+{"id": "T0025", "category": "plain", "text": "I get exhausted very quickly now, which never used to happen.", "labels": {"fatigue": "present"}}
+{"id": "T0026", "category": "plain", "text": "Lately I'm so weary that I nap on the sofa twice a day.", "labels": {"fatigue": "present"}}
+{"id": "T0027", "category": "plain", "text": "There is so much tiredness, I can't finish my household work.", "labels": {"fatigue": "present"}}
+{"id": "T0028", "category": "plain", "text": "I lie awake till three or four every night.", "labels": {"sleep_problem": "present"}}
+{"id": "T0029", "category": "plain", "text": "I wake up five or six times and can't drop off again.", "labels": {"sleep_problem": "present"}}
+{"id": "T0030", "category": "plain", "text": "Sleep just isn't coming to me lately.", "labels": {"sleep_problem": "present"}}
+{"id": "T0031", "category": "plain", "text": "I've been up before the birds every day this month, wide awake at 3.", "labels": {"sleep_problem": "present"}}
+{"id": "T0032", "category": "plain", "text": "My nights are broken, I toss and turn for hours.", "labels": {"sleep_problem": "present"}}
+{"id": "T0033", "category": "plain", "text": "It takes me ages to get to sleep and then I don't stay there.", "labels": {"sleep_problem": "present"}}
+{"id": "T0034", "category": "plain", "text": "I am not getting proper sleep at night since my retirement.", "labels": {"sleep_problem": "present"}}
+{"id": "T0035", "category": "plain", "text": "I barely manage two or three hours of shut-eye.", "labels": {"sleep_problem": "present"}}
+{"id": "T0036", "category": "plain", "text": "I stare at the ceiling fan half the night.", "labels": {"sleep_problem": "present"}}
+{"id": "T0037", "category": "plain", "text": "My left hand trembles when it's just resting in my lap.", "labels": {"rest_tremor": "present"}}
+{"id": "T0038", "category": "plain", "text": "While I'm watching telly my fingers shake on their own, but they stop once I pick something up.", "labels": {"rest_tremor": "present", "action_tremor": "denied"}}
+{"id": "T0039", "category": "plain", "text": "My thumb keeps rubbing and quivering against my finger when I'm sitting doing nothing.", "labels": {"rest_tremor": "present"}}
+{"id": "T0040", "category": "plain", "text": "There is a shaking in my right leg whenever I sit quietly.", "labels": {"rest_tremor": "present"}}
+{"id": "T0041", "category": "plain", "text": "My chin quivers when I'm relaxing and not talking.", "labels": {"rest_tremor": "present"}}
+{"id": "T0042", "category": "plain", "text": "When my arm is just lying on the armrest it starts to jiggle by itself.", "labels": {"rest_tremor": "present"}}
+{"id": "T0043", "category": "plain", "text": "The hand hanging by my side shakes when I'm standing idle.", "labels": {"rest_tremor": "present"}}
+{"id": "T0044", "category": "plain", "text": "I notice a tremble in my foot when I'm lying still in bed.", "labels": {"rest_tremor": "present"}}
+{"id": "T0045", "category": "plain", "text": "If I leave my hand on the table and don't use it, it starts shivering.", "labels": {"rest_tremor": "present"}}
+{"id": "T0046", "category": "plain", "text": "My hands shake when I try to drink from a cup.", "labels": {"action_tremor": "present"}}
+{"id": "T0047", "category": "plain", "text": "Holding the phone up, my hand wobbles so much the photos come out blurry.", "labels": {"action_tremor": "present"}}
+{"id": "T0048", "category": "plain", "text": "The spoon rattles all the way from the bowl to my mouth because of the trembling.", "labels": {"action_tremor": "present"}}
+{"id": "T0049", "category": "plain", "text": "Whenever I pour tea my hand starts shaking badly.", "labels": {"action_tremor": "present"}}
+{"id": "T0050", "category": "plain", "text": "My fingers tremble when I try to thread a needle, though they're still when I'm resting.", "labels": {"action_tremor": "present", "rest_tremor": "denied"}}
+{"id": "T0051", "category": "plain", "text": "Holding my arms out in front of me, they shiver like leaves.", "labels": {"action_tremor": "present"}}
+{"id": "T0052", "category": "plain", "text": "I can't hold a torch steady any more, it judders in my grip.", "labels": {"action_tremor": "present"}}
+{"id": "T0053", "category": "plain", "text": "While signing at the bank my hand was shaking terribly.", "labels": {"action_tremor": "present"}}
+{"id": "T0054", "category": "plain", "text": "The minute I lift anything, the shakes start in my right hand.", "labels": {"action_tremor": "present"}}
+{"id": "T0055", "category": "plain", "text": "My writing has gone tiny and cramped.", "labels": {"handwriting_change": "present"}}
+{"id": "T0056", "category": "plain", "text": "I can hardly read my own handwriting these days.", "labels": {"handwriting_change": "present"}}
+{"id": "T0057", "category": "plain", "text": "The words get smaller and smaller as I go along the line.", "labels": {"handwriting_change": "present"}}
+{"id": "T0058", "category": "plain", "text": "My signature doesn't look like mine anymore.", "labels": {"handwriting_change": "present"}}
+{"id": "T0059", "category": "plain", "text": "Writing a simple birthday card has become a real struggle and it looks like a scrawl.", "labels": {"handwriting_change": "present"}}
+{"id": "T0060", "category": "plain", "text": "My letters used to be neat and round, now they're all jagged.", "labels": {"handwriting_change": "present"}}
+{"id": "T0061", "category": "plain", "text": "The bank says my sign is not matching, my writing has changed so much.", "labels": {"handwriting_change": "present"}}
+{"id": "T0062", "category": "plain", "text": "Putting pen to paper is harder than it was, the script comes out squashed.", "labels": {"handwriting_change": "present"}}
+{"id": "T0063", "category": "plain", "text": "My penmanship has gone to pot over the last few months.", "labels": {"handwriting_change": "present"}}
+{"id": "T0064", "category": "plain", "text": "I'm finding it hard to walk properly.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0065", "category": "plain", "text": "My feet shuffle along instead of lifting off the floor.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0066", "category": "plain", "text": "When I reach a doorway my feet just freeze and won't step through.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0067", "category": "plain", "text": "I drag my right foot when I go to the market.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0068", "category": "plain", "text": "I can't manage more than a few steps without my stick now.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0069", "category": "plain", "text": "Starting to walk is the hardest part, my legs refuse to get going.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0070", "category": "plain", "text": "My steps have become short and mincing.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0071", "category": "plain", "text": "Walking to the end of the road is a real job for me these days.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0072", "category": "plain", "text": "My gait has gone funny, one leg doesn't swing through like the other.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0073", "category": "plain", "text": "My arms and legs feel rigid, like they need oiling.", "labels": {"stiffness": "present"}}
+{"id": "T0074", "category": "plain", "text": "I feel so stiff when I get out of a chair.", "labels": {"stiffness": "present"}}
+{"id": "T0075", "category": "plain", "text": "My shoulder is locked up tight and won't move freely.", "labels": {"stiffness": "present"}}
+{"id": "T0076", "category": "plain", "text": "The muscles in my thighs are tense and hard all day.", "labels": {"stiffness": "present"}}
+{"id": "T0077", "category": "plain", "text": "My whole body feels wooden in the mornings.", "labels": {"stiffness": "present"}}
+{"id": "T0078", "category": "plain", "text": "Bending my elbow feels like pushing against something, it's that tight.", "labels": {"stiffness": "present"}}
+{"id": "T0079", "category": "plain", "text": "My fingers won't uncurl easily, the joints are so stiff.", "labels": {"stiffness": "present"}}
+{"id": "T0080", "category": "plain", "text": "I have a tightness in both legs that no amount of stretching fixes.", "labels": {"stiffness": "present"}}
+{"id": "T0081", "category": "plain", "text": "My back and hips feel as if they've seized up.", "labels": {"stiffness": "present"}}
+{"id": "T0082", "category": "plain", "text": "Getting dressed takes me twice as long as it used to.", "labels": {"slowness": "present"}}
+{"id": "T0083", "category": "plain", "text": "I've become so slow at everything, even chopping vegetables.", "labels": {"slowness": "present"}}
+{"id": "T0084", "category": "plain", "text": "My movements are sluggish now, it's like doing things underwater.", "labels": {"slowness": "present"}}
+{"id": "T0085", "category": "plain", "text": "I'm always the last one to finish eating because my hands move so slowly.", "labels": {"slowness": "present"}}
+{"id": "T0086", "category": "plain", "text": "Buttoning a shirt is a ten minute affair for me now.", "labels": {"slowness": "present"}}
+{"id": "T0087", "category": "plain", "text": "It takes me forever just to turn over and get up out of bed.", "labels": {"slowness": "present"}}
+{"id": "T0088", "category": "plain", "text": "Everything I do with my body has slowed right down.", "labels": {"slowness": "present"}}
+{"id": "T0089", "category": "plain", "text": "Brushing my teeth and shaving now eat up the whole morning, I'm that slow.", "labels": {"slowness": "present"}}
+{"id": "T0090", "category": "plain", "text": "I am doing all my works very slowly compared to last year.", "labels": {"slowness": "present"}}
+{"id": "T0091", "category": "plain", "text": "I feel unsteady on my feet.", "labels": {"balance_problem": "present"}}
+{"id": "T0092", "category": "plain", "text": "I sway from side to side when I stand at the sink.", "labels": {"balance_problem": "present"}}
+{"id": "T0093", "category": "plain", "text": "I have to hang on to the furniture so I don't topple.", "labels": {"balance_problem": "present"}}
+{"id": "T0094", "category": "plain", "text": "My balance is off, I wobble like a toddler.", "labels": {"balance_problem": "present"}}
+{"id": "T0095", "category": "plain", "text": "Standing on one leg to put my trousers on is impossible now, I lurch about.", "labels": {"balance_problem": "present"}}
+{"id": "T0096", "category": "plain", "text": "I keep tipping backwards when I stand up.", "labels": {"balance_problem": "present"}}
+{"id": "T0097", "category": "plain", "text": "On uneven ground I totter and feel I'll go over.", "labels": {"balance_problem": "present"}}
+{"id": "T0098", "category": "plain", "text": "Closing my eyes in the shower makes me stagger.", "labels": {"balance_problem": "present"}}
+{"id": "T0099", "category": "plain", "text": "I'm not steady anymore, especially when turning round.", "labels": {"balance_problem": "present"}}
+{"id": "T0100", "category": "plain", "text": "I fell down in the bathroom yesterday.", "labels": {"falls": "present"}}
+{"id": "T0101", "category": "plain", "text": "I've had three tumbles this month.", "labels": {"falls": "present"}}
+{"id": "T0102", "category": "plain", "text": "Twice this week I've ended up on the floor after my legs went from under me.", "labels": {"falls": "present"}}
+{"id": "T0103", "category": "plain", "text": "I keep falling over at home.", "labels": {"falls": "present"}}
+{"id": "T0104", "category": "plain", "text": "Went down flat on the pavement this morning.", "labels": {"falls": "present"}}
+{"id": "T0105", "category": "plain", "text": "I slipped off my feet again last night and landed on my hip.", "labels": {"falls": "present"}}
+{"id": "T0106", "category": "plain", "text": "Lately I am falling down often, my knees are all bruised.", "labels": {"falls": "present"}}
+{"id": "T0107", "category": "plain", "text": "I had a fall on the stairs on Sunday and it's not the first one recently.", "labels": {"falls": "present"}}
+{"id": "T0108", "category": "plain", "text": "I toppled right over in the garden today and couldn't get up for a while.", "labels": {"falls": "present"}}
+{"id": "T0109", "category": "plain", "text": "I keep forgetting things.", "labels": {"memory_complaint": "present"}}
+{"id": "T0110", "category": "plain", "text": "I can't remember what I had for breakfast.", "labels": {"memory_complaint": "present"}}
+{"id": "T0111", "category": "plain", "text": "I walk into a room and have no idea why I went there.", "labels": {"memory_complaint": "present"}}
+{"id": "T0112", "category": "plain", "text": "My memory has become very poor of late.", "labels": {"memory_complaint": "present"}}
+{"id": "T0113", "category": "plain", "text": "I ask my daughter the same question over and over because it doesn't stick.", "labels": {"memory_complaint": "present"}}
+{"id": "T0114", "category": "plain", "text": "Appointments just vanish from my head unless I write them down.", "labels": {"memory_complaint": "present"}}
+{"id": "T0115", "category": "plain", "text": "I forget where I've put my keys every single day now.", "labels": {"memory_complaint": "present"}}
+{"id": "T0116", "category": "plain", "text": "Names of people I've known for years go clean out of my mind and stay out.", "labels": {"memory_complaint": "present"}}
+{"id": "T0117", "category": "plain", "text": "Yesterday's conversations are a complete blank to me.", "labels": {"memory_complaint": "present"}}
+{"id": "T0118", "category": "plain", "text": "I know what I want to say but the word won't come.", "labels": {"word_finding": "present"}}
+{"id": "T0119", "category": "plain", "text": "Words get stuck on the tip of my tongue all the time now.", "labels": {"word_finding": "present"}}
+{"id": "T0120", "category": "plain", "text": "I stop halfway through a sentence hunting for an ordinary word like kettle.", "labels": {"word_finding": "present"}}
+{"id": "T0121", "category": "plain", "text": "I end up saying \"that thing\" because I can't pull up the name of it.", "labels": {"word_finding": "present"}}
+{"id": "T0122", "category": "plain", "text": "Finding the right word in conversation has become a battle.", "labels": {"word_finding": "present"}}
+{"id": "T0123", "category": "plain", "text": "I point at things because what they're called escapes me mid-sentence.", "labels": {"word_finding": "present"}}
+{"id": "T0124", "category": "plain", "text": "The word I need just hides from me when I'm talking.", "labels": {"word_finding": "present"}}
+{"id": "T0125", "category": "plain", "text": "I keep substituting wrong words since the correct one won't surface.", "labels": {"word_finding": "present"}}
+{"id": "T0126", "category": "plain", "text": "While speaking in meetings I am unable to get the proper word.", "labels": {"word_finding": "present"}}
+{"id": "T0127", "category": "plain", "text": "My speech has gone slurry.", "labels": {"speech_change": "present"}}
+{"id": "T0128", "category": "plain", "text": "My voice has become very soft and people ask me to repeat.", "labels": {"speech_change": "present"}}
+{"id": "T0129", "category": "plain", "text": "I mumble now, the words run into each other.", "labels": {"speech_change": "present"}}
+{"id": "T0130", "category": "plain", "text": "My voice sounds hoarse and flat compared to how it was.", "labels": {"speech_change": "present"}}
+{"id": "T0131", "category": "plain", "text": "On the phone they can't make out what I'm saying because my tongue feels thick and clumsy.", "labels": {"speech_change": "present"}}
+{"id": "T0132", "category": "plain", "text": "I sound drunk when I talk even though I haven't had a drop.", "labels": {"speech_change": "present"}}
+{"id": "T0133", "category": "plain", "text": "My pronunciation is not clear these days.", "labels": {"speech_change": "present"}}
+{"id": "T0134", "category": "plain", "text": "My voice trails off to a whisper by the end of a sentence.", "labels": {"speech_change": "present"}}
+{"id": "T0135", "category": "plain", "text": "I've started to sound monotone, not like myself at all.", "labels": {"speech_change": "present"}}
+{"id": "T0136", "category": "plain", "text": "My toes have gone numb.", "labels": {"numbness": "present"}}
+{"id": "T0137", "category": "plain", "text": "I've got pins and needles in both hands.", "labels": {"numbness": "present"}}
+{"id": "T0138", "category": "plain", "text": "I can't feel the floor properly under my feet.", "labels": {"numbness": "present"}}
+{"id": "T0139", "category": "plain", "text": "There's a tingling down my left arm that won't stop.", "labels": {"numbness": "present"}}
+{"id": "T0140", "category": "plain", "text": "The tips of my fingers have no feeling in them.", "labels": {"numbness": "present"}}
+{"id": "T0141", "category": "plain", "text": "My leg feels like it's gone to sleep and it stays that way.", "labels": {"numbness": "present"}}
+{"id": "T0142", "category": "plain", "text": "Half of my face feels dead to the touch.", "labels": {"numbness": "present"}}
+{"id": "T0143", "category": "plain", "text": "I am having tingling sensation in my feet at night time.", "labels": {"numbness": "present"}}
+{"id": "T0144", "category": "plain", "text": "I burnt my finger on the stove and didn't even feel it, there's no sensation there.", "labels": {"numbness": "present"}}
+{"id": "T0145", "category": "plain", "text": "I've become terribly clumsy.", "labels": {"coordination_change": "present"}}
+{"id": "T0146", "category": "plain", "text": "I reach for the glass and miss it.", "labels": {"coordination_change": "present"}}
+{"id": "T0147", "category": "plain", "text": "My hands don't go where I tell them to.", "labels": {"coordination_change": "present"}}
+{"id": "T0148", "category": "plain", "text": "I knock things off the table several times a day.", "labels": {"coordination_change": "present"}}
+{"id": "T0149", "category": "plain", "text": "Cups and plates keep slipping out of my grip.", "labels": {"coordination_change": "present"}}
+{"id": "T0150", "category": "plain", "text": "I can't get the key into the lock, my aim is all over the place.", "labels": {"coordination_change": "present"}}
+{"id": "T0151", "category": "plain", "text": "My fingers fumble with coins at the till.", "labels": {"coordination_change": "present"}}
+{"id": "T0152", "category": "plain", "text": "I poke myself in the cheek with the fork because my movements are so inaccurate.", "labels": {"coordination_change": "present"}}
+{"id": "T0153", "category": "plain", "text": "Simple things like catching a ball, my timing is completely gone.", "labels": {"coordination_change": "present"}}
+{"id": "T0154", "category": "plain", "text": "Bright light really bothers my eyes.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0155", "category": "plain", "text": "I have to keep the curtains drawn because daylight is too much.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0156", "category": "plain", "text": "The tube lights at the office are unbearable to me.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0157", "category": "plain", "text": "I squint and wince at headlights far more than I used to.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0158", "category": "plain", "text": "Sunshine feels like it's stabbing my eyes.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0159", "category": "plain", "text": "I've taken to wearing dark glasses indoors, I can't stand the glare.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0160", "category": "plain", "text": "The glow from my laptop screen is painful to look at.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0161", "category": "plain", "text": "When someone switches the light on I want to bury my face in the pillow.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0162", "category": "plain", "text": "Harsh lighting in supermarkets makes me want to shut my eyes and leave.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0163", "category": "plain", "text": "I feel sick to my stomach.", "labels": {"nausea": "present"}}
+{"id": "T0164", "category": "plain", "text": "I feel like I'm going to throw up.", "labels": {"nausea": "present"}}
+{"id": "T0165", "category": "plain", "text": "My tummy has been queasy all morning.", "labels": {"nausea": "present"}}
+{"id": "T0166", "category": "plain", "text": "The smell of cooking makes me want to vomit.", "labels": {"nausea": "present"}}
+{"id": "T0167", "category": "plain", "text": "There's a vomiting sensation after every meal.", "labels": {"nausea": "present"}}
+{"id": "T0168", "category": "plain", "text": "I keep retching though nothing comes up.", "labels": {"nausea": "present"}}
+{"id": "T0169", "category": "plain", "text": "I've been feeling green around the gills since breakfast.", "labels": {"nausea": "present"}}
+{"id": "T0170", "category": "plain", "text": "My stomach is churning and I think I'll be sick any minute.", "labels": {"nausea": "present"}}
+{"id": "T0171", "category": "plain", "text": "I am having that puking type feeling since yesterday.", "labels": {"nausea": "present"}}
+{"id": "T0172", "category": "plain", "text": "Everything looks fuzzy.", "labels": {"blurred_vision": "present"}}
+{"id": "T0173", "category": "plain", "text": "I can't see clearly, the letters on the page smear together.", "labels": {"blurred_vision": "present"}}
+{"id": "T0174", "category": "plain", "text": "My vision has gone misty, like looking through a steamed-up window.", "labels": {"blurred_vision": "present"}}
+{"id": "T0175", "category": "plain", "text": "Faces across the room are just blobs to me lately.", "labels": {"blurred_vision": "present"}}
+{"id": "T0176", "category": "plain", "text": "My eyesight keeps going hazy in the afternoons.", "labels": {"blurred_vision": "present"}}
+{"id": "T0177", "category": "plain", "text": "The TV captions are all smudged even with my glasses on.", "labels": {"blurred_vision": "present"}}
+{"id": "T0178", "category": "plain", "text": "Things swim out of focus and won't sharpen up.", "labels": {"blurred_vision": "present"}}
+{"id": "T0179", "category": "plain", "text": "I am getting blur vision while reading the newspaper.", "labels": {"blurred_vision": "present"}}
+{"id": "T0180", "category": "plain", "text": "There's a sort of fog over my eyes that blinking doesn't clear.", "labels": {"blurred_vision": "present"}}
+{"id": "T0181", "category": "plain", "text": "I've been feeling really down.", "labels": {"low_mood": "present"}}
+{"id": "T0182", "category": "plain", "text": "Nothing interests me anymore, not even my garden.", "labels": {"low_mood": "present"}}
+{"id": "T0183", "category": "plain", "text": "I feel sad and empty most days.", "labels": {"low_mood": "present"}}
+{"id": "T0184", "category": "plain", "text": "I used to love cricket but now I can't be bothered to switch it on.", "labels": {"low_mood": "present"}}
+{"id": "T0185", "category": "plain", "text": "I cry for no reason and feel hopeless.", "labels": {"low_mood": "present"}}
+{"id": "T0186", "category": "plain", "text": "Life feels grey and pointless just now.", "labels": {"low_mood": "present"}}
+{"id": "T0187", "category": "plain", "text": "My spirits are very low these days.", "labels": {"low_mood": "present"}}
+{"id": "T0188", "category": "plain", "text": "I don't look forward to anything.", "labels": {"low_mood": "present"}}
+{"id": "T0189", "category": "plain", "text": "There's a heaviness in my heart and I don't enjoy meeting people.", "labels": {"low_mood": "present"}}
+{"id": "T0190", "category": "plain", "text": "My neck is killing me.", "labels": {"neck_pain": "present"}}
+{"id": "T0191", "category": "plain", "text": "It hurts at the nape of my neck when I turn my head.", "labels": {"neck_pain": "present"}}
+{"id": "T0192", "category": "plain", "text": "There's a tight, painful knot where my neck joins my shoulders.", "labels": {"neck_pain": "present"}}
+{"id": "T0193", "category": "plain", "text": "I've got a crick in the neck that's lasted a week.", "labels": {"neck_pain": "present"}}
+{"id": "T0194", "category": "plain", "text": "Looking over my shoulder while reversing is agony for my neck.", "labels": {"neck_pain": "present"}}
+{"id": "T0195", "category": "plain", "text": "The sides of my neck are sore and tense.", "labels": {"neck_pain": "present"}}
+{"id": "T0196", "category": "plain", "text": "I am having neck pain from sitting at the computer.", "labels": {"neck_pain": "present"}}
+{"id": "T0197", "category": "plain", "text": "My neck feels clamped and achy by evening.", "labels": {"neck_pain": "present"}}
+{"id": "T0198", "category": "plain", "text": "I can't tip my head back because the neck hurts so much.", "labels": {"neck_pain": "present"}}
+{"id": "T0199", "category": "plain", "text": "My heart keeps racing for no reason.", "labels": {"palpitations": "present"}}
+{"id": "T0200", "category": "plain", "text": "I can feel my heart thumping in my chest when I'm just sitting.", "labels": {"palpitations": "present"}}
+{"id": "T0201", "category": "plain", "text": "Every now and then my heart skips a beat and then gives a big thud.", "labels": {"palpitations": "present"}}
+{"id": "T0202", "category": "plain", "text": "There's a fluttering in my chest, like a bird trapped in there.", "labels": {"palpitations": "present"}}
+{"id": "T0203", "category": "plain", "text": "At night I hear my heartbeat hammering in my ears.", "labels": {"palpitations": "present"}}
+{"id": "T0204", "category": "plain", "text": "My heart suddenly goes very fast and then settles.", "labels": {"palpitations": "present"}}
+{"id": "T0205", "category": "plain", "text": "I keep noticing my pulse galloping.", "labels": {"palpitations": "present"}}
+{"id": "T0206", "category": "plain", "text": "Heart is beating so loudly I can't ignore it.", "labels": {"palpitations": "present"}}
+{"id": "T0207", "category": "plain", "text": "My ticker's been doing somersaults all afternoon.", "labels": {"palpitations": "present"}}
+{"id": "T0208", "category": "informal", "text": "ugh head's banging", "labels": {"headache": "present"}}
+{"id": "T0209", "category": "informal", "text": "skull is splitting rn, send help", "labels": {"headache": "present"}}
+{"id": "T0210", "category": "informal", "text": "this headache man. non stop.", "labels": {"headache": "present"}}
+{"id": "T0211", "category": "informal", "text": "noggin's been thumping all arvo", "labels": {"headache": "present"}}
+{"id": "T0212", "category": "informal", "text": "whoa everything's spinny", "labels": {"dizziness": "present"}}
+{"id": "T0213", "category": "informal", "text": "proper dizzy, me", "labels": {"dizziness": "present"}}
+{"id": "T0214", "category": "informal", "text": "head's all woozy bro, like im on a boat", "labels": {"dizziness": "present"}}
+{"id": "T0215", "category": "informal", "text": "stood up n nearly blacked out lol", "labels": {"dizziness": "present"}}
+{"id": "T0216", "category": "informal", "text": "dead on my feet. again.", "labels": {"fatigue": "present"}}
+{"id": "T0217", "category": "informal", "text": "zero energy today, like zilch", "labels": {"fatigue": "present"}}
+{"id": "T0218", "category": "informal", "text": "im so wiped its not even funny", "labels": {"fatigue": "present"}}
+{"id": "T0219", "category": "informal", "text": "knackered. properly knackered. all week.", "labels": {"fatigue": "present"}}
+{"id": "T0220", "category": "informal", "text": "cant sleep. its 4am. again.", "labels": {"sleep_problem": "present"}}
+{"id": "T0221", "category": "informal", "text": "sleep?? whats that. been up all night", "labels": {"sleep_problem": "present"}}
+{"id": "T0222", "category": "informal", "text": "insomnia's kicking my butt this week", "labels": {"sleep_problem": "present"}}
+{"id": "T0223", "category": "informal", "text": "tossin n turnin till sunrise smh", "labels": {"sleep_problem": "present"}}
+{"id": "T0224", "category": "informal", "text": "hand's doing that jiggle thing while im just chillin on the couch", "labels": {"rest_tremor": "present"}}
+{"id": "T0225", "category": "informal", "text": "fingers buzzin about on their own when im not even using em", "labels": {"rest_tremor": "present"}}
+{"id": "T0226", "category": "informal", "text": "leg wont stop shaking when im just sat there, not nervous or anything", "labels": {"rest_tremor": "present"}}
+{"id": "T0227", "category": "informal", "text": "spilt my coffee, hand shakes like mad soon as i lift the mug", "labels": {"action_tremor": "present"}}
+{"id": "T0228", "category": "informal", "text": "tryna take a selfie and my hand's all shaky holding the phone up", "labels": {"action_tremor": "present"}}
+{"id": "T0229", "category": "informal", "text": "chopsticks are a no go, hand trembles the sec i use it", "labels": {"action_tremor": "present"}}
+{"id": "T0230", "category": "informal", "text": "hands shaking. dunno why.", "labels": {"unspecified_tremor": "present"}}
+{"id": "T0231", "category": "informal", "text": "got the shakes today", "labels": {"unspecified_tremor": "present"}}
+{"id": "T0232", "category": "informal", "text": "my writing = chicken scratch now, never used to be", "labels": {"handwriting_change": "present"}}
+{"id": "T0233", "category": "informal", "text": "handwriting's gone so tiny its ridic", "labels": {"handwriting_change": "present"}}
+{"id": "T0234", "category": "informal", "text": "cant even sign my name right anymore, looks like a spider did it", "labels": {"handwriting_change": "present"}}
+{"id": "T0235", "category": "informal", "text": "legs not cooperating, walking's a mess", "labels": {"walking_difficulty": "present"}}
+{"id": "T0236", "category": "informal", "text": "feet keep gettin stuck to the floor wtf", "labels": {"walking_difficulty": "present"}}
+{"id": "T0237", "category": "informal", "text": "shufflin around like a penguin these days", "labels": {"walking_difficulty": "present"}}
+{"id": "T0238", "category": "informal", "text": "stiff as a board today", "labels": {"stiffness": "present"}}
+{"id": "T0239", "category": "informal", "text": "body's all locked up, cant loosen it", "labels": {"stiffness": "present"}}
+{"id": "T0240", "category": "informal", "text": "joints proper rusty, nothing bends right", "labels": {"stiffness": "present"}}
+{"id": "T0241", "category": "informal", "text": "im moving like a sloth, takes me an hour to get ready", "labels": {"slowness": "present"}}
+{"id": "T0242", "category": "informal", "text": "everything's in slow mo, even tying laces takes yonks", "labels": {"slowness": "present"}}
+{"id": "T0243", "category": "informal", "text": "im slow af at doing stuff with my hands now", "labels": {"slowness": "present"}}
+{"id": "T0244", "category": "informal", "text": "wobbly as jelly on my feet", "labels": {"balance_problem": "present"}}
+{"id": "T0245", "category": "informal", "text": "balance = gone. nearly keeled over brushing my teeth", "labels": {"balance_problem": "present"}}
+{"id": "T0246", "category": "informal", "text": "keep teeterin like im tipsy and i havent had anything", "labels": {"balance_problem": "present"}}
+{"id": "T0247", "category": "informal", "text": "ate the floor again today lol", "labels": {"falls": "present"}}
+{"id": "T0248", "category": "informal", "text": "took a tumble. third one this week. not great", "labels": {"falls": "present"}}
+{"id": "T0249", "category": "informal", "text": "went flying in the kitchen this morning, landed on my bum", "labels": {"falls": "present"}}
+{"id": "T0250", "category": "informal", "text": "brain like a sieve lately", "labels": {"memory_complaint": "present"}}
+{"id": "T0251", "category": "informal", "text": "forgot my own pin. again. wth", "labels": {"memory_complaint": "present"}}
+{"id": "T0252", "category": "informal", "text": "cant remember squat these days", "labels": {"memory_complaint": "present"}}
+{"id": "T0253", "category": "informal", "text": "whats the word... see, this keeps happening, words just vanish on me", "labels": {"word_finding": "present"}}
+{"id": "T0254", "category": "informal", "text": "words. wont. come. out of my head when i need em", "labels": {"word_finding": "present"}}
+{"id": "T0255", "category": "informal", "text": "keep going \"uh the thingy, the thingamajig\" cos i blank on the word", "labels": {"word_finding": "present"}}
+{"id": "T0256", "category": "informal", "text": "talking all slurry, mates keep sayin what??", "labels": {"speech_change": "present"}}
+{"id": "T0257", "category": "informal", "text": "voice gone proper quiet n mumbly", "labels": {"speech_change": "present"}}
+{"id": "T0258", "category": "informal", "text": "my words come out mushy now", "labels": {"speech_change": "present"}}
+{"id": "T0259", "category": "informal", "text": "foot's totally numb, cant feel a thing", "labels": {"numbness": "present"}}
+{"id": "T0260", "category": "informal", "text": "pins n needles all up my arm smh", "labels": {"numbness": "present"}}
+{"id": "T0261", "category": "informal", "text": "fingers gone all tingly n dead", "labels": {"numbness": "present"}}
+{"id": "T0262", "category": "informal", "text": "such a butterfingers lately, dropping everything", "labels": {"coordination_change": "present"}}
+{"id": "T0263", "category": "informal", "text": "keep missing the light switch, hand just goes wide", "labels": {"coordination_change": "present"}}
+{"id": "T0264", "category": "informal", "text": "im all thumbs rn, cant do anything neatly", "labels": {"coordination_change": "present"}}
+{"id": "T0265", "category": "informal", "text": "lights r way too bright, turn em off pls", "labels": {"light_sensitivity": "present"}}
+{"id": "T0266", "category": "informal", "text": "sun is murdering my eyes today", "labels": {"light_sensitivity": "present"}}
+{"id": "T0267", "category": "informal", "text": "screen glare is doing my head in, eyes cant take any brightness", "labels": {"light_sensitivity": "present"}}
+{"id": "T0268", "category": "informal", "text": "feel pukey", "labels": {"nausea": "present"}}
+{"id": "T0269", "category": "informal", "text": "gonna hurl i swear", "labels": {"nausea": "present"}}
+{"id": "T0270", "category": "informal", "text": "stomach's doing flips, so queasy", "labels": {"nausea": "present"}}
+{"id": "T0271", "category": "informal", "text": "cant see straight, everythings blurry af", "labels": {"blurred_vision": "present"}}
+{"id": "T0272", "category": "informal", "text": "eyes all foggy today cant read my texts", "labels": {"blurred_vision": "present"}}
+{"id": "T0273", "category": "informal", "text": "vision's gone mush, like a bad camera", "labels": {"blurred_vision": "present"}}
+{"id": "T0274", "category": "informal", "text": "feelin so low fam, nothing's fun", "labels": {"low_mood": "present"}}
+{"id": "T0275", "category": "informal", "text": "meh. don't care about anything anymore. just sad", "labels": {"low_mood": "present"}}
+{"id": "T0276", "category": "informal", "text": "been in a right slump, proper miserable for weeks", "labels": {"low_mood": "present"}}
+{"id": "T0277", "category": "informal", "text": "neck's wrecked", "labels": {"neck_pain": "present"}}
+{"id": "T0278", "category": "informal", "text": "slept funny or smth, neck hurts like hell", "labels": {"neck_pain": "present"}}
+{"id": "T0279", "category": "informal", "text": "ouch ouch neck. cant turn it", "labels": {"neck_pain": "present"}}
+{"id": "T0280", "category": "informal", "text": "heart going bonkers rn", "labels": {"palpitations": "present"}}
+{"id": "T0281", "category": "informal", "text": "heart's thumpin like a drum n i've not even moved", "labels": {"palpitations": "present"}}
+{"id": "T0282", "category": "informal", "text": "ticker keeps skipping, freaky", "labels": {"palpitations": "present"}}
+{"id": "T0283", "category": "informal", "text": "omg head hurts n i wanna puke", "labels": {"headache": "present", "nausea": "present"}}
+{"id": "T0284", "category": "informal", "text": "so tired but cant sleep, classic", "labels": {"fatigue": "present", "sleep_problem": "present"}}
+{"id": "T0285", "category": "informal", "text": "dizzy n seeing fuzzy, not cool", "labels": {"dizziness": "present", "blurred_vision": "present"}}
+{"id": "T0286", "category": "informal", "text": "yaar full body is stiff only, since morning", "labels": {"stiffness": "present"}}
+{"id": "T0287", "category": "informal", "text": "arre my head is paining like anything", "labels": {"headache": "present"}}
+{"id": "T0288", "category": "informal", "text": "too much giddiness today da", "labels": {"dizziness": "present"}}
+{"id": "T0289", "category": "informal", "text": "not slept one wink macha", "labels": {"sleep_problem": "present"}}
+{"id": "T0290", "category": "informal", "text": "legs gone jelly and i've hit the deck twice", "labels": {"falls": "present"}}
+{"id": "T0291", "category": "informal", "text": "mood's in the gutter ngl", "labels": {"low_mood": "present"}}
+{"id": "T0292", "category": "informal", "text": "brain fart after brain fart, forgetting stuff i did like an hour ago", "labels": {"memory_complaint": "present"}}
+{"id": "T0293", "category": "informal", "text": "tongue's tied in knots, sounding weird when i talk", "labels": {"speech_change": "present"}}
+{"id": "T0294", "category": "informal", "text": "my pinky n ring finger are zzz, no feeling", "labels": {"numbness": "present"}}
+{"id": "T0295", "category": "informal", "text": "kinda nauseous ngl", "labels": {"nausea": "present"}}
+{"id": "T0296", "category": "informal", "text": "glare = evil today", "labels": {"light_sensitivity": "present"}}
+{"id": "T0297", "category": "informal", "text": "cant walk right today, leg's just draggin behind", "labels": {"walking_difficulty": "present"}}
+{"id": "T0298", "category": "informal", "text": "hands r rock steady till i try use em then they shake like crazy", "labels": {"action_tremor": "present", "rest_tremor": "denied"}}
+{"id": "T0299", "category": "informal", "text": "chillin, not doing anything, and my hand's trembling away", "labels": {"rest_tremor": "present"}}
+{"id": "T0300", "category": "informal", "text": "writings gone wonky af, teacher cant even read it", "labels": {"handwriting_change": "present"}}
+{"id": "T0301", "category": "informal", "text": "head hurty. light ouchy.", "labels": {"headache": "present", "light_sensitivity": "present"}}
+{"id": "T0302", "category": "misspelled", "text": "i have a terible headake since mornig", "labels": {"headache": "present"}}
+{"id": "T0303", "category": "misspelled", "text": "my haed is hurtign really bad", "labels": {"headache": "present"}}
+{"id": "T0304", "category": "misspelled", "text": "bad hedache all dya long", "labels": {"headache": "present"}}
+{"id": "T0305", "category": "misspelled", "text": "im feelign dizy when i stnad up", "labels": {"dizziness": "present"}}
+{"id": "T0306", "category": "misspelled", "text": "getting gidiness frm yesterday", "labels": {"dizziness": "present"}}
+{"id": "T0307", "category": "misspelled", "text": "the rooom keeps spining arond me", "labels": {"dizziness": "present"}}
+{"id": "T0308", "category": "misspelled", "text": "so tierd all teh time", "labels": {"fatigue": "present"}}
+{"id": "T0309", "category": "misspelled", "text": "no enrgy to do anythign", "labels": {"fatigue": "present"}}
+{"id": "T0310", "category": "misspelled", "text": "feeling exausted evry day", "labels": {"fatigue": "present"}}
+{"id": "T0311", "category": "misspelled", "text": "cant slep at nite", "labels": {"sleep_problem": "present"}}
+{"id": "T0312", "category": "misspelled", "text": "i keep wakign up and cant get bak to sleep", "labels": {"sleep_problem": "present"}}
+{"id": "T0313", "category": "misspelled", "text": "not sleeeping properly frm last weak", "labels": {"sleep_problem": "present"}}
+{"id": "T0314", "category": "misspelled", "text": "my hnad shakes wen its just restign on my leg", "labels": {"rest_tremor": "present"}}
+{"id": "T0315", "category": "misspelled", "text": "fingres tremblng while im sitting doign nothing", "labels": {"rest_tremor": "present"}}
+{"id": "T0316", "category": "misspelled", "text": "thumb keeps shakin whn hand is ideal in my lap", "labels": {"rest_tremor": "present"}}
+{"id": "T0317", "category": "misspelled", "text": "hnd shakes wehn i hold a glas of water", "labels": {"action_tremor": "present"}}
+{"id": "T0318", "category": "misspelled", "text": "my hands tremmble wile typing and using teh mouse", "labels": {"action_tremor": "present"}}
+{"id": "T0319", "category": "misspelled", "text": "spoon shaks wen i try to eat soup", "labels": {"action_tremor": "present"}}
+{"id": "T0320", "category": "misspelled", "text": "my handwritting has become very smal", "labels": {"handwriting_change": "present"}}
+{"id": "T0321", "category": "misspelled", "text": "hand writting is gettign messy and i cnat fix it", "labels": {"handwriting_change": "present"}}
+{"id": "T0322", "category": "misspelled", "text": "my signeture is changd a lot latley", "labels": {"handwriting_change": "present"}}
+{"id": "T0323", "category": "misspelled", "text": "im havign trubble walkng", "labels": {"walking_difficulty": "present"}}
+{"id": "T0324", "category": "misspelled", "text": "my fete dont lift properely i shufle", "labels": {"walking_difficulty": "present"}}
+{"id": "T0325", "category": "misspelled", "text": "diffculty in wakling since 1 mnoth", "labels": {"walking_difficulty": "present"}}
+{"id": "T0326", "category": "misspelled", "text": "my musles are so stif", "labels": {"stiffness": "present"}}
+{"id": "T0327", "category": "misspelled", "text": "body stifness evry mornin", "labels": {"stiffness": "present"}}
+{"id": "T0328", "category": "misspelled", "text": "legs feel tihgt and ridgid", "labels": {"stiffness": "present"}}
+{"id": "T0329", "category": "misspelled", "text": "i hav becom very slwo in doing things", "labels": {"slowness": "present"}}
+{"id": "T0330", "category": "misspelled", "text": "takes me soo long to get dresed now", "labels": {"slowness": "present"}}
+{"id": "T0331", "category": "misspelled", "text": "my movments are geting slower adn slower", "labels": {"slowness": "present"}}
+{"id": "T0332", "category": "misspelled", "text": "lossing my balanse alot", "labels": {"balance_problem": "present"}}
+{"id": "T0333", "category": "misspelled", "text": "i feel unstedy wen standign", "labels": {"balance_problem": "present"}}
+{"id": "T0334", "category": "misspelled", "text": "keep wobling side to sdie", "labels": {"balance_problem": "present"}}
+{"id": "T0335", "category": "misspelled", "text": "i fel down twise this weak", "labels": {"falls": "present"}}
+{"id": "T0336", "category": "misspelled", "text": "had a fal in teh bathrom agian", "labels": {"falls": "present"}}
+{"id": "T0337", "category": "misspelled", "text": "keep falign over latly", "labels": {"falls": "present"}}
+{"id": "T0338", "category": "misspelled", "text": "i kep forgeting wher i put things", "labels": {"memory_complaint": "present"}}
+{"id": "T0339", "category": "misspelled", "text": "my memmory is getign really bad", "labels": {"memory_complaint": "present"}}
+{"id": "T0340", "category": "misspelled", "text": "cant rember peoples names anymroe", "labels": {"memory_complaint": "present"}}
+{"id": "T0341", "category": "misspelled", "text": "i cant find teh right wrods when talkign", "labels": {"word_finding": "present"}}
+{"id": "T0342", "category": "misspelled", "text": "words get stuk on tip of my toung", "labels": {"word_finding": "present"}}
+{"id": "T0343", "category": "misspelled", "text": "keep forgeting the wrod mid sentance, it wont come to me", "labels": {"word_finding": "present"}}
+{"id": "T0344", "category": "misspelled", "text": "my speach is slured", "labels": {"speech_change": "present"}}
+{"id": "T0345", "category": "misspelled", "text": "voise has gone very low and unclere", "labels": {"speech_change": "present"}}
+{"id": "T0346", "category": "misspelled", "text": "im mumbeling and ppl cant undrestand me", "labels": {"speech_change": "present"}}
+{"id": "T0347", "category": "misspelled", "text": "numbnes in my rite hand", "labels": {"numbness": "present"}}
+{"id": "T0348", "category": "misspelled", "text": "my feets are tingeling", "labels": {"numbness": "present"}}
+{"id": "T0349", "category": "misspelled", "text": "cant feal my fingar tips", "labels": {"numbness": "present"}}
+{"id": "T0350", "category": "misspelled", "text": "im so clumzy latley droping evrything", "labels": {"coordination_change": "present"}}
+{"id": "T0351", "category": "misspelled", "text": "i keep mising the cup when i reech for it", "labels": {"coordination_change": "present"}}
+{"id": "T0352", "category": "misspelled", "text": "my hans are not cordinating properly", "labels": {"coordination_change": "present"}}
+{"id": "T0353", "category": "misspelled", "text": "brite lights hurt my eys", "labels": {"light_sensitivity": "present"}}
+{"id": "T0354", "category": "misspelled", "text": "cant stnad the sunlite its too glary", "labels": {"light_sensitivity": "present"}}
+{"id": "T0355", "category": "misspelled", "text": "my eyes are very senstive to ligth now", "labels": {"light_sensitivity": "present"}}
+{"id": "T0356", "category": "misspelled", "text": "feeling nausious since morinng", "labels": {"nausea": "present"}}
+{"id": "T0357", "category": "misspelled", "text": "i fel like vomitting", "labels": {"nausea": "present"}}
+{"id": "T0358", "category": "misspelled", "text": "stomac is queezy and i mite throw up", "labels": {"nausea": "present"}}
+{"id": "T0359", "category": "misspelled", "text": "my vison is blury", "labels": {"blurred_vision": "present"}}
+{"id": "T0360", "category": "misspelled", "text": "evrything looks hazzy nowadys", "labels": {"blurred_vision": "present"}}
+{"id": "T0361", "category": "misspelled", "text": "cant see cleerly even wiht specs", "labels": {"blurred_vision": "present"}}
+{"id": "T0362", "category": "misspelled", "text": "im feelign very depresed and sad", "labels": {"low_mood": "present"}}
+{"id": "T0363", "category": "misspelled", "text": "no intrest in anyting anymore", "labels": {"low_mood": "present"}}
+{"id": "T0364", "category": "misspelled", "text": "feeling realy low these dyas", "labels": {"low_mood": "present"}}
+{"id": "T0365", "category": "misspelled", "text": "sever nek pain from 3 days", "labels": {"neck_pain": "present"}}
+{"id": "T0366", "category": "misspelled", "text": "my nekc is so soar i cant turn", "labels": {"neck_pain": "present"}}
+{"id": "T0367", "category": "misspelled", "text": "pian in the back of my neck", "labels": {"neck_pain": "present"}}
+{"id": "T0368", "category": "misspelled", "text": "my hart is beeting very fast suddnly", "labels": {"palpitations": "present"}}
+{"id": "T0369", "category": "misspelled", "text": "getting palpitatons at nigth", "labels": {"palpitations": "present"}}
+{"id": "T0370", "category": "misspelled", "text": "heart keeps poundign for no reson", "labels": {"palpitations": "present"}}
+{"id": "T0371", "category": "misspelled", "text": "my hnads are shakign", "labels": {"unspecified_tremor": "present"}}
+{"id": "T0372", "category": "misspelled", "text": "headach and nauseaus both today", "labels": {"headache": "present", "nausea": "present"}}
+{"id": "T0373", "category": "misspelled", "text": "dizzzy and cant ballance myself", "labels": {"dizziness": "present", "balance_problem": "present"}}
+{"id": "T0374", "category": "misspelled", "text": "vry tird and no slep", "labels": {"fatigue": "present", "sleep_problem": "present"}}
+{"id": "T0375", "category": "misspelled", "text": "nek is paning and hed also", "labels": {"neck_pain": "present", "headache": "present"}}
+{"id": "T0376", "category": "misspelled", "text": "i dont have any hedache now", "labels": {"headache": "denied"}}
+{"id": "T0377", "category": "misspelled", "text": "no dizzines at al today thankfuly", "labels": {"dizziness": "denied"}}
+{"id": "T0378", "category": "misspelled", "text": "im not forgeting anythign, memroy is fine", "labels": {"memory_complaint": "denied"}}
+{"id": "T0379", "category": "misspelled", "text": "i used to hav bad nek pain but its gone now", "labels": {"neck_pain": "past"}}
+{"id": "T0380", "category": "misspelled", "text": "my dad is forgeting evrything these dyas", "labels": {"memory_complaint": "other"}}
+{"id": "T0381", "category": "misspelled", "text": "is blury vison a sing of somthing serios? i dont have it, just askin", "labels": {"blurred_vision": "denied"}}
+{"id": "T0382", "category": "misspelled", "text": "not shure if my speach is slurd or its my imaginaton", "labels": {"speech_change": "uncertain"}}
+{"id": "T0383", "category": "misspelled", "text": "mayb im walkin slowr, cant realy tell", "labels": {"slowness": "uncertain"}}
+{"id": "T0384", "category": "multi", "text": "My head pounds and the light from the window makes it ten times worse, I can't bear to look that way.", "labels": {"headache": "present", "light_sensitivity": "present"}}
+{"id": "T0385", "category": "multi", "text": "I've got a splitting head and I feel like being sick with it.", "labels": {"headache": "present", "nausea": "present"}}
+{"id": "T0386", "category": "multi", "text": "Doctor, since one week I am having headache, giddiness and vomiting feeling.", "labels": {"headache": "present", "dizziness": "present", "nausea": "present"}}
+{"id": "T0387", "category": "multi", "text": "The ache starts in my neck and creeps up until my whole head hurts.", "labels": {"neck_pain": "present", "headache": "present"}}
+{"id": "T0388", "category": "multi", "text": "I wake at two, can't get off again, and then I'm good for nothing all day because I'm so drained.", "labels": {"sleep_problem": "present", "fatigue": "present"}}
+{"id": "T0389", "category": "multi", "text": "I'm tired out and miserable, and I've stopped caring about the things I liked.", "labels": {"fatigue": "present", "low_mood": "present"}}
+{"id": "T0390", "category": "multi", "text": "My hand shakes when it's lying still, and my writing has shrunk to tiny little marks.", "labels": {"rest_tremor": "present", "handwriting_change": "present"}}
+{"id": "T0391", "category": "multi", "text": "I've got slower at everything and my arms feel stiff as pokers.", "labels": {"slowness": "present", "stiffness": "present"}}
+{"id": "T0392", "category": "multi", "text": "Walking has become a shuffle and I nearly go over every time I turn.", "labels": {"walking_difficulty": "present", "balance_problem": "present"}}
+{"id": "T0393", "category": "multi", "text": "I fell on Monday and again on Friday, I just can't keep myself upright.", "labels": {"falls": "present", "balance_problem": "present"}}
+{"id": "T0394", "category": "multi", "text": "My feet are numb and because of that I wobble in the dark.", "labels": {"numbness": "present", "balance_problem": "present"}}
+{"id": "T0395", "category": "multi", "text": "I forget what I was saying, and even before that I struggle to think of the words.", "labels": {"memory_complaint": "present", "word_finding": "present"}}
+{"id": "T0396", "category": "multi", "text": "My voice has gone very quiet and my handwriting's gone small too, odd isn't it.", "labels": {"speech_change": "present", "handwriting_change": "present"}}
+{"id": "T0397", "category": "multi", "text": "Everything looks blurred and I feel dizzy when I try to focus.", "labels": {"blurred_vision": "present", "dizziness": "present"}}
+{"id": "T0398", "category": "multi", "text": "My heart races and I go all light-headed at the same time.", "labels": {"palpitations": "present", "dizziness": "present"}}
+{"id": "T0399", "category": "multi", "text": "Tingling in my fingers, and I keep dropping my pen and my cup.", "labels": {"numbness": "present", "coordination_change": "present"}}
+{"id": "T0400", "category": "multi", "text": "The hand trembles when I reach for things and I end up knocking them over.", "labels": {"action_tremor": "present", "coordination_change": "present"}}
+{"id": "T0401", "category": "multi", "text": "Neck is stiff and paining, shoulders and arms also feel tight.", "labels": {"neck_pain": "present", "stiffness": "present"}}
+{"id": "T0402", "category": "multi", "text": "I can't sleep, my heart thuds in the night, and I lie there feeling wretched and hopeless.", "labels": {"sleep_problem": "present", "palpitations": "present", "low_mood": "present"}}
+{"id": "T0403", "category": "multi", "text": "Well dear, I'm not as quick as I was, my legs don't want to walk right and I keep mislaying my spectacles and forgetting all sorts.", "labels": {"slowness": "present", "walking_difficulty": "present", "memory_complaint": "present"}}
+{"id": "T0404", "category": "multi", "text": "So basically the lights at work hurt, I get these awful headaches, and by afternoon my eyes go all fuzzy.", "labels": {"light_sensitivity": "present", "headache": "present", "blurred_vision": "present"}}
+{"id": "T0405", "category": "multi", "text": "I'm queasy and the floor seems to be moving under me.", "labels": {"nausea": "present", "dizziness": "present"}}
+{"id": "T0406", "category": "multi", "text": "My speech is thick and slow to come out, and one side of my mouth feels numb.", "labels": {"speech_change": "present", "numbness": "present"}}
+{"id": "T0407", "category": "multi", "text": "I drag one leg and that same leg is stiff as a plank.", "labels": {"walking_difficulty": "present", "stiffness": "present"}}
+{"id": "T0408", "category": "multi", "text": "Little things slip my mind and I feel so low about it that I don't want to go out.", "labels": {"memory_complaint": "present", "low_mood": "present"}}
+{"id": "T0409", "category": "multi", "text": "I shake when I hold my tea, and my signature looks like a seismograph.", "labels": {"action_tremor": "present", "handwriting_change": "present"}}
+{"id": "T0410", "category": "multi", "text": "Lately everything is an effort, I'm exhausted, and it takes me an age to wash and dress.", "labels": {"fatigue": "present", "slowness": "present"}}
+{"id": "T0411", "category": "multi", "text": "Two nights without proper sleep and now my head is thumping.", "labels": {"sleep_problem": "present", "headache": "present"}}
+{"id": "T0412", "category": "multi", "text": "The thumb twitches and trembles while I'm sat reading the paper on my knee, and I've noticed I shuffle now.", "labels": {"rest_tremor": "present", "walking_difficulty": "present"}}
+{"id": "T0413", "category": "multi", "text": "I keep tripping and going down, and my family says my voice has turned into a mumble.", "labels": {"falls": "present", "speech_change": "present"}}
+{"id": "T0414", "category": "multi", "text": "My eyes won't focus and bright lamps sting them.", "labels": {"blurred_vision": "present", "light_sensitivity": "present"}}
+{"id": "T0415", "category": "multi", "text": "I have palpitations along with a sick feeling in the stomach.", "labels": {"palpitations": "present", "nausea": "present"}}
+{"id": "T0416", "category": "multi", "text": "I'm slow getting up from the chair, I'm unsteady once I'm up, and I've had a couple of spills onto the carpet.", "labels": {"slowness": "present", "balance_problem": "present", "falls": "present"}}
+{"id": "T0417", "category": "multi", "text": "My memory is rubbish, I'm sleeping badly and I'm worn to a frazzle.", "labels": {"memory_complaint": "present", "sleep_problem": "present", "fatigue": "present"}}
+{"id": "T0418", "category": "multi", "text": "Both hands have gone numb and clumsy.", "labels": {"numbness": "present", "coordination_change": "present"}}
+{"id": "T0419", "category": "multi", "text": "Shoulders tight, neck sore, head aching, the full works.", "labels": {"stiffness": "present", "neck_pain": "present", "headache": "present"}}
+{"id": "T0420", "category": "multi", "text": "I can't think of words and when I do find them they come out slurred.", "labels": {"word_finding": "present", "speech_change": "present"}}
+{"id": "T0421", "category": "multi", "text": "I feel flat and uninterested, and I lie awake brooding most nights.", "labels": {"low_mood": "present", "sleep_problem": "present"}}
+{"id": "T0422", "category": "multi", "text": "The giddiness is so bad that I tumbled down the last two steps yesterday.", "labels": {"dizziness": "present", "falls": "present"}}
+{"id": "T0423", "category": "multi", "text": "My legs are stiff, my steps are tiny and my left hand has a tremble when it's doing nothing at all.", "labels": {"stiffness": "present", "walking_difficulty": "present", "rest_tremor": "present"}}
+{"id": "T0424", "category": "multi", "text": "There's a buzzing numbness in my feet and walking on it is difficult.", "labels": {"numbness": "present", "walking_difficulty": "present"}}
+{"id": "T0425", "category": "multi", "text": "I get a thumping headache and my neck goes rigid with pain at the same time.", "labels": {"headache": "present", "neck_pain": "present"}}
+{"id": "T0426", "category": "multi", "text": "By evening I'm spent, my speech gets sloppy and I see everything through a haze.", "labels": {"fatigue": "present", "speech_change": "present", "blurred_vision": "present"}}
+{"id": "T0427", "category": "multi", "text": "Buttons defeat me now, my fingers are clumsy and so slow.", "labels": {"coordination_change": "present", "slowness": "present"}}
+{"id": "T0428", "category": "multi", "text": "I'm forgetful and clumsy, left the gas on and broke two plates this week.", "labels": {"memory_complaint": "present", "coordination_change": "present"}}
+{"id": "T0429", "category": "multi", "text": "My handwriting is shaky because my hand trembles whenever I use it.", "labels": {"handwriting_change": "present", "action_tremor": "present"}}
+{"id": "T0430", "category": "multi", "text": "I feel sick, sweaty and my heart is going nineteen to the dozen.", "labels": {"nausea": "present", "palpitations": "present"}}
+{"id": "T0431", "category": "multi", "text": "Cannot walk straight, keep veering and swaying, and head is spinning also.", "labels": {"balance_problem": "present", "dizziness": "present"}}
+{"id": "T0432", "category": "multi", "text": "It's the tiredness and the sadness together that get me.", "labels": {"fatigue": "present", "low_mood": "present"}}
+{"id": "T0433", "category": "multi", "text": "My head hurts, I want to throw up, light is torture and everything's smeary.", "labels": {"headache": "present", "nausea": "present", "light_sensitivity": "present", "blurred_vision": "present"}}
+{"id": "T0434", "category": "multi", "text": "I have stiffness in my knees and elbows and I've become very slow in the kitchen.", "labels": {"stiffness": "present", "slowness": "present"}}
+{"id": "T0435", "category": "multi", "text": "My daughter says I repeat myself, and I've noticed I grope for simple words too.", "labels": {"memory_complaint": "present", "word_finding": "present"}}
+{"id": "T0436", "category": "multi", "text": "Every time I stand, my head swims and my heart starts hammering.", "labels": {"dizziness": "present", "palpitations": "present"}}
+{"id": "T0437", "category": "multi", "text": "I've been so blue lately and I haven't the energy to get off the sofa.", "labels": {"low_mood": "present", "fatigue": "present"}}
+{"id": "T0438", "category": "multi", "text": "My right hand has started to tremble at rest and feels stiff when I move it.", "labels": {"rest_tremor": "present", "stiffness": "present"}}
+{"id": "T0439", "category": "multi", "text": "Numb toes, poor balance, and last night I landed on the floor.", "labels": {"numbness": "present", "balance_problem": "present", "falls": "present"}}
+{"id": "T0440", "category": "multi", "text": "My voice is weak and I hunt for words, so I've stopped talking much at dinner.", "labels": {"speech_change": "present", "word_finding": "present"}}
+{"id": "T0441", "category": "multi", "text": "Glare gives me a headache within minutes.", "labels": {"light_sensitivity": "present", "headache": "present"}}
+{"id": "T0442", "category": "multi", "text": "Sleep is all over the place and my neck aches from lying awake.", "labels": {"sleep_problem": "present", "neck_pain": "present"}}
+{"id": "T0443", "category": "multi", "text": "I'm bumping into door frames and my vision is cloudy.", "labels": {"coordination_change": "present", "blurred_vision": "present"}}
+{"id": "T0444", "category": "multi", "text": "My writing goes wonky and my fingers tingle after a few lines.", "labels": {"handwriting_change": "present", "numbness": "present"}}
+{"id": "T0445", "category": "multi", "text": "My feet freeze mid-step and then my top half carries on and down I go.", "labels": {"walking_difficulty": "present", "falls": "present"}}
+{"id": "T0446", "category": "multi", "text": "I've got a queasy tummy and no get-up-and-go whatsoever.", "labels": {"nausea": "present", "fatigue": "present"}}
+{"id": "T0447", "category": "multi", "text": "The fork shakes on the way to my mouth and half the time I miss.", "labels": {"action_tremor": "present", "coordination_change": "present"}}
+{"id": "T0448", "category": "multi", "text": "Heart flutters keep waking me and I can't drop back off.", "labels": {"palpitations": "present", "sleep_problem": "present"}}
+{"id": "T0449", "category": "multi", "text": "I used to be chatty but now words escape me, and it's made me quite down.", "labels": {"word_finding": "present", "low_mood": "present"}}
+{"id": "T0450", "category": "multi", "text": "My hands are trembling and I feel faint.", "labels": {"unspecified_tremor": "present", "dizziness": "present"}}
+{"id": "T0451", "category": "multi", "text": "There's a tremor in my arm and my head aches as well.", "labels": {"unspecified_tremor": "present", "headache": "present"}}
+{"id": "T0452", "category": "multi", "text": "The shaking has got worse, and so has my walking.", "labels": {"unspecified_tremor": "present", "walking_difficulty": "present"}}
+{"id": "T0453", "category": "multi", "text": "I am feeling weakness and tiredness, also my eyes are becoming dim and unclear.", "labels": {"fatigue": "present", "blurred_vision": "present"}}
+{"id": "T0454", "category": "multi", "text": "Just can't get comfortable at night, everything's stiff and my neck's sore, so I hardly sleep.", "labels": {"stiffness": "present", "neck_pain": "present", "sleep_problem": "present"}}
+{"id": "T0455", "category": "multi", "text": "I've got headaches but no dizziness, though I am very tired.", "labels": {"headache": "present", "dizziness": "denied", "fatigue": "present"}}
+{"id": "T0456", "category": "multi", "text": "My hands shake when I write, yet they're perfectly still when resting.", "labels": {"action_tremor": "present", "rest_tremor": "denied"}}
+{"id": "T0457", "category": "multi", "text": "I'm sleeping fine, it's the forgetting and the low mood that trouble me.", "labels": {"sleep_problem": "denied", "memory_complaint": "present", "low_mood": "present"}}
+{"id": "T0458", "category": "multi", "text": "I haven't fallen yet but I'm very wobbly and my walking is poor.", "labels": {"falls": "denied", "balance_problem": "present", "walking_difficulty": "present"}}
+{"id": "T0459", "category": "multi", "text": "The tingling's still there, the headache I had last week has gone.", "labels": {"numbness": "present", "headache": "past"}}
+{"id": "T0460", "category": "multi", "text": "My mum had a shaky head, but for me it's just stiffness and slowness.", "labels": {"unspecified_tremor": "other", "stiffness": "present", "slowness": "present"}}
+{"id": "T0461", "category": "multi", "text": "Not sure if my eyes are blurry, but the light definitely hurts them.", "labels": {"blurred_vision": "uncertain", "light_sensitivity": "present"}}
+{"id": "T0462", "category": "multi", "text": "I feel sick and dizzy, haven't actually been vomiting though.", "labels": {"nausea": "present", "dizziness": "present"}}
+{"id": "T0463", "category": "multi", "text": "Neck pain yes, headache no, and a bit of numbness in my thumb.", "labels": {"neck_pain": "present", "headache": "denied", "numbness": "present"}}
+{"id": "T0464", "category": "multi", "text": "My husband thinks my voice is softer, I'm not convinced, but my handwriting has certainly gone tiny.", "labels": {"speech_change": "uncertain", "handwriting_change": "present"}}
+{"id": "T0465", "category": "multi", "text": "I used to get palpitations, these days it's more that I'm breathless and exhausted.", "labels": {"palpitations": "past", "fatigue": "present"}}
+{"id": "T0466", "category": "multi", "text": "I'm worried I might start falling, because already I sway when I stand.", "labels": {"falls": "hypothetical", "balance_problem": "present"}}
+{"id": "T0467", "category": "indirect", "text": "I've had to switch to slip-on shoes because by the time I've done my laces everyone's left without me.", "labels": {"slowness": "present"}}
+{"id": "T0468", "category": "indirect", "text": "My grandson finished his dinner, did his homework and I was still cutting up my chapati.", "labels": {"slowness": "present"}}
+{"id": "T0469", "category": "indirect", "text": "I've started taking the lift even for one floor, I've simply got nothing left in the tank.", "labels": {"fatigue": "present"}}
+{"id": "T0470", "category": "indirect", "text": "I dozed off in the middle of my own birthday lunch, I'm running on empty these days.", "labels": {"fatigue": "present"}}
+{"id": "T0471", "category": "indirect", "text": "I've reorganised the entire kitchen twice this week between 1 and 5 in the morning since lying in bed is useless.", "labels": {"sleep_problem": "present"}}
+{"id": "T0472", "category": "indirect", "text": "The milkman and I are on first name terms now because I'm always up when he comes at half four.", "labels": {"sleep_problem": "present"}}
+{"id": "T0473", "category": "indirect", "text": "I cancelled the film because I couldn't face anything with my temples throbbing like that.", "labels": {"headache": "present"}}
+{"id": "T0474", "category": "indirect", "text": "I've been pressing a cold flannel to my forehead all day to take the edge off the ache.", "labels": {"headache": "present"}}
+{"id": "T0475", "category": "indirect", "text": "I have to grip the bedpost and wait for the walls to stop going round before I can get up.", "labels": {"dizziness": "present"}}
+{"id": "T0476", "category": "indirect", "text": "If I bend to tie the dog's lead the whole street does a cartwheel.", "labels": {"dizziness": "present"}}
+{"id": "T0477", "category": "indirect", "text": "The newspaper rattles in my hands so much when I hold it up that I've started laying it flat to read.", "labels": {"action_tremor": "present"}}
+{"id": "T0478", "category": "indirect", "text": "I drink my tea through a straw now since lifting the cup sends it everywhere with the shaking.", "labels": {"action_tremor": "present"}}
+{"id": "T0479", "category": "indirect", "text": "My wife keeps putting her hand over mine during films because it won't stop trembling on the arm of the sofa.", "labels": {"rest_tremor": "present"}}
+{"id": "T0480", "category": "indirect", "text": "I sit on my left hand in meetings so nobody sees it shaking away while it has nothing to do.", "labels": {"rest_tremor": "present"}}
+{"id": "T0481", "category": "indirect", "text": "The cashier held my cheque up and asked if a different person had written the second half, it was so small and squashed.", "labels": {"handwriting_change": "present"}}
+{"id": "T0482", "category": "indirect", "text": "I've given up sending letters because nobody can decipher my scrawl anymore, which was never a problem before.", "labels": {"handwriting_change": "present"}}
+{"id": "T0483", "category": "indirect", "text": "The walk to the temple used to take ten minutes, now my feet won't pick up and I have to stop and restart them.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0484", "category": "indirect", "text": "I've moved my bed downstairs since my legs will no longer carry me up the steps properly.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0485", "category": "indirect", "text": "It takes a good twenty minutes of creaking about before my limbs will bend enough to get my socks on.", "labels": {"stiffness": "present"}}
+{"id": "T0486", "category": "indirect", "text": "The physio couldn't move my arm for me, it was like trying to bend a lead pipe.", "labels": {"stiffness": "present"}}
+{"id": "T0487", "category": "indirect", "text": "I shower sitting on a stool now because standing with my eyes shut I start to tip.", "labels": {"balance_problem": "present"}}
+{"id": "T0488", "category": "indirect", "text": "I walk with one hand trailing along the corridor wall or else I drift and lurch.", "labels": {"balance_problem": "present"}}
+{"id": "T0489", "category": "indirect", "text": "There's a lovely purple bruise on my chin from meeting the kitchen floor on Friday.", "labels": {"falls": "present"}}
+{"id": "T0490", "category": "indirect", "text": "My neighbour has had to come round twice this month to haul me up off the floor.", "labels": {"falls": "present"}}
+{"id": "T0491", "category": "indirect", "text": "There are sticky notes all over my fridge or I'd never know if I've taken my tablets.", "labels": {"memory_complaint": "present"}}
+{"id": "T0492", "category": "indirect", "text": "I paid the electricity bill three times because I had no recollection of doing it.", "labels": {"memory_complaint": "present"}}
+{"id": "T0493", "category": "indirect", "text": "My son had to tell me we'd already been to see the new house, it was completely gone from my head.", "labels": {"memory_complaint": "present"}}
+{"id": "T0494", "category": "indirect", "text": "I was describing \"the cold cupboard where the milk lives\" because fridge wouldn't come to me.", "labels": {"word_finding": "present"}}
+{"id": "T0495", "category": "indirect", "text": "In the middle of my speech I stood there opening and closing my mouth, hunting for the word, and it happens daily now.", "labels": {"word_finding": "present"}}
+{"id": "T0496", "category": "indirect", "text": "Alexa doesn't understand a thing I say anymore, it all comes out as a slur.", "labels": {"speech_change": "present"}}
+{"id": "T0497", "category": "indirect", "text": "My grandchildren lean in close and still ask \"what, Nani?\" because my voice has shrunk so.", "labels": {"speech_change": "present"}}
+{"id": "T0498", "category": "indirect", "text": "I only realised my slipper had come off halfway across the room, I couldn't tell by feel.", "labels": {"numbness": "present"}}
+{"id": "T0499", "category": "indirect", "text": "I have to look to check whether I'm actually holding the coin, my fingertips tell me nothing.", "labels": {"numbness": "present"}}
+{"id": "T0500", "category": "indirect", "text": "We've switched to steel tumblers at home because I've smashed all the glass ones reaching clumsily for them.", "labels": {"coordination_change": "present"}}
+{"id": "T0501", "category": "indirect", "text": "I went to shake his hand and grabbed thin air beside it.", "labels": {"coordination_change": "present"}}
+{"id": "T0502", "category": "indirect", "text": "I'm writing this with the screen on the dimmest setting and the blinds down, anything brighter is torture.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0503", "category": "indirect", "text": "I wore a cap pulled low all through the wedding because of those blazing stage lights stinging my eyes.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0504", "category": "indirect", "text": "I've kept a bucket beside the chair all afternoon, just in case, the way my stomach is.", "labels": {"nausea": "present"}}
+{"id": "T0505", "category": "indirect", "text": "I had to leave the table, one whiff of the fish and I was gagging.", "labels": {"nausea": "present"}}
+{"id": "T0506", "category": "indirect", "text": "I've blown the font on my phone up to giant size and the letters still have fuzzy edges.", "labels": {"blurred_vision": "present"}}
+{"id": "T0507", "category": "indirect", "text": "I nearly got on the wrong bus because the number on the front was just a smear.", "labels": {"blurred_vision": "present"}}
+{"id": "T0508", "category": "indirect", "text": "I haven't opened my paints in two months, can't see the point of them or of much else.", "labels": {"low_mood": "present"}}
+{"id": "T0509", "category": "indirect", "text": "When the kids rang with good news I felt nothing at all, just the same grey as every other day.", "labels": {"low_mood": "present"}}
+{"id": "T0510", "category": "indirect", "text": "I turn my whole body to look sideways because moving my neck on its own hurts too much.", "labels": {"neck_pain": "present"}}
+{"id": "T0511", "category": "indirect", "text": "I've tried three different pillows and still wake up clutching the back of my neck in pain.", "labels": {"neck_pain": "present"}}
+{"id": "T0512", "category": "indirect", "text": "My smartwatch keeps buzzing about my pulse, and I can feel it banging away even as I sit knitting.", "labels": {"palpitations": "present"}}
+{"id": "T0513", "category": "indirect", "text": "I put a hand on my chest during the meeting because it was galloping as if I'd run for a bus.", "labels": {"palpitations": "present"}}
+{"id": "T0514", "category": "indirect", "text": "I hold my fork in both hands now, one to steady the other when I'm raising it.", "labels": {"action_tremor": "present"}}
+{"id": "T0515", "category": "indirect", "text": "My food's gone stone cold before I'm halfway through it, chewing and lifting just takes me so long.", "labels": {"slowness": "present"}}
+{"id": "T0516", "category": "indirect", "text": "I've stopped carrying the baby on the stairs, I don't trust myself not to topple.", "labels": {"balance_problem": "present"}}
+{"id": "T0517", "category": "indirect", "text": "I've been buying ready-chopped veg because I haven't the strength left after work to even stand and cook, I'm that spent.", "labels": {"fatigue": "present"}}
+{"id": "T0518", "category": "indirect", "text": "My pillow has a permanent dent from all the flipping it gets while I wait for sleep that never turns up.", "labels": {"sleep_problem": "present"}}
+{"id": "T0519", "category": "indirect", "text": "I've begun parking right by the door since getting my feet to move across the car park is such a business.", "labels": {"walking_difficulty": "present"}}
+{"id": "T0520", "category": "indirect", "text": "The keyhole and I have a nightly battle, the key goes everywhere except in.", "labels": {"coordination_change": "present"}}
+{"id": "T0521", "category": "indirect", "text": "Family photos on the wall look like watercolours to me now, all soft and run together.", "labels": {"blurred_vision": "present"}}
+{"id": "T0522", "category": "indirect", "text": "My husband asked what day we'd planned the puja and it was as if I'd never heard of it, though I fixed the date myself.", "labels": {"memory_complaint": "present"}}
+{"id": "T0523", "category": "indirect", "text": "I rub my feet and it's like touching someone else's, there's nothing there.", "labels": {"numbness": "present"}}
+{"id": "T0524", "category": "indirect", "text": "I let the phone ring out because people can't make sense of my mumbling.", "labels": {"speech_change": "present"}}
+{"id": "T0525", "category": "indirect", "text": "I've been avoiding friends and sitting in the dark, I just feel there's nothing worth getting up for.", "labels": {"low_mood": "present"}}
+{"id": "T0526", "category": "indirect", "text": "I shut my office door and switched off the overhead tubes, couldn't work with them on.", "labels": {"light_sensitivity": "present"}}
+{"id": "T0527", "category": "indirect", "text": "I asked the driver to pull over twice because I thought I was going to bring up my lunch.", "labels": {"nausea": "present"}}
+{"id": "T0528", "category": "indirect", "text": "The paracetamol strip is nearly finished, my head has been that sore all week.", "labels": {"headache": "present"}}
+{"id": "T0529", "category": "indirect", "text": "I grabbed the trolley and clung on till the aisles stopped revolving.", "labels": {"dizziness": "present"}}
+{"id": "T0530", "category": "indirect", "text": "My arm does a little dance of its own on the blanket while the rest of me is perfectly relaxed.", "labels": {"rest_tremor": "present"}}
+{"id": "T0531", "category": "negation", "text": "I don't have any headache at all.", "labels": {"headache": "denied"}}
+{"id": "T0532", "category": "negation", "text": "No pain in my head, if that's what you're asking.", "labels": {"headache": "denied"}}
+{"id": "T0533", "category": "negation", "text": "Head's been absolutely fine, not a twinge.", "labels": {"headache": "denied"}}
+{"id": "T0534", "category": "negation", "text": "I'm not dizzy in the slightest.", "labels": {"dizziness": "denied"}}
+{"id": "T0535", "category": "negation", "text": "Nothing spins when I get up, I've checked.", "labels": {"dizziness": "denied"}}
+{"id": "T0536", "category": "negation", "text": "There is no giddiness for me.", "labels": {"dizziness": "denied"}}
+{"id": "T0537", "category": "negation", "text": "I'm not tired, I've got plenty of go in me.", "labels": {"fatigue": "denied"}}
+{"id": "T0538", "category": "negation", "text": "Energy-wise I'm grand, no complaints there.", "labels": {"fatigue": "denied"}}
+{"id": "T0539", "category": "negation", "text": "I sleep like a log, right through till morning.", "labels": {"sleep_problem": "denied"}}
+{"id": "T0540", "category": "negation", "text": "No trouble dropping off or staying asleep.", "labels": {"sleep_problem": "denied"}}
+{"id": "T0541", "category": "negation", "text": "My hands don't shake at all, steady as a surgeon's.", "labels": {"unspecified_tremor": "denied"}}
+{"id": "T0542", "category": "negation", "text": "There's no trembling anywhere.", "labels": {"unspecified_tremor": "denied"}}
+{"id": "T0543", "category": "negation", "text": "My hand stays perfectly still when it's resting on my knee.", "labels": {"rest_tremor": "denied"}}
+{"id": "T0544", "category": "negation", "text": "I can carry a full cup of tea without the slightest shake.", "labels": {"action_tremor": "denied"}}
+{"id": "T0545", "category": "negation", "text": "My writing is the same as it's always been.", "labels": {"handwriting_change": "denied"}}
+{"id": "T0546", "category": "negation", "text": "Nothing's changed with my handwriting, still neat as ever.", "labels": {"handwriting_change": "denied"}}
+{"id": "T0547", "category": "negation", "text": "I can walk perfectly well, did five miles on Sunday without any bother.", "labels": {"walking_difficulty": "denied"}}
+{"id": "T0548", "category": "negation", "text": "No problem with walking as such.", "labels": {"walking_difficulty": "denied"}}
+{"id": "T0549", "category": "negation", "text": "I'm not stiff, I can still touch my toes.", "labels": {"stiffness": "denied"}}
+{"id": "T0550", "category": "negation", "text": "Joints are moving freely, no tightness.", "labels": {"stiffness": "denied"}}
+{"id": "T0551", "category": "negation", "text": "I haven't slowed down one bit, I still beat my sister at getting ready.", "labels": {"slowness": "denied"}}
+{"id": "T0552", "category": "negation", "text": "I wouldn't say I'm doing anything more slowly than before.", "labels": {"slowness": "denied"}}
+{"id": "T0553", "category": "negation", "text": "My balance is spot on.", "labels": {"balance_problem": "denied"}}
+{"id": "T0554", "category": "negation", "text": "I don't feel unsteady, not even on the ladder.", "labels": {"balance_problem": "denied"}}
+{"id": "T0555", "category": "negation", "text": "I haven't had a single fall.", "labels": {"falls": "denied"}}
+{"id": "T0556", "category": "negation", "text": "Never once fallen over, touch wood.", "labels": {"falls": "denied"}}
+{"id": "T0557", "category": "negation", "text": "My memory is sharp, I don't forget a thing.", "labels": {"memory_complaint": "denied"}}
+{"id": "T0558", "category": "negation", "text": "I've not been forgetful, I remember every birthday in the family.", "labels": {"memory_complaint": "denied"}}
+{"id": "T0559", "category": "negation", "text": "No difficulty finding words, I can rattle on all day.", "labels": {"word_finding": "denied"}}
+{"id": "T0560", "category": "negation", "text": "Words come to me as easily as they ever did.", "labels": {"word_finding": "denied"}}
+{"id": "T0561", "category": "negation", "text": "My speech is clear and my voice hasn't changed.", "labels": {"speech_change": "denied"}}
+{"id": "T0562", "category": "negation", "text": "Nobody has any trouble understanding me, no slurring.", "labels": {"speech_change": "denied"}}
+{"id": "T0563", "category": "negation", "text": "I have no numbness or tingling anywhere.", "labels": {"numbness": "denied"}}
+{"id": "T0564", "category": "negation", "text": "I can feel everything in my hands and feet just fine.", "labels": {"numbness": "denied"}}
+{"id": "T0565", "category": "negation", "text": "I'm not clumsy, haven't dropped or bumped a thing.", "labels": {"coordination_change": "denied"}}
+{"id": "T0566", "category": "negation", "text": "My aim and coordination are as good as ever.", "labels": {"coordination_change": "denied"}}
+{"id": "T0567", "category": "negation", "text": "Light doesn't bother me, I'm happy sitting in full sun.", "labels": {"light_sensitivity": "denied"}}
+{"id": "T0568", "category": "negation", "text": "Bright rooms are no problem for my eyes.", "labels": {"light_sensitivity": "denied"}}
+{"id": "T0569", "category": "negation", "text": "I don't feel sick at all.", "labels": {"nausea": "denied"}}
+{"id": "T0570", "category": "negation", "text": "No nausea, and I've been eating like a horse.", "labels": {"nausea": "denied"}}
+{"id": "T0571", "category": "negation", "text": "My eyesight is crisp, nothing blurry.", "labels": {"blurred_vision": "denied"}}
+{"id": "T0572", "category": "negation", "text": "I can read the tiniest print without it going fuzzy.", "labels": {"blurred_vision": "denied"}}
+{"id": "T0573", "category": "negation", "text": "I'm not depressed or anything, I'm quite cheerful actually.", "labels": {"low_mood": "denied"}}
+{"id": "T0574", "category": "negation", "text": "My mood is good, still enjoying all my hobbies.", "labels": {"low_mood": "denied"}}
+{"id": "T0575", "category": "negation", "text": "My neck doesn't hurt.", "labels": {"neck_pain": "denied"}}
+{"id": "T0576", "category": "negation", "text": "There's zero pain or tightness in the neck.", "labels": {"neck_pain": "denied"}}
+{"id": "T0577", "category": "negation", "text": "My heart isn't racing or skipping, it feels normal.", "labels": {"palpitations": "denied"}}
+{"id": "T0578", "category": "negation", "text": "I've never noticed any fluttering in my chest.", "labels": {"palpitations": "denied"}}
+{"id": "T0579", "category": "negation", "text": "No headache, no nausea, nothing of that sort.", "labels": {"headache": "denied", "nausea": "denied"}}
+{"id": "T0580", "category": "negation", "text": "I don't have dizziness or blurred vision.", "labels": {"dizziness": "denied", "blurred_vision": "denied"}}
+{"id": "T0581", "category": "negation", "text": "Neither my speech nor my memory is affected.", "labels": {"speech_change": "denied", "memory_complaint": "denied"}}
+{"id": "T0582", "category": "negation", "text": "Sleeping well and feeling fresh, so no issues there.", "labels": {"sleep_problem": "denied", "fatigue": "denied"}}
+{"id": "T0583", "category": "negation", "text": "No shaking, no stiffness, no falls.", "labels": {"unspecified_tremor": "denied", "stiffness": "denied", "falls": "denied"}}
+{"id": "T0584", "category": "negation", "text": "It's not a headache, it's my neck that hurts.", "labels": {"headache": "denied", "neck_pain": "present"}}
+{"id": "T0585", "category": "negation", "text": "I'm not dizzy, I'm just unsteady on my legs.", "labels": {"dizziness": "denied", "balance_problem": "present"}}
+{"id": "T0586", "category": "negation", "text": "It isn't that I can't sleep, I'm just exhausted even after a full night.", "labels": {"sleep_problem": "denied", "fatigue": "present"}}
+{"id": "T0587", "category": "negation", "text": "My hands don't tremble when I rest them, only when I'm doing something like pouring.", "labels": {"rest_tremor": "denied", "action_tremor": "present"}}
+{"id": "T0588", "category": "negation", "text": "The shaking is never there when I use my hand, only when it's lying idle.", "labels": {"action_tremor": "denied", "rest_tremor": "present"}}
+{"id": "T0589", "category": "negation", "text": "I haven't fallen, but I've come very close several times because I wobble so.", "labels": {"falls": "denied", "balance_problem": "present"}}
+{"id": "T0590", "category": "negation", "text": "I'm not sad, just bone tired.", "labels": {"low_mood": "denied", "fatigue": "present"}}
+{"id": "T0591", "category": "negation", "text": "I can remember things fine, it's only the words that won't come.", "labels": {"memory_complaint": "denied", "word_finding": "present"}}
+{"id": "T0592", "category": "negation", "text": "Not nauseous this time, only the pounding head.", "labels": {"nausea": "denied", "headache": "present"}}
+{"id": "T0593", "category": "negation", "text": "Vision's clear but the light stings.", "labels": {"blurred_vision": "denied", "light_sensitivity": "present"}}
+{"id": "T0594", "category": "negation", "text": "No numbness, just a lot of stiffness.", "labels": {"numbness": "denied", "stiffness": "present"}}
+{"id": "T0595", "category": "negation", "text": "I don't slur or anything, but my voice has got really faint.", "labels": {"speech_change": "present"}}
+{"id": "T0596", "category": "negation", "text": "Haven't had palpitations today, thank God.", "labels": {"palpitations": "denied"}}
+{"id": "T0597", "category": "negation", "text": "I am not having any sleeping problem as such.", "labels": {"sleep_problem": "denied"}}
+{"id": "T0598", "category": "negation", "text": "There's nothing wrong with my walking, whatever my son says.", "labels": {"walking_difficulty": "denied"}}
+{"id": "T0599", "category": "negation", "text": "I wouldn't call it forgetfulness, I don't have that.", "labels": {"memory_complaint": "denied"}}
+{"id": "T0600", "category": "negation", "text": "My head's stopped hurting completely and I've no queasiness either.", "labels": {"headache": "denied", "nausea": "denied"}}
+{"id": "T0601", "category": "negation", "text": "I can't say I've got any neck trouble or headaches.", "labels": {"neck_pain": "denied", "headache": "denied"}}
+{"id": "T0602", "category": "negation", "text": "Nope, no tingles, no pins and needles.", "labels": {"numbness": "denied"}}
+{"id": "T0603", "category": "negation", "text": "Never been one to feel faint and I still don't.", "labels": {"dizziness": "denied"}}
+{"id": "T0604", "category": "negation", "text": "My handwriting's fine but my fingers feel dead.", "labels": {"handwriting_change": "denied", "numbness": "present"}}
+{"id": "T0605", "category": "negation", "text": "I'm not clumsy, I'm just slow.", "labels": {"coordination_change": "denied", "slowness": "present"}}
+{"id": "T0606", "category": "negation", "text": "Stiffness is not there, but I am very slow to do my daily works.", "labels": {"stiffness": "denied", "slowness": "present"}}
+{"id": "T0607", "category": "negation", "text": "I do not feel low, please don't think that.", "labels": {"low_mood": "denied"}}
+{"id": "T0608", "category": "negation", "text": "My feet lift and swing as they should, no shuffling.", "labels": {"walking_difficulty": "denied"}}
+{"id": "T0609", "category": "negation", "text": "Can't say the glare troubles me one bit.", "labels": {"light_sensitivity": "denied"}}
+{"id": "T0610", "category": "negation", "text": "Not a single tumble since we put the rails in, and none before that either.", "labels": {"falls": "denied"}}
+{"id": "T0611", "category": "negation", "text": "The doctor asked about my heart thumping but I don't get that.", "labels": {"palpitations": "denied"}}
+{"id": "T0612", "category": "context", "text": "I used to get dreadful headaches in my thirties but not any more.", "labels": {"headache": "past"}}
+{"id": "T0613", "category": "context", "text": "The dizziness I had last winter cleared up completely.", "labels": {"dizziness": "past"}}
+{"id": "T0614", "category": "context", "text": "I was wiped out for months after the flu, though I'm back to full strength now.", "labels": {"fatigue": "past"}}
+{"id": "T0615", "category": "context", "text": "I had trouble sleeping during exams years ago, these days I sleep fine.", "labels": {"sleep_problem": "past"}}
+{"id": "T0616", "category": "context", "text": "My hands used to shake when I held things, but that stopped after they changed my tablets.", "labels": {"action_tremor": "past"}}
+{"id": "T0617", "category": "context", "text": "I did go through a spell of walking badly after my hip operation, all sorted now.", "labels": {"walking_difficulty": "past"}}
+{"id": "T0618", "category": "context", "text": "Back in June I had a couple of falls, none since.", "labels": {"falls": "past"}}
+{"id": "T0619", "category": "context", "text": "My neck was sore last week, it's perfectly okay today.", "labels": {"neck_pain": "past"}}
+{"id": "T0620", "category": "context", "text": "I had some tingling in my fingers a while ago that went away by itself.", "labels": {"numbness": "past"}}
+{"id": "T0621", "category": "context", "text": "There was a time after my father passed when I felt very low, but I've come out of it.", "labels": {"low_mood": "past"}}
+{"id": "T0622", "category": "context", "text": "I used to feel my heart racing when I drank too much coffee, gave it up and it stopped.", "labels": {"palpitations": "past"}}
+{"id": "T0623", "category": "context", "text": "My vision went blurry for a few days last month and then returned to normal.", "labels": {"blurred_vision": "past"}}
+{"id": "T0624", "category": "context", "text": "Was queasy all through yesterday, gone today.", "labels": {"nausea": "past"}}
+{"id": "T0625", "category": "context", "text": "Light used to bother me terribly when I was young, not now.", "labels": {"light_sensitivity": "past"}}
+{"id": "T0626", "category": "context", "text": "My speech was slurred for a while after the dental injection but it's normal again.", "labels": {"speech_change": "past"}}
+{"id": "T0627", "category": "context", "text": "Earlier I was having stiffness in my legs, after physiotherapy it is no more.", "labels": {"stiffness": "past"}}
+{"id": "T0628", "category": "context", "text": "I think my memory might be slipping, but maybe I'm just busy.", "labels": {"memory_complaint": "uncertain"}}
+{"id": "T0629", "category": "context", "text": "I'm not sure whether my writing has got smaller or I'm imagining it.", "labels": {"handwriting_change": "uncertain"}}
+{"id": "T0630", "category": "context", "text": "Possibly I'm a bit slower than I was, hard to say at my age.", "labels": {"slowness": "uncertain"}}
+{"id": "T0631", "category": "context", "text": "Could be I'm a touch unsteady, I can't really tell.", "labels": {"balance_problem": "uncertain"}}
+{"id": "T0632", "category": "context", "text": "I don't know if that was dizziness or just hunger.", "labels": {"dizziness": "uncertain"}}
+{"id": "T0633", "category": "context", "text": "My wife says I'm mumbling but I honestly can't hear any difference.", "labels": {"speech_change": "uncertain"}}
+{"id": "T0634", "category": "context", "text": "Is that a tremor in my hand or am I just cold? Not certain.", "labels": {"unspecified_tremor": "uncertain"}}
+{"id": "T0635", "category": "context", "text": "I might be a little depressed, I really don't know.", "labels": {"low_mood": "uncertain"}}
+{"id": "T0636", "category": "context", "text": "There may be some numbness in my toes, it's difficult to judge through thick socks.", "labels": {"numbness": "uncertain"}}
+{"id": "T0637", "category": "context", "text": "Not sure if I'm grasping for words more than other people do.", "labels": {"word_finding": "uncertain"}}
+{"id": "T0638", "category": "context", "text": "Perhaps my eyes are getting blurry, or it's only the dirty screen.", "labels": {"blurred_vision": "uncertain"}}
+{"id": "T0639", "category": "context", "text": "I can't decide whether I'm properly tired or simply bored.", "labels": {"fatigue": "uncertain"}}
+{"id": "T0640", "category": "context", "text": "Maybe it's a headache coming on, maybe not.", "labels": {"headache": "uncertain"}}
+{"id": "T0641", "category": "context", "text": "I have a feeling I may be getting clumsier but I couldn't swear to it.", "labels": {"coordination_change": "uncertain"}}
+{"id": "T0642", "category": "context", "text": "If I start falling, who should I call?", "labels": {"falls": "hypothetical"}}
+{"id": "T0643", "category": "context", "text": "Can these tablets cause dizziness?", "labels": {"dizziness": "hypothetical"}}
+{"id": "T0644", "category": "context", "text": "What would it mean if someone began to shake while resting? Asking just in case it happens to me.", "labels": {"rest_tremor": "hypothetical"}}
+{"id": "T0645", "category": "context", "text": "I'm scared that one day I'll forget my own children.", "labels": {"memory_complaint": "hypothetical"}}
+{"id": "T0646", "category": "context", "text": "Will I end up unable to walk as I get older?", "labels": {"walking_difficulty": "hypothetical"}}
+{"id": "T0647", "category": "context", "text": "Should I be worried about headaches if I start the new medicine?", "labels": {"headache": "hypothetical"}}
+{"id": "T0648", "category": "context", "text": "What if my voice goes, I sing in the choir.", "labels": {"speech_change": "hypothetical"}}
+{"id": "T0649", "category": "context", "text": "Does this injection make you feel sick afterwards? I haven't had it yet.", "labels": {"nausea": "hypothetical"}}
+{"id": "T0650", "category": "context", "text": "I worry about getting depressed once I retire.", "labels": {"low_mood": "hypothetical"}}
+{"id": "T0651", "category": "context", "text": "Would screen time give a person blurry sight?", "labels": {"blurred_vision": "hypothetical"}}
+{"id": "T0652", "category": "context", "text": "If my handwriting ever changed, is that something to report?", "labels": {"handwriting_change": "hypothetical"}}
+{"id": "T0653", "category": "context", "text": "Suppose I get palpitations on the flight, what do I do?", "labels": {"palpitations": "hypothetical"}}
+{"id": "T0654", "category": "context", "text": "My father has been shaking when he sits in his chair.", "labels": {"rest_tremor": "other"}}
+{"id": "T0655", "category": "context", "text": "My mum keeps forgetting to turn off the cooker.", "labels": {"memory_complaint": "other"}}
+{"id": "T0656", "category": "context", "text": "Grandma fell in the courtyard again yesterday.", "labels": {"falls": "other"}}
+{"id": "T0657", "category": "context", "text": "My husband snores away while our neighbour says she can't sleep a wink.", "labels": {"sleep_problem": "other"}}
+{"id": "T0658", "category": "context", "text": "My sister gets the most awful migraine-type head pain, poor thing.", "labels": {"headache": "other"}}
+{"id": "T0659", "category": "context", "text": "Dad's speech has become very unclear, we are concerned.", "labels": {"speech_change": "other"}}
+{"id": "T0660", "category": "context", "text": "My colleague has been so down lately, barely smiles.", "labels": {"low_mood": "other"}}
+{"id": "T0661", "category": "context", "text": "Appa is walking with tiny shuffling steps these days.", "labels": {"walking_difficulty": "other"}}
+{"id": "T0662", "category": "context", "text": "My wife complains of pins and needles in her hands.", "labels": {"numbness": "other"}}
+{"id": "T0663", "category": "context", "text": "Uncle gets giddy whenever he stands.", "labels": {"dizziness": "other"}}
+{"id": "T0664", "category": "context", "text": "My kid says the sunlight hurts her eyes.", "labels": {"light_sensitivity": "other"}}
+{"id": "T0665", "category": "context", "text": "My brother's heart keeps racing and he's refusing to get it checked.", "labels": {"palpitations": "other"}}
+{"id": "T0666", "category": "context", "text": "Nani is always saying she feels like vomiting.", "labels": {"nausea": "other"}}
+{"id": "T0667", "category": "context", "text": "Our old neighbour can't find the words for things anymore.", "labels": {"word_finding": "other"}}
+{"id": "T0668", "category": "context", "text": "My boss has a stiff neck and won't stop moaning about it.", "labels": {"neck_pain": "other"}}
+{"id": "T0669", "category": "context", "text": "His hands tremble when he lifts his glass, my grandad's.", "labels": {"action_tremor": "other"}}
+{"id": "T0670", "category": "context", "text": "My mother's handwriting has gone all small and crooked.", "labels": {"handwriting_change": "other"}}
+{"id": "T0671", "category": "context", "text": "My friend has become so slow at doing anything since last year.", "labels": {"slowness": "other"}}
+{"id": "T0672", "category": "context", "text": "She keeps dropping the crockery, my aunt, her hands are all over the place.", "labels": {"coordination_change": "other"}}
+{"id": "T0673", "category": "context", "text": "Grandpa can't see clearly now, everything is misty for him.", "labels": {"blurred_vision": "other"}}
+{"id": "T0674", "category": "context", "text": "My dad's legs are as stiff as wood but I'm completely fine myself.", "labels": {"stiffness": "other"}}
+{"id": "T0675", "category": "context", "text": "My mother is exhausted all the time, I wish I could help.", "labels": {"fatigue": "other"}}
+{"id": "T0676", "category": "context", "text": "My husband wobbles when he gets up at night.", "labels": {"balance_problem": "other"}}
+{"id": "T0677", "category": "context", "text": "My friend's hands shake, I'm not sure when exactly.", "labels": {"unspecified_tremor": "other"}}
+{"id": "T0678", "category": "context", "text": "Mum had a nasty fall last week, so we're putting grab rails in for her.", "labels": {"falls": "other"}}
+{"id": "T0679", "category": "context", "text": "My dad had memory trouble and I'm wondering if I've got it as well, I did lose my keys once.", "labels": {"memory_complaint": "uncertain"}}
+{"id": "T0680", "category": "context", "text": "Granny used to have terrible dizzy spells before she passed.", "labels": {"dizziness": "other"}}
+{"id": "T0681", "category": "context", "text": "I used to sleep badly, now it's my husband who can't.", "labels": {"sleep_problem": "past"}}
+{"id": "T0682", "category": "context", "text": "I don't know if my balance is off, but my wife definitely has trouble with hers.", "labels": {"balance_problem": "uncertain"}}
+{"id": "T0683", "category": "context", "text": "My dad shakes quite a lot these days, is there anything that would help him?", "labels": {"unspecified_tremor": "other"}}
+{"id": "T0684", "category": "context", "text": "I had a fall back in childhood off a mango tree, nothing of the sort since.", "labels": {"falls": "past"}}
+{"id": "T0685", "category": "context", "text": "Is it normal for someone's neck to hurt after yoga? Mine doesn't, just curious.", "labels": {"neck_pain": "denied"}}
+{"id": "T0686", "category": "context", "text": "My neighbour asked me if I get palpitations and I'm honestly not sure.", "labels": {"palpitations": "uncertain"}}
+{"id": "T0687", "category": "context", "text": "I keep wondering whether I'd notice if my movements were slowing down.", "labels": {"slowness": "hypothetical"}}
+{"id": "T0688", "category": "context", "text": "Last year my fingers were forever dropping things, that's settled down now.", "labels": {"coordination_change": "past"}}
+{"id": "T0689", "category": "context", "text": "My son has headaches but I never get them.", "labels": {"headache": "other"}}
+{"id": "T0690", "category": "context", "text": "Sometimes I question if it's forgetfulness or just not paying attention.", "labels": {"memory_complaint": "uncertain"}}
+{"id": "T0691", "category": "context", "text": "I had a stammer and slurring after the accident a decade ago, speech is fine now.", "labels": {"speech_change": "past"}}
+{"id": "T0692", "category": "context", "text": "My aunt asked whether numbness can come from diabetes, she's the one who has it.", "labels": {"numbness": "other"}}
+{"id": "T0693", "category": "context", "text": "Neck pain was my big problem before I changed chairs.", "labels": {"neck_pain": "past"}}
+{"id": "T0694", "category": "context", "text": "If I ever got so low that I stopped eating, what then?", "labels": {"low_mood": "hypothetical"}}
+{"id": "T0695", "category": "context", "text": "My wife thinks my hand trembled at dinner, I didn't notice a thing so I can't say.", "labels": {"unspecified_tremor": "uncertain"}}
+{"id": "T0696", "category": "ambiguous", "text": "I just don't feel right.", "labels": {}}
+{"id": "T0697", "category": "ambiguous", "text": "Something's off with me lately and I can't put my finger on it.", "labels": {}}
+{"id": "T0698", "category": "ambiguous", "text": "My head feels funny.", "labels": {}}
+{"id": "T0699", "category": "ambiguous", "text": "I'm not myself these days.", "labels": {}}
+{"id": "T0700", "category": "ambiguous", "text": "Things are a bit strange at the moment.", "labels": {}}
+{"id": "T0701", "category": "ambiguous", "text": "It's happening again.", "labels": {}}
+{"id": "T0702", "category": "ambiguous", "text": "Not so good today, doctor.", "labels": {}}
+{"id": "T0703", "category": "ambiguous", "text": "My legs are bothering me.", "labels": {}}
+{"id": "T0704", "category": "ambiguous", "text": "There's something wrong with my hands.", "labels": {}}
+{"id": "T0705", "category": "ambiguous", "text": "I feel weird all over.", "labels": {}}
+{"id": "T0706", "category": "ambiguous", "text": "Everything's become difficult.", "labels": {}}
+{"id": "T0707", "category": "ambiguous", "text": "I've been a bit off colour.", "labels": {}}
+{"id": "T0708", "category": "ambiguous", "text": "It's the same old problem as before.", "labels": {}}
+{"id": "T0709", "category": "ambiguous", "text": "My body is not cooperating with me, somehow.", "labels": {}}
+{"id": "T0710", "category": "ambiguous", "text": "I had one of my episodes this morning.", "labels": {}}
+{"id": "T0711", "category": "ambiguous", "text": "Feeling odd, that's all I can say.", "labels": {}}
+{"id": "T0712", "category": "ambiguous", "text": "My eyes are troubling me.", "labels": {}}
+{"id": "T0713", "category": "ambiguous", "text": "I can't manage like I used to.", "labels": {}}
+{"id": "T0714", "category": "ambiguous", "text": "Heaviness is there.", "labels": {}}
+{"id": "T0715", "category": "ambiguous", "text": "Some discomfort since last week only.", "labels": {}}
+{"id": "T0716", "category": "ambiguous", "text": "I've been better.", "labels": {}}
+{"id": "T0717", "category": "ambiguous", "text": "The thing with my arm is back.", "labels": {}}
+{"id": "T0718", "category": "ambiguous", "text": "I feel heavy in the head, not exactly sure what it is.", "labels": {}}
+{"id": "T0719", "category": "ambiguous", "text": "Mornings are rough.", "labels": {}}
+{"id": "T0720", "category": "ambiguous", "text": "I'm struggling a bit, love.", "labels": {}}
+{"id": "T0721", "category": "ambiguous", "text": "My chest feels strange now and then.", "labels": {}}
+{"id": "T0722", "category": "ambiguous", "text": "It comes and goes.", "labels": {}}
+{"id": "T0723", "category": "ambiguous", "text": "Getting old, what can you do.", "labels": {}}
+{"id": "T0724", "category": "ambiguous", "text": "I had a bad night.", "labels": {}}
+{"id": "T0725", "category": "ambiguous", "text": "Work has been getting to me.", "labels": {}}
+{"id": "T0726", "category": "ambiguous", "text": "The left side of me is just not the same.", "labels": {}}
+{"id": "T0727", "category": "ambiguous", "text": "Kind of out of it today.", "labels": {}}
+{"id": "T0728", "category": "ambiguous", "text": "My mouth feels odd.", "labels": {}}
+{"id": "T0729", "category": "ambiguous", "text": "I need someone to look at my feet.", "labels": {}}
+{"id": "T0730", "category": "ambiguous", "text": "Something funny happened while I was cooking.", "labels": {}}
+{"id": "T0731", "category": "ambiguous", "text": "I'm all over the place.", "labels": {}}
+{"id": "T0732", "category": "ambiguous", "text": "Health is not up to the mark these days.", "labels": {}}
+{"id": "T0733", "category": "ambiguous", "text": "Bit under the weather, me.", "labels": {}}
+{"id": "T0734", "category": "ambiguous", "text": "My family says I've changed.", "labels": {}}
+{"id": "T0735", "category": "ambiguous", "text": "Nothing feels normal anymore, can't explain.", "labels": {}}
+{"id": "T0736", "category": "ambiguous", "text": "I keep having these turns.", "labels": {}}
+{"id": "T0737", "category": "ambiguous", "text": "It's worse than yesterday.", "labels": {}}
+{"id": "T0738", "category": "ambiguous", "text": "My back and that whole area, you know, not great.", "labels": {}}
+{"id": "T0739", "category": "ambiguous", "text": "I'm a bit wound up.", "labels": {}}
+{"id": "T0740", "category": "ambiguous", "text": "Can't describe it, it's like my brain and body are on different channels.", "labels": {}}
+{"id": "T0741", "category": "ambiguous", "text": "The usual, plus a little extra.", "labels": {}}
+{"id": "T0742", "category": "ambiguous", "text": "My ears are doing something peculiar.", "labels": {}}
+{"id": "T0743", "category": "ambiguous", "text": "I don't know, just meh.", "labels": {}}
+{"id": "T0744", "category": "ambiguous", "text": "Had to sit out the dance class today.", "labels": {}}
+{"id": "T0745", "category": "ambiguous", "text": "Hands are cold and feel peculiar.", "labels": {}}
+{"id": "T0746", "category": "ambiguous", "text": "Something in my neck of the woods has been going around and I think I caught it.", "labels": {}}
+{"id": "T0747", "category": "ambiguous", "text": "Everyone keeps asking if I'm alright.", "labels": {}}
+{"id": "T0748", "category": "out_of_scope", "text": "I've had a runny nose since Thursday.", "labels": {}}
+{"id": "T0749", "category": "out_of_scope", "text": "My throat is scratchy and it hurts to swallow.", "labels": {}}
+{"id": "T0750", "category": "out_of_scope", "text": "There's a red itchy rash on my forearm.", "labels": {}}
+{"id": "T0751", "category": "out_of_scope", "text": "I've got a toothache on the lower left side.", "labels": {}}
+{"id": "T0752", "category": "out_of_scope", "text": "My tummy's been loose all day, straight to the toilet after every meal.", "labels": {}}
+{"id": "T0753", "category": "out_of_scope", "text": "I twisted my ankle playing badminton and it's swollen.", "labels": {}}
+{"id": "T0754", "category": "out_of_scope", "text": "The cough is keeping the whole house amused, it's so loud.", "labels": {}}
+{"id": "T0755", "category": "out_of_scope", "text": "I think my blood sugar readings are a bit high this month.", "labels": {}}
+{"id": "T0756", "category": "out_of_scope", "text": "My ear feels blocked after swimming.", "labels": {}}
+{"id": "T0757", "category": "out_of_scope", "text": "I burnt my tongue on hot sambar.", "labels": {}}
+{"id": "T0758", "category": "out_of_scope", "text": "There is acidity and burning after eating spicy food.", "labels": {}}
+{"id": "T0759", "category": "out_of_scope", "text": "I've been constipated for three days.", "labels": {}}
+{"id": "T0760", "category": "out_of_scope", "text": "My heels are cracked and sore.", "labels": {}}
+{"id": "T0761", "category": "out_of_scope", "text": "I seem to be losing a lot of hair.", "labels": {}}
+{"id": "T0762", "category": "out_of_scope", "text": "My gums bleed when I brush.", "labels": {}}
+{"id": "T0763", "category": "out_of_scope", "text": "I have a fever of 101 and chills.", "labels": {}}
+{"id": "T0764", "category": "out_of_scope", "text": "Lower back pain after lifting the gas cylinder.", "labels": {}}
+{"id": "T0765", "category": "out_of_scope", "text": "My knee hurts going down stairs.", "labels": {}}
+{"id": "T0766", "category": "out_of_scope", "text": "I sneeze nonstop whenever the neighbour's cat comes round.", "labels": {}}
+{"id": "T0767", "category": "out_of_scope", "text": "There's a mouth ulcer that stings like anything.", "labels": {}}
+{"id": "T0768", "category": "out_of_scope", "text": "I need a repeat prescription for my blood pressure tablets.", "labels": {}}
+{"id": "T0769", "category": "out_of_scope", "text": "What time does the clinic open on Saturdays?", "labels": {}}
+{"id": "T0770", "category": "out_of_scope", "text": "Can I book an appointment with the physiotherapist?", "labels": {}}
+{"id": "T0771", "category": "out_of_scope", "text": "Good morning! How are you today?", "labels": {}}
+{"id": "T0772", "category": "out_of_scope", "text": "Thank you so much, that was very helpful.", "labels": {}}
+{"id": "T0773", "category": "out_of_scope", "text": "Ok bye, talk later.", "labels": {}}
+{"id": "T0774", "category": "out_of_scope", "text": "haha that's a good one", "labels": {}}
+{"id": "T0775", "category": "out_of_scope", "text": "What's the weather going to be like tomorrow?", "labels": {}}
+{"id": "T0776", "category": "out_of_scope", "text": "Can you help me write an email to my landlord?", "labels": {}}
+{"id": "T0777", "category": "out_of_scope", "text": "India won the match by six wickets, did you see it?", "labels": {}}
+{"id": "T0778", "category": "out_of_scope", "text": "My laptop keeps freezing whenever I open the browser.", "labels": {}}
+{"id": "T0779", "category": "out_of_scope", "text": "The bus was late again so I missed half the lecture.", "labels": {}}
+{"id": "T0780", "category": "out_of_scope", "text": "I'm planning a trip to Mysore next weekend.", "labels": {}}
+{"id": "T0781", "category": "out_of_scope", "text": "Remind me to water the tulsi plant.", "labels": {}}
+{"id": "T0782", "category": "out_of_scope", "text": "How do you make a good filter coffee?", "labels": {}}
+{"id": "T0783", "category": "out_of_scope", "text": "Is Parkinson's disease hereditary?", "labels": {}}
+{"id": "T0784", "category": "out_of_scope", "text": "Tell me about the latest research on Alzheimer's.", "labels": {}}
+{"id": "T0785", "category": "out_of_scope", "text": "What is a stroke, in simple words?", "labels": {}}
+{"id": "T0786", "category": "out_of_scope", "text": "My cousin is studying to be a neurologist.", "labels": {}}
+{"id": "T0787", "category": "out_of_scope", "text": "The battery on my phone drains so fast these days.", "labels": {}}
+{"id": "T0788", "category": "out_of_scope", "text": "Our old scooter shakes like mad when you start it.", "labels": {}}
+{"id": "T0789", "category": "out_of_scope", "text": "The internet has been painfully slow since the storm.", "labels": {}}
+{"id": "T0790", "category": "out_of_scope", "text": "The lights in our street have not been working for a week.", "labels": {}}
+{"id": "T0791", "category": "out_of_scope", "text": "The share market took a big fall today.", "labels": {}}
+{"id": "T0792", "category": "out_of_scope", "text": "I'd forgotten how lovely this song is, play it again.", "labels": {}}
+{"id": "T0793", "category": "out_of_scope", "text": "This chair is wobbly, I must get the leg fixed.", "labels": {}}
+{"id": "T0794", "category": "out_of_scope", "text": "My car's steering feels stiff.", "labels": {}}
+{"id": "T0795", "category": "out_of_scope", "text": "Mujhe kal office jaldi jaana hai.", "labels": {}}
+{"id": "T0796", "category": "out_of_scope", "text": "Aaj khaane mein kya banaya hai?", "labels": {}}
+{"id": "T0797", "category": "out_of_scope", "text": "Naale college ge rajaa ide anta keLide.", "labels": {}}
+{"id": "T0798", "category": "out_of_scope", "text": "¿Dónde está la estación de tren más cercana?", "labels": {}}
+{"id": "T0799", "category": "out_of_scope", "text": "Je voudrais réserver une table pour deux ce soir.", "labels": {}}
+{"id": "T0800", "category": "out_of_scope", "text": "Guten Morgen, wie spät ist es?", "labels": {}}
+{"id": "T0801", "category": "out_of_scope", "text": "இன்று மழை வருமா?", "labels": {}}
+{"id": "T0802", "category": "out_of_scope", "text": "How much water should I drink in a day?", "labels": {}}
+{"id": "T0803", "category": "out_of_scope", "text": "Which foods are rich in vitamin B12?", "labels": {}}
+{"id": "T0804", "category": "out_of_scope", "text": "My cholesterol report came back, can you explain what LDL means?", "labels": {}}
+{"id": "T0805", "category": "out_of_scope", "text": "I cut my finger peeling an apple, just a small nick.", "labels": {}}
+{"id": "T0806", "category": "out_of_scope", "text": "There's a blister on my foot from the new sandals.", "labels": {}}
+{"id": "T0807", "category": "out_of_scope", "text": "I've put on four kilos since Diwali.", "labels": {}}
+{"id": "T0808", "category": "out_of_scope", "text": "My periods have been irregular lately.", "labels": {}}
+{"id": "T0809", "category": "out_of_scope", "text": "It burns when I pass urine.", "labels": {}}
+{"id": "T0810", "category": "out_of_scope", "text": "My skin is very dry this winter.", "labels": {}}
+{"id": "T0811", "category": "out_of_scope", "text": "I got stung by a wasp and the spot is puffy.", "labels": {}}
+{"id": "T0812", "category": "out_of_scope", "text": "Do you know a good dentist near Jayanagar?", "labels": {}}
+{"id": "T0813", "category": "out_of_scope", "text": "I want to start a diet plan, something vegetarian.", "labels": {}}
+{"id": "T0814", "category": "out_of_scope", "text": "When is the flu jab available?", "labels": {}}
+{"id": "T0815", "category": "out_of_scope", "text": "asdfgh test test 123", "labels": {}}
+{"id": "T0816", "category": "out_of_scope", "text": "Just checking if this thing is working.", "labels": {}}
+{"id": "T0817", "category": "out_of_scope", "text": "The doctor's waiting room was packed this morning.", "labels": {}}
+{"id": "T0818", "category": "out_of_scope", "text": "My nails keep breaking.", "labels": {}}
+{"id": "T0819", "category": "out_of_scope", "text": "I have piles and sitting on hard benches is uncomfortable.", "labels": {}}
+{"id": "T0820", "category": "multi", "text": "Since the weekend my heart has been pounding and I've had a banging head to go with it.", "labels": {"palpitations": "present", "headache": "present"}}
+{"id": "T0821", "category": "multi", "text": "I'm jittery in the chest, skipped beats and that, and I hardly get any sleep because of it.", "labels": {"palpitations": "present", "sleep_problem": "present"}}
+{"id": "T0822", "category": "multi", "text": "When my heart starts galloping I come over sick.", "labels": {"palpitations": "present", "nausea": "present"}}
+{"id": "T0823", "category": "multi", "text": "Honestly, love, I'm jiggered, and me heart flutters like mad just from hanging the washing out.", "labels": {"fatigue": "present", "palpitations": "present"}}
+{"id": "T0824", "category": "multi", "text": "My heartbeat thumps in my throat and I feel like I could pass out.", "labels": {"palpitations": "present", "dizziness": "present"}}
+{"id": "T0825", "category": "multi", "text": "There's a racing in my chest at night and I'm so low I just lie there dreading the morning.", "labels": {"palpitations": "present", "low_mood": "present"}}
+{"id": "T0826", "category": "multi", "text": "Tired all day, heart racing all evening, what a combination.", "labels": {"fatigue": "present", "palpitations": "present"}}
+{"id": "T0827", "category": "multi", "text": "My handwriting's become microscopic and walking has turned into little shuffly steps.", "labels": {"handwriting_change": "present", "walking_difficulty": "present"}}
+{"id": "T0828", "category": "multi", "text": "I write smaller than an ant now and my fingers feel stiff round the pen.", "labels": {"handwriting_change": "present", "stiffness": "present"}}
+{"id": "T0829", "category": "multi", "text": "The hand shakes while it rests on the desk, but oddly it's the writing getting tiny that my wife spotted first.", "labels": {"rest_tremor": "present", "handwriting_change": "present"}}
+{"id": "T0830", "category": "multi", "text": "My letters are all over the page and my hands are clumsy with cutlery too.", "labels": {"handwriting_change": "present", "coordination_change": "present"}}
+{"id": "T0831", "category": "multi", "text": "Writing has gone untidy and everything else I do with my hands takes an age.", "labels": {"handwriting_change": "present", "slowness": "present"}}
+{"id": "T0832", "category": "multi", "text": "Lying in my lap my right hand shivers away, and that side of me is stiff as well.", "labels": {"rest_tremor": "present", "stiffness": "present"}}
+{"id": "T0833", "category": "multi", "text": "My leg trembles when I'm sat still and I've grown ever so slow getting about the house.", "labels": {"rest_tremor": "present", "slowness": "present"}}
+{"id": "T0834", "category": "multi", "text": "The fingers twitch and shake when I'm doing nothing, plus I keep losing my footing.", "labels": {"rest_tremor": "present", "balance_problem": "present"}}
+{"id": "T0835", "category": "multi", "text": "I can't get the words out and I can't remember names either, it's frightening.", "labels": {"word_finding": "present", "memory_complaint": "present"}}
+{"id": "T0836", "category": "multi", "text": "Halfway through telling a story I lose the word I wanted, and then I forget the story.", "labels": {"word_finding": "present", "memory_complaint": "present"}}
+{"id": "T0837", "category": "multi", "text": "My tongue won't find the word and my voice comes out all croaky and small.", "labels": {"word_finding": "present", "speech_change": "present"}}
+{"id": "T0838", "category": "multi", "text": "I've fallen twice and banged my head, and it's been aching since.", "labels": {"falls": "present", "headache": "present"}}
+{"id": "T0839", "category": "multi", "text": "Down I went again this morning, I'd gone all giddy getting up from the loo.", "labels": {"falls": "present", "dizziness": "present"}}
+{"id": "T0840", "category": "multi", "text": "Had a fall in the yard, and since then my neck has been ever so painful.", "labels": {"falls": "present", "neck_pain": "present"}}
+{"id": "T0841", "category": "multi", "text": "I keep going over because my feet catch on the floor when I walk.", "labels": {"falls": "present", "walking_difficulty": "present"}}
+{"id": "T0842", "category": "multi", "text": "My legs buckle and I land on the floor, and I'm so worn out it takes ages to get back up.", "labels": {"falls": "present", "fatigue": "present"}}
+{"id": "T0843", "category": "multi", "text": "I've been toppling a lot and my feet feel like blocks of wood with no feeling.", "labels": {"falls": "present", "numbness": "present"}}
+{"id": "T0844", "category": "multi", "text": "Tripped and fell thrice this month, vision is also not clear.", "labels": {"falls": "present", "blurred_vision": "present"}}
+{"id": "T0845", "category": "multi", "text": "My walking's slow and stiff, my voice is quiet, and I'm not sleeping.", "labels": {"walking_difficulty": "present", "slowness": "present", "stiffness": "present", "speech_change": "present", "sleep_problem": "present"}}
+{"id": "T0846", "category": "multi", "text": "I'm forever searching for words and it's getting me really down.", "labels": {"word_finding": "present", "low_mood": "present"}}
+{"id": "T0847", "category": "multi", "text": "Can't recall the word, can't recall where I parked, can't recall why I rang.", "labels": {"word_finding": "present", "memory_complaint": "present"}}
+{"id": "T0848", "category": "multi", "text": "Headache and stiff neck together, plus the lamp is annoying my eyes.", "labels": {"headache": "present", "neck_pain": "present", "light_sensitivity": "present"}}
+{"id": "T0849", "category": "multi", "text": "Queasy, wobbly and seeing double-fuzzy round the edges.", "labels": {"nausea": "present", "balance_problem": "present", "blurred_vision": "present"}}
+{"id": "T0850", "category": "multi", "text": "I drop things and there's no feeling in my fingertips.", "labels": {"coordination_change": "present", "numbness": "present"}}
+{"id": "T0851", "category": "multi", "text": "Always exhausted, always forgetting, and not much fun to be around because I'm so gloomy.", "labels": {"fatigue": "present", "memory_complaint": "present", "low_mood": "present"}}
+{"id": "T0852", "category": "multi", "text": "My hand judders when I shave and when it's lying idle too.", "labels": {"action_tremor": "present", "rest_tremor": "present"}}
+{"id": "T0853", "category": "multi", "text": "Shakes when resting, shakes when I'm using it, the thing never stops.", "labels": {"rest_tremor": "present", "action_tremor": "present"}}
+{"id": "T0854", "category": "multi", "text": "I shake holding a mug and my words are coming out slurry.", "labels": {"action_tremor": "present", "speech_change": "present"}}
+{"id": "T0855", "category": "context", "text": "I used to fall a fair bit before they sorted my shoes, not once since spring.", "labels": {"falls": "past"}}
+{"id": "T0856", "category": "context", "text": "Years ago my writing went all shaky and small for a few months, it's back to normal now.", "labels": {"handwriting_change": "past"}}
+{"id": "T0857", "category": "context", "text": "There was a phase last year when words kept escaping me, thankfully that passed.", "labels": {"word_finding": "past"}}
+{"id": "T0858", "category": "context", "text": "My hand did tremble at rest for a while but it has completely settled.", "labels": {"rest_tremor": "past"}}
+{"id": "T0859", "category": "context", "text": "Whether my heart is actually skipping or I'm just anxious, I couldn't say.", "labels": {"palpitations": "uncertain"}}
+{"id": "T0860", "category": "context", "text": "I'm not certain I fell, I may have just sat down very suddenly.", "labels": {"falls": "uncertain"}}
+{"id": "T0861", "category": "context", "text": "Can a person forget words just from stress? Not me, I'm asking for a school project.", "labels": {"word_finding": "hypothetical"}}
+{"id": "T0862", "category": "context", "text": "If my hand begins to shake while I'm resting it, should I ring the surgery?", "labels": {"rest_tremor": "hypothetical"}}
+{"id": "T0863", "category": "context", "text": "My aunt says her heart races at night.", "labels": {"palpitations": "other"}}
+{"id": "T0864", "category": "context", "text": "Grandad stops mid-sentence trying to remember what a spoon is called.", "labels": {"word_finding": "other"}}
+{"id": "T0865", "category": "informal", "text": "hand keeps vibing on its own when im just lyin there doin nowt", "labels": {"rest_tremor": "present"}}
+{"id": "T0866", "category": "informal", "text": "words r ghosting me today, like what even is a toaster called", "labels": {"word_finding": "present"}}
+{"id": "T0867", "category": "informal", "text": "yeeted myself down the stairs again, 2nd time this wk", "labels": {"falls": "present"}}
+{"id": "T0868", "category": "informal", "text": "my writing's shrunk to ant size lol wtf", "labels": {"handwriting_change": "present"}}
+{"id": "T0869", "category": "informal", "text": "heart's doing the cha cha and im literally sat down", "labels": {"palpitations": "present"}}
+{"id": "T0870", "category": "informal", "text": "got the shakes rn, no clue why", "labels": {"unspecified_tremor": "present"}}
+{"id": "T0871", "category": "informal", "text": "bruh my arm keeps trembling", "labels": {"unspecified_tremor": "present"}}
+{"id": "T0872", "category": "plain", "text": "My hands have started shaking.", "labels": {"unspecified_tremor": "present"}}
+{"id": "T0873", "category": "plain", "text": "There's a tremor in my left arm that wasn't there before.", "labels": {"unspecified_tremor": "present"}}
+{"id": "T0874", "category": "plain", "text": "I've developed a shake in both hands.", "labels": {"unspecified_tremor": "present"}}
+{"id": "T0875", "category": "plain", "text": "My fingers have been trembling a lot this past week.", "labels": {"unspecified_tremor": "present"}}

@@ -86,7 +86,7 @@ async def extract_symptom_profile(payload: SymptomAssessmentIn) -> ExtractedSymp
             system_instruction=SYSTEM_INSTRUCTION,
         )
     except GeminiServiceError as exc:
-        logger.error("symptom_extraction_failed error=%s", repr(exc))
+        logger.error("symptom_extraction_failed error=%s", type(exc).__name__)
         raise SymptomExtractionError(
             "Could not extract structured symptoms from the description right now "
             "(the language model call failed). Please try again."
@@ -113,10 +113,12 @@ def extracted_profile_to_symptom_ins(
        symptom entry to actually influence which conditions get retrieved.
     """
     out: list[SymptomIn] = [
-        SymptomIn(
+        # model_construct: the person's own words are bounded at the API (20,000 characters) and must stay whole for the
+        # emergency rules, so the shorter per-observation limit of the public endpoint does not apply here.
+        SymptomIn.model_construct(
             name="patient-reported symptoms (verbatim)",
             severity=None,
-            onset=profile.duration,
+            onset=(profile.duration or None) and profile.duration[:100],
             free_text=raw_free_text.strip(),
         )
     ]
@@ -124,19 +126,19 @@ def extracted_profile_to_symptom_ins(
         detail_bits = [b for b in (s.location, s.frequency, s.context) if b]
         out.append(
             SymptomIn(
-                name=s.name,
-                severity=s.severity,
-                onset=s.onset or profile.duration,
-                free_text=f"{s.name}" + (f" ({'; '.join(detail_bits)})" if detail_bits else ""),
+                name=s.name[:300],            # model output: clip rather than fail the whole assessment
+                severity=s.severity[:50] if s.severity else None,
+                onset=(s.onset or profile.duration or "")[:100] or None,
+                free_text=(f"{s.name}" + (f" ({'; '.join(detail_bits)})" if detail_bits else ""))[:5000],
             )
         )
     for feature in profile.associated_features:
         out.append(
             SymptomIn(
-                name=feature,
+                name=feature[:300],
                 severity=None,
-                onset=profile.duration,
-                free_text=feature,
+                onset=(profile.duration or "")[:100] or None,
+                free_text=feature[:5000],
             )
         )
     return out

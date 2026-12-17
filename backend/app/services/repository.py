@@ -51,12 +51,12 @@ def build_patient_state(client: Client, patient: dict) -> PatientState:
     conditions = [c["preferred_name"] for c in conditions_rows]
 
     active_meds = [
-        {"name": med["name"], "active": med["active"], "schedule": med["schedule"]}
+        {"name": med["name"], "active": med["active"], "schedule": med.get("schedule")}
         for med in medications_rows if med["active"]
     ]
     # Phase 3 (D08): only ACTIVE medications count -- a stopped drug's old adherence must not drag the current average down.
-    adherence_values = [med["adherence_pct_30d"] for med in medications_rows
-                        if med["active"] and med["adherence_pct_30d"] is not None]
+    adherence_values = [med.get("adherence_pct_30d") for med in medications_rows
+                        if med["active"] and med.get("adherence_pct_30d") is not None]
     adherence_avg = round(sum(adherence_values) / len(adherence_values), 3) if adherence_values else None
 
     # Group individual readings by metric as (timestamp, value) pairs (already ordered oldest-first by the
@@ -131,6 +131,7 @@ def build_patient_state(client: Client, patient: dict) -> PatientState:
         environmental_state=EnvironmentalState(),
         longitudinal_trends=trends,
         wearable_metrics=wearable_baselines,
+        metric_series=readings_by_metric,
         patient_preferences=PatientPreferences(
             preferred_language=patient.get("preferred_language"),
             notification_opt_in=patient.get("notification_opt_in", True),
@@ -371,7 +372,8 @@ def build_case_context(client: Client, patient_id: str, patient: dict | None = N
         "diagnostic_red_flags": diagnostic.get("red_flags", []),
         "diagnostic_missing_information": diagnostic.get("missing_information", []),
         "risk_scores": risk.get("heuristic_scores", {}),
-        "risk_overall_bucket": risk.get("overall_bucket"),
+        "risk_overall_bucket": "not assessed (not enough information)" if risk.get("insufficient_information")
+                               else risk.get("overall_bucket"),
         "evidence_citations": [
             {"condition": c.get("disease"), "source_url": c.get("source_url")}
             for c in knowledge.get("citations", [])

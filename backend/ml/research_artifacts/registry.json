@@ -1,0 +1,101 @@
+[
+  {
+    "at": "2026-12-13T07:17:54+00:00",
+    "action": "promote",
+    "task": "risk_escalation",
+    "version": "1.2.0",
+    "sha256": "447bffb92819e22338faf902d3c2a0c4080c58a6868e0b10926a8cb065927924",
+    "replaced": "_archive/risk_escalation/20261213T071754449305-c27b314a8f8a",
+    "reason": "Weekly-history features: precision 0.48 to 0.57, recall 0.63 to 0.66 on the sealed cohort"
+  },
+  {
+    "at": "2026-12-13T07:37:56+00:00",
+    "action": "promote",
+    "task": "progression_gru",
+    "version": "1.1.0",
+    "sha256": "52897ddbd87f2a77d04b6825155d90e4afec124641f9dcbc37ec9940f85125d2",
+    "replaced": "_archive/progression_gru/20261213T073756222887-c9284f6866a7",
+    "reason": "Sealed cohort: clean 0.879 to 0.911, 12 weeks of history 0.671 to 0.820"
+  },
+  {
+    "at": "2026-12-13T07:39:55+00:00",
+    "action": "promote",
+    "task": "symptom_pattern",
+    "version": "1.1.0",
+    "sha256": "6ae417980d1c86c589f6f733ee10b55f5c43a979dc665afc95dfb125c6fff1e3",
+    "replaced": "_archive/symptom_pattern/20261213T073955078845-9935c023d668",
+    "reason": "Same data and same scores; now records the range of its training inputs so unfamiliar ones get no answer"
+  },
+  {
+    "at": "2026-12-13T07:39:56+00:00",
+    "action": "promote",
+    "task": "progression",
+    "version": "1.1.0",
+    "sha256": "5cce57c09e26b86d4bd1d418b68694df2367d28c6eb3ecc30d48af3d971331cf",
+    "replaced": "_archive/progression/20261213T073956035522-f58ce968e516",
+    "reason": "Same data and same scores; now records the range of its training inputs so unfamiliar ones get no answer"
+  },
+  {
+    "at": "2026-12-13T07:39:56+00:00",
+    "action": "promote",
+    "task": "medication_response",
+    "version": "1.1.0",
+    "sha256": "8a1bdf516fae83b50332bd2480cc150d30262f0ab581b6845b2e84dc6dd7bb2e",
+    "replaced": "_archive/medication_response/20261213T073956991757-bf3056a3b723",
+    "reason": "Same data and same scores; now records the range of its training inputs so unfamiliar ones get no answer"
+  },
+  {
+    "at": "2026-12-13T07:39:57+00:00",
+    "action": "promote",
+    "task": "signal_voice",
+    "version": "1.1.0",
+    "sha256": "c6eb8e9cf1f0cf757c00e74152a403be54471166a178a3e4f20b8db41706942f",
+    "replaced": "_archive/signal_voice/20261213T073957980890-2554effc3241",
+    "reason": "Same data and same scores; now records the range of its training inputs so unfamiliar ones get no answer"
+  },
+  {
+    "at": "2026-12-13T07:39:58+00:00",
+    "action": "promote",
+    "task": "signal_gait",
+    "version": "1.1.0",
+    "sha256": "ef525d4ba2a00d54c52b34de284b6d5357cf5050e2266d80124ca86117d7956f",
+    "replaced": "_archive/signal_gait/20261213T073958944034-c2175fd30f10",
+    "reason": "Same data and same scores; now records the range of its training inputs so unfamiliar ones get no answer"
+  },
+  {
+    "at": "2026-12-13T07:39:59+00:00",
+    "action": "promote",
+    "task": "signal_spiral",
+    "version": "1.1.0",
+    "sha256": "706b2db3dba47fc98be52a61beef98e36f056daec0fbffe2e3d2e2acbeb2adac",
+    "replaced": "_archive/signal_spiral/20261213T073959964154-b24804001983",
+    "reason": "Same data and same scores; now records the range of its training inputs so unfamiliar ones get no answer"
+  },
+  {
+    "at": "2026-12-13T07:40:00+00:00",
+    "action": "promote",
+    "task": "signal_tremor",
+    "version": "1.1.0",
+    "sha256": "ffd402a714c3d6e5059c7e35abdf4aea39457b4398a9556143215bc390887449",
+    "replaced": "_archive/signal_tremor/20261213T074000966707-b620408b0bbf",
+    "reason": "Same data and same scores; now records the range of its training inputs so unfamiliar ones get no answer"
+  },
+  {
+    "at": "2026-12-13T07:47:31+00:00",
+    "action": "promote",
+    "task": "symptom_pattern",
+    "version": "1.3.0",
+    "sha256": "9da63d71c0931810aa342758124f9b4eae14ce6b390e3281087c93563be2c465",
+    "replaced": "_archive/symptom_pattern/20261213T074731696614-6ae417980d1c",
+    "reason": "Refuses mixed pictures and never answers 'ordinary variation': the better reader had it answering descriptions that fit no pattern"
+  },
+  {
+    "at": "2026-12-13T07:56:55+00:00",
+    "action": "promote",
+    "task": "anomaly",
+    "version": "1.1.0",
+    "sha256": "1d9495bb8536f031aecb8ca200b4495e9cfcb93733fecfff1ab4c0b0a0afab8f",
+    "replaced": "_archive/anomaly/20261213T075655301415-568b79998309",
+    "reason": "Same data and same scores; now records the range of its training inputs"
+  }
+]

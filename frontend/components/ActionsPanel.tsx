@@ -38,8 +38,8 @@ export default function ActionsPanel({ actions, role, onChanged }: { actions: an
       {(!actions || actions.length === 0) && <div className="text-sm text-neuro-muted">No actions proposed yet.</div>}
       <div className="space-y-2">
         {actions?.map((a) => (
-          <div key={a.action_id} className="border border-neuro-border rounded-lg px-3 py-2">
-            <div className="flex items-center justify-between">
+          <div key={a.action_id} className="rounded-xl border border-neuro-border px-3 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-sm font-medium">{a.action_type.replaceAll("_", " ")}</div>
               <div className="flex items-center gap-2">
                 <span className={`badge ${RISK_BADGE[a.risk_level] || "badge-info"}`}>L{a.autonomy_level} · {a.risk_level}</span>
@@ -50,7 +50,7 @@ export default function ActionsPanel({ actions, role, onChanged }: { actions: an
             {a.requires_human_approval && a.status === "pending_approval" && role === "clinician" && (
               <button
                 onClick={() => approve(a.action_id)}
-                className="mt-2 text-xs bg-neuro-accent text-neuro-bg font-medium rounded-md px-3 py-1"
+                className="btn btn-primary btn-sm mt-2"
               >
                 Approve as clinician
               </button>

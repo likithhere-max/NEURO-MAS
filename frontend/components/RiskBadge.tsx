@@ -16,8 +16,10 @@ export function riskLabel(bucket?: string | null) {
   return MAP[bucket || ""] || { label: "UNKNOWN", badge: "badge-info" };
 }
 
-export default function RiskBadge({ bucket, size = "md" }: { bucket?: string | null; size?: "sm" | "md" | "lg" }) {
-  const { label, badge } = riskLabel(bucket);
+export default function RiskBadge({
+  bucket, size = "md", insufficient = false,
+}: { bucket?: string | null; size?: "sm" | "md" | "lg"; insufficient?: boolean }) {
+  const { label, badge } = insufficient ? { label: "NOT ENOUGH INFORMATION", badge: "badge-info" } : riskLabel(bucket);
   const sizeClass = size === "lg" ? "text-base px-4 py-2" : size === "sm" ? "text-[10px] px-2 py-0.5" : "text-xs px-3 py-1";
   return <span className={`badge ${badge} ${sizeClass} font-bold tracking-wide`}>{label}</span>;
 }

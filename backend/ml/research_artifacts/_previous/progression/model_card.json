@@ -1,0 +1,246 @@
+{
+  "task": "progression",
+  "title": "B. Symptom-course research model",
+  "label": "SYNTHETIC / RESEARCH / DEMONSTRATION",
+  "data_kind": "synthetic",
+  "version": "1.0.0",
+  "created": "2026-12-13T04:39:57+00:00",
+  "training_seconds": 2.1,
+  "hardware": {
+    "device": "cpu",
+    "cpu_count": 4,
+    "machine": "x86_64",
+    "system": "Linux",
+    "python": "3.12.16",
+    "gpu": null
+  },
+  "sklearn_version": "1.9.1",
+  "features": [
+    "z_last",
+    "z_recent3",
+    "z_max_recent3",
+    "z_step",
+    "slope_z_per_week",
+    "recent_slope_z",
+    "volatility_ratio",
+    "turning_share",
+    "n_readings",
+    "span_weeks",
+    "max_gap_weeks"
+  ],
+  "datasets": [
+    {
+      "name": "longitudinal",
+      "seed": 20261213,
+      "sha256": "4cf4903803e514320b53f3de933e9452137b89cd577b75a5fd4a4f64b5b362c8",
+      "patients": 2000
+    }
+  ],
+  "limitations": [
+    "Trained and tested only on SYNTHETIC data: scores show how well it recovers the simulator's rules.",
+    "Not clinically validated. Never a diagnosis, never a basis for treatment."
+  ],
+  "algorithm": "logistic_regression",
+  "calibration": "sigmoid on separate patients",
+  "selected_by": "brier_multiclass",
+  "hyperparameters": "LogisticRegression(max_iter=3000)",
+  "candidates_on_selection_set": {
+    "baseline_majority": {
+      "fit_seconds": 0.01,
+      "accuracy": 0.23344947735191637,
+      "macro_f1": 0.09463276836158192,
+      "roc_auc_ovr_macro": 0.5,
+      "brier_multiclass": 0.7496570415641346
+    },
+    "logistic_regression": {
+      "fit_seconds": 0.02,
+      "accuracy": 0.7804878048780488,
+      "macro_f1": 0.7813949601497109,
+      "roc_auc_ovr_macro": 0.941398741953287,
+      "brier_multiclass": 0.31273737791970313
+    },
+    "random_forest": {
+      "fit_seconds": 0.43,
+      "accuracy": 0.7770034843205574,
+      "macro_f1": 0.7777100587106076,
+      "roc_auc_ovr_macro": 0.940206590356594,
+      "brier_multiclass": 0.3204852250764731
+    },
+    "hist_gradient_boosting": {
+      "fit_seconds": 0.41,
+      "accuracy": 0.759581881533101,
+      "macro_f1": 0.7576839162998622,
+      "roc_auc_ovr_macro": 0.9358016676685581,
+      "brier_multiclass": 0.33795371898385246
+    }
+  },
+  "split": {
+    "train": 1208,
+    "selection": 287,
+    "calibration": 205,
+    "test": 300
+  },
+  "evaluation": {
+    "test": {
+      "n": 300,
+      "accuracy": 0.74,
+      "macro_precision": 0.7341541267669859,
+      "macro_recall": 0.7316019153574336,
+      "macro_f1": 0.7188884128915101,
+      "roc_auc_ovr_macro": 0.9191701944474384,
+      "pr_auc_macro": 0.8175039023324998,
+      "brier_multiclass": 0.39264362028355854,
+      "expected_calibration_error": 0.1194487464233237,
+      "per_class": {
+        "fluctuating": {
+          "precision": 0.8571428571428571,
+          "recall": 0.7142857142857143,
+          "f1": 0.7792207792207793,
+          "support": 84
+        },
+        "improving": {
+          "precision": 0.7209302325581395,
+          "recall": 0.8732394366197183,
+          "f1": 0.7898089171974523,
+          "support": 71
+        },
+        "stable": {
+          "precision": 0.6428571428571429,
+          "recall": 0.40298507462686567,
+          "f1": 0.4954128440366973,
+          "support": 67
+        },
+        "worsening": {
+          "precision": 0.7156862745098039,
+          "recall": 0.9358974358974359,
+          "f1": 0.8111111111111111,
+          "support": 78
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "fluctuating",
+          "improving",
+          "stable",
+          "worsening"
+        ],
+        "rows_are_true": [
+          [
+            60,
+            9,
+            6,
+            9
+          ],
+          [
+            2,
+            62,
+            6,
+            1
+          ],
+          [
+            6,
+            15,
+            27,
+            19
+          ],
+          [
+            2,
+            0,
+            3,
+            73
+          ]
+        ]
+      },
+      "with_abstention": {
+        "threshold": 0.5,
+        "answered_share": 0.7433333333333333,
+        "accuracy_when_answered": 0.820627802690583,
+        "accuracy_if_forced": 0.74
+      }
+    },
+    "shifted": {
+      "n": 500,
+      "accuracy": 0.658,
+      "macro_precision": 0.6547472398696595,
+      "macro_recall": 0.655333038262653,
+      "macro_f1": 0.6443081008347324,
+      "roc_auc_ovr_macro": 0.8771960096385086,
+      "pr_auc_macro": 0.7208090399791461,
+      "brier_multiclass": 0.46960125786838314,
+      "expected_calibration_error": 0.09433928359494621,
+      "per_class": {
+        "fluctuating": {
+          "precision": 0.64,
+          "recall": 0.5818181818181818,
+          "f1": 0.6095238095238096,
+          "support": 110
+        },
+        "improving": {
+          "precision": 0.7404580152671756,
+          "recall": 0.7637795275590551,
+          "f1": 0.751937984496124,
+          "support": 127
+        },
+        "stable": {
+          "precision": 0.6046511627906976,
+          "recall": 0.3969465648854962,
+          "f1": 0.4792626728110599,
+          "support": 131
+        },
+        "worsening": {
+          "precision": 0.6338797814207651,
+          "recall": 0.8787878787878788,
+          "f1": 0.7365079365079366,
+          "support": 132
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "fluctuating",
+          "improving",
+          "stable",
+          "worsening"
+        ],
+        "rows_are_true": [
+          [
+            64,
+            15,
+            12,
+            19
+          ],
+          [
+            9,
+            97,
+            16,
+            5
+          ],
+          [
+            18,
+            18,
+            52,
+            43
+          ],
+          [
+            9,
+            1,
+            6,
+            116
+          ]
+        ]
+      },
+      "with_abstention": {
+        "threshold": 0.5,
+        "answered_share": 0.662,
+        "accuracy_when_answered": 0.7643504531722054,
+        "accuracy_if_forced": 0.658
+      }
+    }
+  },
+  "abstention_threshold": 0.5,
+  "quality_gate": {
+    "passed": true,
+    "rule": "test ROC-AUC >= 0.75",
+    "value": 0.919
+  },
+  "model_sha256": "c0e487b3adbc25e6e14ff1bbfadc364151948d19511b88026fdc34d1ca49bc9d"
+}

@@ -1,0 +1,65 @@
+{
+  "label": "SYNTHETIC / RESEARCH",
+  "cohort": "longitudinal_sealed",
+  "previous": {
+    "recall": 0.6303724928366762,
+    "precision": 0.4772234273318872,
+    "specificity": 0.9305875576036866,
+    "f1": 0.5432098765432098,
+    "alert_threshold": 0.155,
+    "confusion": {
+      "true_negative": 6462,
+      "false_positive": 482,
+      "false_negative": 258,
+      "true_positive": 440
+    },
+    "pr_auc": 0.6295796994708603,
+    "roc_auc": 0.8743918808511482,
+    "best_recall_with_precision_0.90": 0.32951289398280803,
+    "best_precision_with_recall_0.95": 0.1339519870889651,
+    "best_precision_with_recall_0.90": 0.1675086413187982,
+    "best_precision_with_recall_0.80": 0.26810551558753,
+    "best_f1": 0.5743243243243243,
+    "brier": 0.05151297077678341,
+    "calibration_error": 0.005540962776975292
+  },
+  "candidate": {
+    "recall": 0.660458452722063,
+    "precision": 0.5691358024691358,
+    "specificity": 0.9497407834101382,
+    "f1": 0.6114058355437666,
+    "alert_threshold": 0.22,
+    "confusion": {
+      "true_negative": 6595,
+      "false_positive": 349,
+      "false_negative": 237,
+      "true_positive": 461
+    },
+    "pr_auc": 0.6902828605620297,
+    "roc_auc": 0.8993862483989807,
+    "best_recall_with_precision_0.90": 0.4169054441260745,
+    "best_precision_with_recall_0.95": 0.14931414436698898,
+    "best_precision_with_recall_0.90": 0.211978465679677,
+    "best_precision_with_recall_0.80": 0.34378843788437885,
+    "best_f1": 0.6236044657097288,
+    "brier": 0.04644551808561197,
+    "calibration_error": 0.006240802429751793
+  },
+  "oracle_ceiling": {
+    "pr_auc": 0.7581961392347298,
+    "roc_auc": 0.9260780884819035,
+    "best_recall_with_precision_0.90": 0.5329512893982808,
+    "best_precision_with_recall_0.95": 0.18319559228650137,
+    "best_precision_with_recall_0.90": 0.256003256003256,
+    "best_precision_with_recall_0.80": 0.40257879656160456,
+    "best_f1": 0.7007182761372706,
+    "brier": 0.03916804277718715
+  },
+  "candidate_minus_previous_pr_auc_interval_95": [
+    0.046111469026800786,
+    0.07520581332947812
+  ],
+  "windows": 7642,
+  "events": 698,
+  "cohort_seed": 70112533
+}

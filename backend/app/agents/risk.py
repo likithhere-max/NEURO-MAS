@@ -22,8 +22,10 @@ from pydantic import BaseModel
 
 from app.agents.base import BaseNeuroAgent
 from app.ai.gemini_service import GeminiServiceError, generate_structured
+from app.core.config import get_settings
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
 from app.schemas.patient_state import PatientState
+from app.services import trajectory_models
 
 logger = logging.getLogger("neuromas.agents.risk")
 
@@ -75,7 +77,7 @@ async def _explain_risk_with_gemini(factors: dict[str, float], overall_bucket: s
         )
         return result.explanation
     except GeminiServiceError as exc:
-        logger.warning("gemini_risk_narrative_failed error=%s", repr(exc))
+        logger.warning("gemini_risk_narrative_failed error=%s", type(exc).__name__)
         return None
 
 
@@ -158,8 +160,43 @@ class RiskStratificationAgent(BaseNeuroAgent):
         warnings = ["heuristic_score_not_a_validated_clinical_risk_score", "confidence_is_input_coverage_not_probability"]
         if n_avail <= 1:
             warnings.append("risk_scores_low_may_reflect_missing_inputs_not_low_risk")
-        narrative = await _explain_risk_with_gemini(factors, bucket)
-        if narrative:
+        # Trained models, kept apart from the rules. They may raise the level (never lower it), and only when the
+        # whole uncertainty range is above one half; they never reach "critical".
+        settings = get_settings()
+        paths = {"risk": settings.risk_model_path, "deterioration": settings.deterioration_model_path}
+        estimates = {}
+        for kind, folder in paths.items():
+            try:
+                estimates[kind] = await asyncio.to_thread(trajectory_models.estimate, state.metric_series, folder, kind)
+            except Exception as exc:  # noqa: BLE001 -- a broken model must never take the rules down with it
+                logger.error("ml_inference_failed kind=%s error_class=%s", kind, type(exc).__name__)
+                estimates[kind] = {"status": "unavailable", "reason": "inference_failed"}
+        raising = sorted(k for k, e in estimates.items()
+                         if e["status"] == "predicted" and e["range_5_95"][0] >= 0.5)
+        rule_bucket = bucket
+        if raising and settings.risk_model_can_raise and bucket in ("low", "medium"):
+            bucket = "high"
+            warnings.append("overall_level_raised_by_unvalidated_research_model")
+        for kind, e in estimates.items():
+            if e["status"] == "predicted":
+                low, high = e["range_5_95"]
+                findings.append(AgentFinding(
+                    label=f"ml_estimate:{kind}", severity="high" if kind in raising else "info",
+                    value=round(e["probability"], 3),
+                    detail=f"Research model (not clinically validated): {e['probability']:.0%}, "
+                           f"range {low:.0%}-{high:.0%}. Not one of the rule scores."))
+            else:
+                warnings.append(f"ml_{kind}_inference_{e['status']}: {e['reason']}")
+
+        # "low" from no inputs at all is not a finding. The bucket value is kept (API compatibility, never-lower rules);
+        # this flag tells every screen and the chat to say "not enough to assess" instead.
+        insufficient = n_avail == 0 and bucket == "low"
+        if insufficient:
+            warnings.append("insufficient_information_to_assess_risk")
+        narrative = None if insufficient else await _explain_risk_with_gemini(factors, rule_bucket)
+        if insufficient:
+            reasoning_summary = ("There was not enough information to assess risk. This does not mean the risk is low.")
+        elif narrative:
             reasoning_summary = narrative
         else:
             warnings.append("gemini_narrative_unavailable_used_template_summary")
@@ -176,11 +213,15 @@ class RiskStratificationAgent(BaseNeuroAgent):
             confidence=confidence,
             warnings=warnings,
             recommended_next_agents=["personalization_agent"],
-            requires_human_review=overall >= 0.5,
+            requires_human_review=overall >= 0.5 or bool(raising),
             reasoning_summary=reasoning_summary,
             raw_payload={
                 "heuristic_scores": factors,
                 "overall_bucket": bucket,
+                "insufficient_information": insufficient,
+                "rule_based_bucket": rule_bucket,
+                "level_raised_by_model": raising if bucket != rule_bucket else [],
+                "ml_estimates": estimates,
                 "inputs_available": inputs_available,
                 "score_type": "heuristic_score",  # explicitly not "validated_clinical_risk_score"
                 "narrative_source": "gemini" if narrative else "template_fallback",

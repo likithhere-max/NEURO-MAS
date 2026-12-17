@@ -11,3 +11,6 @@ ml/data/cache
 ml/validation/results
 .pytest_cache
 .hypothesis
+data/synthetic/generated
+runs_gpu
+.venv-gpu

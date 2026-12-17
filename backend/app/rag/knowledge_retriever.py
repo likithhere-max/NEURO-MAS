@@ -92,7 +92,7 @@ async def match_symptoms(
         if candidates:
             return _apply_confidence(candidates, known_conditions)
     except Exception as exc:
-        logger.warning("semantic_search_failed_falling_back_to_lexical error=%s", repr(exc))
+        logger.warning("semantic_search_failed_falling_back_to_lexical error=%s", type(exc).__name__)
 
     # Fallback: original lexical keyword-overlap matcher, unchanged logic.
     kb = get_knowledge_base()

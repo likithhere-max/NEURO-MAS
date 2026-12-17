@@ -57,6 +57,18 @@ class Settings(BaseSettings):
     # Optional owner-supplied interaction-database snapshot (see app/services/ddi.py SnapshotSource). Empty = only the
     # illustrative curated table is used and the medication agent reports interactions as incompletely assessed.
     ddi_snapshot_path: str = ""
+    # Also check interactions against openFDA drug labels (sends drug names only). See app/services/openfda.py.
+    openfda_enabled: bool = False
+    medication_names_path: str = ""  # reviewed brand -> ingredients list (see services/medication_files.py)
+    dose_reference_path: str = ""    # reviewed daily-dose limits (see services/dose_check.py)
+    risk_model_path: str = ""           # folders written by ml/training/labelled.py; empty = not used
+    deterioration_model_path: str = ""
+    research_models_dir: str = ""       # one sub-folder per modality (ml/training/modalities.py); empty = none
+    risk_model_can_raise: bool = True   # a confident model estimate may raise (never lower) the rule-based level
+    diagnosis_model_path: str = ""   # folder written by ml/training/diagnosis.py; empty = not used
+    # Models trained on SYNTHETIC data (ml/research/train.py). Off by default: turn on for demonstrations only.
+    synthetic_research_enabled: bool = False
+    synthetic_research_dir: str = "ml/research_artifacts"
     # --- External (LLM) processing policy: see app/core/privacy.py ---
     # disabled   : nothing leaves the system; every narrative uses the deterministic template
     # redacted   : (default) best-effort masking of identifiers before sending
@@ -99,20 +111,16 @@ class Settings(BaseSettings):
     metric_mcid_path: str = ""
     # Per-authenticated-user limits for expensive endpoints (0 disables).
     workflow_rate_limit_per_minute: int = 6
+    export_rate_limit_per_minute: int = 3
     chat_rate_limit_per_minute: int = 20
     # Number of trusted reverse proxies in front of the API (0 = ignore X-Forwarded-For). Wrong values let clients spoof IPs.
     trusted_proxy_count: int = 0
     # Optional shared store (redis://...). Empty = per-process in-memory limiter.
     rate_limit_redis_url: str = ""
     # --- CORS ---
-    # "*" added 2026-09-02 as a same-day-review convenience: the frontend is
-    # being hosted on Netlify (URL not known/fixed yet) and the backend is
-    # being reached through a temporary ngrok tunnel, so the exact origin
-    # can't be pinned in advance. Safe here because this API is
-    # Bearer-token-authenticated (no cookies), never allow_credentials-reliant
-    # in practice. Replace "*" with the real Netlify URL once it's stable and
-    # remove this note.
-    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000", "*"]
+    # Exact browser origins only. A host sets CORS_ORIGINS to its real frontend address.
+    frontend_url: str = "http://localhost:3000"   # where password-reset links land
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
     @model_validator(mode="after")
     def _refuse_unsafe_combinations(self):
         if self.auto_confirm_email and self.environment.lower() != "development":

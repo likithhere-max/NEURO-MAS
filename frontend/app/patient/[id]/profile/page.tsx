@@ -1,30 +1,34 @@
 "use client";
 
+import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
+import { CaregiverManager } from "@/components/CaregiverManager";
+import { ConsentCard, ExportCard } from "@/components/PrivacyControls";
+import { CardHeader, Loading, PageHeader } from "@/components/ui";
 
 export default function ProfilePage() {
   const { patient } = usePatient();
-  if (!patient) return <div className="text-sm text-neuro-muted">Loading…</div>;
+  if (!patient) return <Loading />;
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="max-w-3xl space-y-4">
+      <PageHeader title="Profile and access" subtitle="Recorded details, and who else may see this patient's information." />
       <div className="card">
-        <h1 className="font-semibold text-lg mb-3">Patient profile</h1>
-        <dl className="text-sm grid grid-cols-2 gap-y-2">
-          <dt className="text-neuro-muted">Full name</dt>
-          <dd>{patient.full_name}</dd>
-          <dt className="text-neuro-muted">Age</dt>
-          <dd>{patient.age ?? "—"}</dd>
-          <dt className="text-neuro-muted">Sex</dt>
-          <dd>{patient.sex ?? "—"}</dd>
-          <dt className="text-neuro-muted">Known conditions</dt>
-          <dd>{patient.conditions?.length ? patient.conditions.join(", ") : "none recorded"}</dd>
+        <CardHeader title="Patient details" action={<Link href={`/patient/${patient.id}/medications`} className="link text-xs">Medication history</Link>} />
+        <dl className="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
+          {[
+            ["Full name", patient.full_name],
+            ["Age", patient.age ?? "Not recorded"],
+            ["Sex", patient.sex ?? "Not recorded"],
+            ["Known conditions", patient.conditions?.length ? patient.conditions.join(", ") : "None recorded"],
+          ].map(([k, v]) => (
+            <div key={k}><dt className="field-label">{k}</dt><dd>{v}</dd></div>
+          ))}
         </dl>
       </div>
-      <div className="text-[11px] text-neuro-muted">
-        Editing profile fields and adding medications/allergies is available via the backend API
-        (POST /patients/&#123;id&#125;/medications, /allergies) but not yet wired into this UI.
-      </div>
+      <CaregiverManager patientId={patient.id} />
+      <ConsentCard patientId={patient.id} />
+      <ExportCard patientId={patient.id} />
     </div>
   );
 }

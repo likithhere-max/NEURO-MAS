@@ -7,7 +7,10 @@ services:
     dockerfilePath: ./backend/Dockerfile
     plan: free              # free instances sleep after ~15 min idle (first request then takes ~30-60 s). Use "starter" for the review day if you can.
     healthCheckPath: /health
+    autoDeploy: false       # deployment is a deliberate, approved step (docs/DEPLOYMENT_CHECKLIST.md)
     envVars:
+      - key: OPENFDA_ENABLED
+        value: "true"
       - key: ENVIRONMENT
         value: production
       - key: TRUSTED_PROXY_COUNT
@@ -22,5 +25,7 @@ services:
         sync: false
       - key: CLINICIAN_INVITE_CODE
         sync: false
+      - key: FRONTEND_URL
+        sync: false         # e.g. https://YOUR-SITE.netlify.app (password-reset links)
       - key: CORS_ORIGINS
         sync: false         # e.g. ["https://YOUR-SITE.netlify.app"]

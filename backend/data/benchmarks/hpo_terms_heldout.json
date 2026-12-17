@@ -1,0 +1,459 @@
+{
+ "source": "Human Phenotype Ontology (hpo.jax.org), used under the HPO licence; cite Koehler et al.",
+ "version": "hp/releases/2026-12-09",
+ "file_sha256": "af1b95a96840e915d9560005d736443c106d3fc6274f1e88b4536e8089ea53b4",
+ "terms": {
+  "headache": [
+   {
+    "id": "HP:0002315",
+    "name": "Headache"
+   },
+   {
+    "id": "HP:0002076",
+    "name": "Migraine"
+   }
+  ],
+  "dizziness": [
+   {
+    "id": "HP:0002321",
+    "name": "Vertigo"
+   }
+  ],
+  "fatigue": [
+   {
+    "id": "HP:0012378",
+    "name": "Fatigue"
+   }
+  ],
+  "sleep_problem": [
+   {
+    "id": "HP:0100785",
+    "name": "Insomnia"
+   },
+   {
+    "id": "HP:0002360",
+    "name": "Sleep disturbance"
+   }
+  ],
+  "rest_tremor": [
+   {
+    "id": "HP:0002322",
+    "name": "Resting tremor"
+   }
+  ],
+  "action_tremor": [
+   {
+    "id": "HP:0002345",
+    "name": "Action tremor"
+   },
+   {
+    "id": "HP:0030186",
+    "name": "Kinetic tremor"
+   },
+   {
+    "id": "HP:0002174",
+    "name": "Postural tremor"
+   },
+   {
+    "id": "HP:0002080",
+    "name": "Intention tremor"
+   }
+  ],
+  "handwriting_change": [
+   {
+    "id": "HP:0031908",
+    "name": "Micrographia"
+   },
+   {
+    "id": "HP:0010526",
+    "name": "Dysgraphia"
+   }
+  ],
+  "walking_difficulty": [
+   {
+    "id": "HP:0001288",
+    "name": "Gait disturbance"
+   },
+   {
+    "id": "HP:0002362",
+    "name": "Shuffling gait"
+   },
+   {
+    "id": "HP:0031825",
+    "name": "Freezing of gait"
+   }
+  ],
+  "stiffness": [
+   {
+    "id": "HP:0002063",
+    "name": "Rigidity"
+   },
+   {
+    "id": "HP:0003552",
+    "name": "Muscle stiffness"
+   }
+  ],
+  "slowness": [
+   {
+    "id": "HP:0002067",
+    "name": "Bradykinesia"
+   }
+  ],
+  "balance_problem": [
+   {
+    "id": "HP:0002172",
+    "name": "Postural instability"
+   },
+   {
+    "id": "HP:0002141",
+    "name": "Gait imbalance"
+   },
+   {
+    "id": "HP:0002317",
+    "name": "Unsteady gait"
+   }
+  ],
+  "falls": [
+   {
+    "id": "HP:0002527",
+    "name": "Falls"
+   },
+   {
+    "id": "HP:0002359",
+    "name": "Frequent falls"
+   }
+  ],
+  "memory_complaint": [
+   {
+    "id": "HP:0002354",
+    "name": "Memory impairment"
+   }
+  ],
+  "speech_change": [
+   {
+    "id": "HP:0001260",
+    "name": "Dysarthria"
+   },
+   {
+    "id": "HP:0001618",
+    "name": "Dysphonia"
+   },
+   {
+    "id": "HP:0001350",
+    "name": "Slurred speech"
+   }
+  ],
+  "numbness": [
+   {
+    "id": "HP:0003401",
+    "name": "Paresthesia"
+   }
+  ],
+  "coordination_change": [
+   {
+    "id": "HP:0002312",
+    "name": "Clumsiness"
+   },
+   {
+    "id": "HP:0002311",
+    "name": "Incoordination"
+   }
+  ],
+  "light_sensitivity": [
+   {
+    "id": "HP:0000613",
+    "name": "Photophobia"
+   }
+  ],
+  "nausea": [
+   {
+    "id": "HP:0002018",
+    "name": "Nausea"
+   }
+  ],
+  "blurred_vision": [
+   {
+    "id": "HP:0000622",
+    "name": "Blurred vision"
+   }
+  ],
+  "low_mood": [
+   {
+    "id": "HP:0000716",
+    "name": "Depression"
+   },
+   {
+    "id": "HP:0000741",
+    "name": "Apathy"
+   }
+  ],
+  "neck_pain": [
+   {
+    "id": "HP:0030833",
+    "name": "Neck pain"
+   }
+  ],
+  "palpitations": [
+   {
+    "id": "HP:0001962",
+    "name": "Palpitations"
+   }
+  ]
+ },
+ "synonyms": {
+  "headache": [
+   [
+    "headache",
+    false
+   ],
+   [
+    "migraine",
+    false
+   ],
+   [
+    "migraine headache",
+    true
+   ]
+  ],
+  "dizziness": [
+   [
+    "vertigo",
+    false
+   ],
+   [
+    "dizzy spell",
+    true
+   ]
+  ],
+  "fatigue": [
+   [
+    "tired",
+    true
+   ]
+  ],
+  "sleep_problem": [
+   [
+    "difficulty staying or falling asleep",
+    true
+   ],
+   [
+    "inability to sleep",
+    false
+   ],
+   [
+    "sleep disturbance",
+    false
+   ],
+   [
+    "sleep abnormality",
+    false
+   ],
+   [
+    "sleep disturbances",
+    false
+   ],
+   [
+    "sleep dysfunction",
+    false
+   ],
+   [
+    "sleep-wake disturbance",
+    false
+   ]
+  ],
+  "rest_tremor": [
+   [
+    "resting tremor",
+    false
+   ],
+   [
+    "rest tremor",
+    false
+   ]
+  ],
+  "action_tremor": [
+   [
+    "action tremor",
+    false
+   ],
+   [
+    "essential tremor",
+    false
+   ],
+   [
+    "intention tremor",
+    false
+   ]
+  ],
+  "handwriting_change": [
+   [
+    "micrographia",
+    false
+   ]
+  ],
+  "walking_difficulty": [
+   [
+    "abnormal gait",
+    true
+   ],
+   [
+    "difficulty in walking",
+    true
+   ],
+   [
+    "gait disturbances",
+    false
+   ],
+   [
+    "walking disability",
+    false
+   ]
+  ],
+  "stiffness": [
+   [
+    "muscle rigidity",
+    true
+   ]
+  ],
+  "slowness": [
+   [
+    "bradykinesia",
+    false
+   ]
+  ],
+  "balance_problem": [
+   [
+    "balance impairment",
+    true
+   ],
+   [
+    "gait imbalance",
+    false
+   ],
+   [
+    "imbalanced walk",
+    true
+   ],
+   [
+    "unsteady walk",
+    true
+   ]
+  ],
+  "falls": [
+   [
+    "falls",
+    false
+   ],
+   [
+    "frequent falls",
+    false
+   ]
+  ],
+  "memory_complaint": [
+   [
+    "memory impairment",
+    false
+   ],
+   [
+    "amnesia",
+    true
+   ],
+   [
+    "memory loss",
+    true
+   ],
+   [
+    "poor memory",
+    true
+   ]
+  ],
+  "speech_change": [
+   [
+    "inability to produce voice sounds",
+    true
+   ]
+  ],
+  "numbness": [
+   [
+    "paresthesia",
+    false
+   ],
+   [
+    "tingling",
+    true
+   ]
+  ],
+  "coordination_change": [
+   [
+    "clumsiness",
+    false
+   ],
+   [
+    "limb incoordination",
+    true
+   ],
+   [
+    "poor motor coordination",
+    false
+   ]
+  ],
+  "light_sensitivity": [
+   [
+    "extreme sensitivity of the eyes to light",
+    true
+   ],
+   [
+    "light hypersensitivity",
+    true
+   ],
+   [
+    "photodysphoria",
+    false
+   ]
+  ],
+  "nausea": [
+   [
+    "nausea",
+    false
+   ]
+  ],
+  "low_mood": [
+   [
+    "depressive episode",
+    false
+   ],
+   [
+    "depressivity",
+    false
+   ],
+   [
+    "apathy",
+    false
+   ],
+   [
+    "lack of feeling, emotion, interest",
+    true
+   ],
+   [
+    "state of indifference",
+    false
+   ]
+  ],
+  "neck_pain": [
+   [
+    "neck pain",
+    false
+   ]
+  ],
+  "palpitations": [
+   [
+    "palpitations",
+    false
+   ],
+   [
+    "skipped heart beat",
+    true
+   ]
+  ]
+ }
+}

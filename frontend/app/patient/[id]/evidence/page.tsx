@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
 import { api } from "@/lib/api";
+import { PageHeader } from "@/components/ui";
 
 export default function EvidencePage() {
   const { patientId, latestWorkflow } = usePatient();
@@ -32,8 +33,9 @@ export default function EvidencePage() {
 
   return (
     <div className="space-y-6">
+      <PageHeader title="Evidence" subtitle="Sources behind the candidate conditions, and a search of the knowledge base." />
       <div className="card">
-        <h1 className="font-semibold text-lg mb-1">Supporting evidence</h1>
+        <h2 className="card-title mb-1">Supporting evidence</h2>
         <p className="text-xs text-neuro-muted mb-4">
           Source-backed evidence retrieved for this assessment&apos;s candidate conditions. Nothing shown here is
           fabricated — if no matching entry exists in the knowledge base, no citation is invented to fill the gap.
@@ -71,10 +73,10 @@ export default function EvidencePage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search symptoms or conditions…"
-            className="flex-1 bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
+            className="flex-1 input"
             onKeyDown={(e) => e.key === "Enter" && search()}
           />
-          <button onClick={search} disabled={searching} className="text-sm border border-neuro-border rounded-lg px-4 py-2">
+          <button onClick={search} disabled={searching} className="btn btn-secondary">
             {searching ? "Searching…" : "Search"}
           </button>
         </div>

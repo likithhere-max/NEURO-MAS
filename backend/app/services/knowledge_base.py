@@ -33,6 +33,11 @@ STOPWORDS = frozenset(
     "other some such own same also would should could may might shall".split())
 
 
+# Words that appear in ordinary questions and say nothing about which condition is meant.
+_GENERIC = frozenset("s disease disorder syndrome condition symptom symptoms tell explain mean means why next get got "
+                     "feel feeling problem problems risk factor factors system consider considered increased my".split())
+
+
 def _tokenize(text: str) -> set[str]:
     return set(_WORD_RE.findall(text.lower())) - STOPWORDS
 
@@ -76,6 +81,23 @@ class KnowledgeBaseService:
                 continue
             score = len(overlap) / max(len(q_tokens), 1)
             scored.append((score, d))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [d for _, d in scored[:top_k]]
+
+    def retrieve_for_question(self, question: str, top_k: int = 2) -> list[dict[str, Any]]:
+        """Entries relevant to a free-text question: a named condition first, otherwise rare shared words.
+        Returns nothing when the match is weak, so the chat never cites an unrelated entry."""
+        q = _tokenize(question) - _GENERIC
+        if not q:
+            return []
+        scored = []
+        for d in self.diseases:
+            names = [d.get("preferred_name", ""), *(d.get("synonyms") or [])]
+            named = any((t := _tokenize(n) - _GENERIC) and t <= q for n in names)
+            weight = sum(1 / sum(w in ix for ix in self._index.values()) for w in q & self._index[d["disease_id"]])
+            score = weight + (10 if named else 0)
+            if score >= 0.6:
+                scored.append((score, d))
         scored.sort(key=lambda x: x[0], reverse=True)
         return [d for _, d in scored[:top_k]]
 

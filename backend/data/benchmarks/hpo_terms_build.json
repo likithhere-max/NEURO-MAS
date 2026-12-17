@@ -1,0 +1,291 @@
+{
+ "source": "Human Phenotype Ontology (hpo.jax.org), used under the HPO licence; cite Koehler et al.",
+ "version": "hp/releases/2026-12-09",
+ "file_sha256": "af1b95a96840e915d9560005d736443c106d3fc6274f1e88b4536e8089ea53b4",
+ "terms": {
+  "headache": [
+   {
+    "id": "HP:0002315",
+    "name": "Headache"
+   },
+   {
+    "id": "HP:0002076",
+    "name": "Migraine"
+   }
+  ],
+  "dizziness": [
+   {
+    "id": "HP:0002321",
+    "name": "Vertigo"
+   }
+  ],
+  "fatigue": [
+   {
+    "id": "HP:0012378",
+    "name": "Fatigue"
+   }
+  ],
+  "sleep_problem": [
+   {
+    "id": "HP:0100785",
+    "name": "Insomnia"
+   },
+   {
+    "id": "HP:0002360",
+    "name": "Sleep disturbance"
+   }
+  ],
+  "rest_tremor": [
+   {
+    "id": "HP:0002322",
+    "name": "Resting tremor"
+   }
+  ],
+  "action_tremor": [
+   {
+    "id": "HP:0002345",
+    "name": "Action tremor"
+   },
+   {
+    "id": "HP:0030186",
+    "name": "Kinetic tremor"
+   },
+   {
+    "id": "HP:0002174",
+    "name": "Postural tremor"
+   },
+   {
+    "id": "HP:0002080",
+    "name": "Intention tremor"
+   }
+  ],
+  "handwriting_change": [
+   {
+    "id": "HP:0031908",
+    "name": "Micrographia"
+   },
+   {
+    "id": "HP:0010526",
+    "name": "Dysgraphia"
+   }
+  ],
+  "walking_difficulty": [
+   {
+    "id": "HP:0001288",
+    "name": "Gait disturbance"
+   },
+   {
+    "id": "HP:0002362",
+    "name": "Shuffling gait"
+   },
+   {
+    "id": "HP:0031825",
+    "name": "Freezing of gait"
+   }
+  ],
+  "stiffness": [
+   {
+    "id": "HP:0002063",
+    "name": "Rigidity"
+   },
+   {
+    "id": "HP:0003552",
+    "name": "Muscle stiffness"
+   }
+  ],
+  "slowness": [
+   {
+    "id": "HP:0002067",
+    "name": "Bradykinesia"
+   }
+  ],
+  "balance_problem": [
+   {
+    "id": "HP:0002172",
+    "name": "Postural instability"
+   },
+   {
+    "id": "HP:0002141",
+    "name": "Gait imbalance"
+   },
+   {
+    "id": "HP:0002317",
+    "name": "Unsteady gait"
+   }
+  ],
+  "falls": [
+   {
+    "id": "HP:0002527",
+    "name": "Falls"
+   },
+   {
+    "id": "HP:0002359",
+    "name": "Frequent falls"
+   }
+  ],
+  "memory_complaint": [
+   {
+    "id": "HP:0002354",
+    "name": "Memory impairment"
+   }
+  ],
+  "speech_change": [
+   {
+    "id": "HP:0001260",
+    "name": "Dysarthria"
+   },
+   {
+    "id": "HP:0001618",
+    "name": "Dysphonia"
+   },
+   {
+    "id": "HP:0001350",
+    "name": "Slurred speech"
+   }
+  ],
+  "numbness": [
+   {
+    "id": "HP:0003401",
+    "name": "Paresthesia"
+   }
+  ],
+  "coordination_change": [
+   {
+    "id": "HP:0002312",
+    "name": "Clumsiness"
+   },
+   {
+    "id": "HP:0002311",
+    "name": "Incoordination"
+   }
+  ],
+  "light_sensitivity": [
+   {
+    "id": "HP:0000613",
+    "name": "Photophobia"
+   }
+  ],
+  "nausea": [
+   {
+    "id": "HP:0002018",
+    "name": "Nausea"
+   }
+  ],
+  "blurred_vision": [
+   {
+    "id": "HP:0000622",
+    "name": "Blurred vision"
+   }
+  ],
+  "low_mood": [
+   {
+    "id": "HP:0000716",
+    "name": "Depression"
+   },
+   {
+    "id": "HP:0000741",
+    "name": "Apathy"
+   }
+  ],
+  "neck_pain": [
+   {
+    "id": "HP:0030833",
+    "name": "Neck pain"
+   }
+  ],
+  "palpitations": [
+   {
+    "id": "HP:0001962",
+    "name": "Palpitations"
+   }
+  ]
+ },
+ "synonyms": {
+  "headache": [
+   "headaches",
+   "intermittent migraine headaches",
+   "migraine headaches"
+  ],
+  "fatigue": [
+   "fatigue",
+   "tiredness"
+  ],
+  "sleep_problem": [
+   "insomnia",
+   "difficulty sleeping",
+   "trouble sleeping"
+  ],
+  "rest_tremor": [
+   "tremor at rest"
+  ],
+  "action_tremor": [
+   "kinetic tremor",
+   "postural tremor"
+  ],
+  "handwriting_change": [
+   "dysgraphia"
+  ],
+  "walking_difficulty": [
+   "gait disturbance",
+   "abnormal walk",
+   "gait abnormalities",
+   "gait difficulties",
+   "impaired gait",
+   "shuffling gait",
+   "shuffled walk",
+   "freezing of gait",
+   "freezing gait"
+  ],
+  "stiffness": [
+   "rigidity",
+   "muscle stiffness"
+  ],
+  "slowness": [
+   "slow movements",
+   "slowness of movements"
+  ],
+  "balance_problem": [
+   "postural instability",
+   "abnormality of balance",
+   "abnormality of equilibrium",
+   "unsteady gait",
+   "gait instability"
+  ],
+  "memory_complaint": [
+   "forgetfulness",
+   "memory problems"
+  ],
+  "speech_change": [
+   "dysarthria",
+   "difficulty articulating speech",
+   "dysarthric speech",
+   "dysphonia",
+   "voice change",
+   "slurred speech"
+  ],
+  "numbness": [
+   "paresthesias",
+   "pins and needles feeling"
+  ],
+  "coordination_change": [
+   "incoordination",
+   "difficulties in coordination",
+   "incoordination of limb movements",
+   "poor coordination"
+  ],
+  "light_sensitivity": [
+   "photophobia"
+  ],
+  "blurred_vision": [
+   "blurred vision"
+  ],
+  "low_mood": [
+   "depression",
+   "lack of feeling, emotion, interest, motivation, initiation"
+  ],
+  "palpitations": [
+   "heart palpitations",
+   "missed heart beat"
+  ]
+ }
+}

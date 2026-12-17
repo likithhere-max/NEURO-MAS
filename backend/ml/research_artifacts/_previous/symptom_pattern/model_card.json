@@ -1,0 +1,990 @@
+{
+  "task": "symptom_pattern",
+  "title": "A. Symptom-pattern research model",
+  "label": "SYNTHETIC / RESEARCH / DEMONSTRATION",
+  "data_kind": "synthetic",
+  "version": "1.0.0",
+  "created": "2026-12-13T04:39:55+00:00",
+  "training_seconds": 26.9,
+  "hardware": {
+    "device": "cpu",
+    "cpu_count": 4,
+    "machine": "x86_64",
+    "system": "Linux",
+    "python": "3.12.16",
+    "gpu": null
+  },
+  "sklearn_version": "1.9.1",
+  "features": [
+    "headache",
+    "dizziness",
+    "fatigue",
+    "sleep_problem",
+    "rest_tremor",
+    "action_tremor",
+    "handwriting_change",
+    "walking_difficulty",
+    "stiffness",
+    "slowness",
+    "balance_problem",
+    "falls",
+    "memory_complaint",
+    "word_finding",
+    "speech_change",
+    "numbness",
+    "coordination_change",
+    "light_sensitivity",
+    "nausea",
+    "blurred_vision",
+    "low_mood",
+    "neck_pain",
+    "palpitations",
+    "hx_diabetes",
+    "hx_hypertension",
+    "hx_thyroid_disorder",
+    "hx_anaemia",
+    "hx_prior_migraine",
+    "hx_family_tremor",
+    "age",
+    "duration_weeks",
+    "sudden_onset",
+    "severity",
+    "sleep_hours",
+    "activity_minutes",
+    "function_limitation",
+    "on_medication",
+    "adherence",
+    "recent_medication_change"
+  ],
+  "datasets": [
+    {
+      "name": "symptom_scenarios",
+      "seed": 20261213,
+      "sha256": "7d995e75b7a270e14a021291078a1c2c1f8192d703bb53ef7f4a388d0ddcfe2a",
+      "patients": 10000
+    }
+  ],
+  "limitations": [
+    "Trained and tested only on SYNTHETIC data: scores show how well it recovers the simulator's rules.",
+    "Not clinically validated. Never a diagnosis, never a basis for treatment."
+  ],
+  "algorithm": "logistic_regression",
+  "calibration": "sigmoid on separate patients",
+  "selected_by": "brier_multiclass",
+  "hyperparameters": "LogisticRegression(max_iter=3000)",
+  "candidates_on_selection_set": {
+    "baseline_majority": {
+      "fit_seconds": 0.08,
+      "accuracy": 0.095112285336856,
+      "macro_f1": 0.017370325693606754,
+      "roc_auc_ovr_macro": 0.5,
+      "brier_multiclass": 0.9001075344748116
+    },
+    "logistic_regression": {
+      "fit_seconds": 0.22,
+      "accuracy": 0.7803830911492734,
+      "macro_f1": 0.7801626838967722,
+      "roc_auc_ovr_macro": 0.9737679348399437,
+      "brier_multiclass": 0.30537687206918607
+    },
+    "random_forest": {
+      "fit_seconds": 0.54,
+      "accuracy": 0.774108322324967,
+      "macro_f1": 0.7705240134789764,
+      "roc_auc_ovr_macro": 0.9710433992084415,
+      "brier_multiclass": 0.4044282604856527
+    },
+    "hist_gradient_boosting": {
+      "fit_seconds": 2.81,
+      "accuracy": 0.7830250990752973,
+      "macro_f1": 0.7821263890653174,
+      "roc_auc_ovr_macro": 0.9738848993624435,
+      "brier_multiclass": 0.3062153784427748
+    },
+    "svm_rbf": {
+      "fit_seconds": 18.16,
+      "accuracy": 0.7747688243064729,
+      "macro_f1": 0.7741383835871222,
+      "roc_auc_ovr_macro": 0.9710263006489853,
+      "brier_multiclass": 0.32102155838625207
+    }
+  },
+  "split": {
+    "train": 5979,
+    "selection": 1514,
+    "calibration": 1044,
+    "test": 1463
+  },
+  "evaluation": {
+    "test": {
+      "n": 2926,
+      "accuracy": 0.7942583732057417,
+      "macro_precision": 0.7965804480923528,
+      "macro_recall": 0.7938178298726388,
+      "macro_f1": 0.7944719292376822,
+      "roc_auc_ovr_macro": 0.9697583362145904,
+      "pr_auc_macro": 0.8550550998411843,
+      "brier_multiclass": 0.3816039381559507,
+      "expected_calibration_error": 0.23402751013011325,
+      "per_class": {
+        "action_tremor": {
+          "precision": 0.889763779527559,
+          "recall": 0.7902097902097902,
+          "f1": 0.837037037037037,
+          "support": 286
+        },
+        "balance_dizziness": {
+          "precision": 0.7515723270440252,
+          "recall": 0.802013422818792,
+          "f1": 0.775974025974026,
+          "support": 298
+        },
+        "cognitive_change": {
+          "precision": 0.8785046728971962,
+          "recall": 0.8924050632911392,
+          "f1": 0.8854003139717426,
+          "support": 316
+        },
+        "episodic_headache": {
+          "precision": 0.9090909090909091,
+          "recall": 0.87248322147651,
+          "f1": 0.8904109589041096,
+          "support": 298
+        },
+        "general_medical": {
+          "precision": 0.6875,
+          "recall": 0.6360544217687075,
+          "f1": 0.6607773851590106,
+          "support": 294
+        },
+        "medication_side_effect": {
+          "precision": 0.7924528301886793,
+          "recall": 0.7835820895522388,
+          "f1": 0.7879924953095685,
+          "support": 268
+        },
+        "movement_slowing": {
+          "precision": 0.8398576512455516,
+          "recall": 0.8676470588235294,
+          "f1": 0.8535262206148282,
+          "support": 272
+        },
+        "ordinary_variation": {
+          "precision": 0.7130681818181818,
+          "recall": 0.7795031055900621,
+          "f1": 0.744807121661721,
+          "support": 322
+        },
+        "peripheral_sensory": {
+          "precision": 0.7949640287769785,
+          "recall": 0.778169014084507,
+          "f1": 0.7864768683274022,
+          "support": 284
+        },
+        "stress_and_sleep": {
+          "precision": 0.7090301003344481,
+          "recall": 0.7361111111111112,
+          "f1": 0.7223168654173765,
+          "support": 288
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "action_tremor",
+          "balance_dizziness",
+          "cognitive_change",
+          "episodic_headache",
+          "general_medical",
+          "medication_side_effect",
+          "movement_slowing",
+          "ordinary_variation",
+          "peripheral_sensory",
+          "stress_and_sleep"
+        ],
+        "rows_are_true": [
+          [
+            226,
+            0,
+            6,
+            8,
+            6,
+            6,
+            17,
+            9,
+            8,
+            0
+          ],
+          [
+            0,
+            239,
+            0,
+            4,
+            8,
+            18,
+            4,
+            15,
+            6,
+            4
+          ],
+          [
+            6,
+            1,
+            282,
+            0,
+            5,
+            4,
+            6,
+            6,
+            2,
+            4
+          ],
+          [
+            0,
+            4,
+            0,
+            260,
+            2,
+            0,
+            0,
+            7,
+            2,
+            23
+          ],
+          [
+            8,
+            14,
+            8,
+            1,
+            187,
+            13,
+            3,
+            24,
+            4,
+            32
+          ],
+          [
+            1,
+            17,
+            6,
+            0,
+            12,
+            210,
+            5,
+            6,
+            7,
+            4
+          ],
+          [
+            6,
+            0,
+            5,
+            2,
+            1,
+            2,
+            236,
+            2,
+            15,
+            3
+          ],
+          [
+            0,
+            15,
+            7,
+            4,
+            7,
+            8,
+            2,
+            251,
+            13,
+            15
+          ],
+          [
+            5,
+            20,
+            3,
+            2,
+            14,
+            2,
+            8,
+            7,
+            221,
+            2
+          ],
+          [
+            2,
+            8,
+            4,
+            5,
+            30,
+            2,
+            0,
+            25,
+            0,
+            212
+          ]
+        ]
+      },
+      "with_abstention": {
+        "threshold": 0.4,
+        "answered_share": 0.7993848257006152,
+        "accuracy_when_answered": 0.864044463445917,
+        "accuracy_if_forced": 0.7942583732057417
+      }
+    },
+    "shifted": {
+      "n": 3000,
+      "accuracy": 0.7293333333333333,
+      "macro_precision": 0.7323764463830822,
+      "macro_recall": 0.7297124461082585,
+      "macro_f1": 0.7289576046756728,
+      "roc_auc_ovr_macro": 0.9530678719471568,
+      "pr_auc_macro": 0.7845021332473927,
+      "brier_multiclass": 0.4453223810324645,
+      "expected_calibration_error": 0.18611534491755521,
+      "per_class": {
+        "action_tremor": {
+          "precision": 0.8265682656826568,
+          "recall": 0.7111111111111111,
+          "f1": 0.764505119453925,
+          "support": 315
+        },
+        "balance_dizziness": {
+          "precision": 0.6580459770114943,
+          "recall": 0.7762711864406779,
+          "f1": 0.7122861586314152,
+          "support": 295
+        },
+        "cognitive_change": {
+          "precision": 0.7126436781609196,
+          "recall": 0.835016835016835,
+          "f1": 0.7689922480620155,
+          "support": 297
+        },
+        "episodic_headache": {
+          "precision": 0.8214285714285714,
+          "recall": 0.7554744525547445,
+          "f1": 0.7870722433460076,
+          "support": 274
+        },
+        "general_medical": {
+          "precision": 0.6704119850187266,
+          "recall": 0.5966666666666667,
+          "f1": 0.6313932980599647,
+          "support": 300
+        },
+        "medication_side_effect": {
+          "precision": 0.7859424920127795,
+          "recall": 0.7387387387387387,
+          "f1": 0.7616099071207431,
+          "support": 333
+        },
+        "movement_slowing": {
+          "precision": 0.7560240963855421,
+          "recall": 0.8366666666666667,
+          "f1": 0.7943037974683544,
+          "support": 300
+        },
+        "ordinary_variation": {
+          "precision": 0.6309148264984227,
+          "recall": 0.6389776357827476,
+          "f1": 0.6349206349206349,
+          "support": 313
+        },
+        "peripheral_sensory": {
+          "precision": 0.7491408934707904,
+          "recall": 0.7218543046357616,
+          "f1": 0.7352445193929174,
+          "support": 302
+        },
+        "stress_and_sleep": {
+          "precision": 0.7126436781609196,
+          "recall": 0.6863468634686347,
+          "f1": 0.6992481203007519,
+          "support": 271
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "action_tremor",
+          "balance_dizziness",
+          "cognitive_change",
+          "episodic_headache",
+          "general_medical",
+          "medication_side_effect",
+          "movement_slowing",
+          "ordinary_variation",
+          "peripheral_sensory",
+          "stress_and_sleep"
+        ],
+        "rows_are_true": [
+          [
+            224,
+            4,
+            27,
+            5,
+            10,
+            4,
+            18,
+            5,
+            15,
+            3
+          ],
+          [
+            4,
+            229,
+            4,
+            4,
+            5,
+            17,
+            7,
+            16,
+            7,
+            2
+          ],
+          [
+            8,
+            6,
+            248,
+            1,
+            6,
+            4,
+            13,
+            2,
+            9,
+            0
+          ],
+          [
+            3,
+            16,
+            0,
+            207,
+            6,
+            2,
+            2,
+            15,
+            3,
+            20
+          ],
+          [
+            6,
+            19,
+            12,
+            6,
+            179,
+            13,
+            6,
+            25,
+            8,
+            26
+          ],
+          [
+            2,
+            36,
+            6,
+            5,
+            11,
+            246,
+            10,
+            14,
+            2,
+            1
+          ],
+          [
+            12,
+            1,
+            17,
+            1,
+            3,
+            2,
+            251,
+            2,
+            10,
+            1
+          ],
+          [
+            5,
+            19,
+            13,
+            8,
+            16,
+            11,
+            6,
+            200,
+            15,
+            20
+          ],
+          [
+            4,
+            13,
+            19,
+            0,
+            11,
+            9,
+            16,
+            10,
+            218,
+            2
+          ],
+          [
+            3,
+            5,
+            2,
+            15,
+            20,
+            5,
+            3,
+            28,
+            4,
+            186
+          ]
+        ]
+      },
+      "with_abstention": {
+        "threshold": 0.4,
+        "answered_share": 0.775,
+        "accuracy_when_answered": 0.8120430107526881,
+        "accuracy_if_forced": 0.7293333333333333
+      }
+    },
+    "test_from_free_text": {
+      "n": 1463,
+      "accuracy": 0.6739576213260424,
+      "macro_precision": 0.7347649787643729,
+      "macro_recall": 0.6684378959352414,
+      "macro_f1": 0.6553670248493384,
+      "roc_auc_ovr_macro": 0.9528763688471737,
+      "pr_auc_macro": 0.778450061479,
+      "brier_multiclass": 0.49281060142748523,
+      "expected_calibration_error": 0.14842577485568767,
+      "per_class": {
+        "action_tremor": {
+          "precision": 0.8484848484848485,
+          "recall": 0.7832167832167832,
+          "f1": 0.8145454545454546,
+          "support": 143
+        },
+        "balance_dizziness": {
+          "precision": 0.45104895104895104,
+          "recall": 0.8657718120805369,
+          "f1": 0.593103448275862,
+          "support": 149
+        },
+        "cognitive_change": {
+          "precision": 0.8171428571428572,
+          "recall": 0.9050632911392406,
+          "f1": 0.8588588588588588,
+          "support": 158
+        },
+        "episodic_headache": {
+          "precision": 0.9532710280373832,
+          "recall": 0.6845637583892618,
+          "f1": 0.796875,
+          "support": 149
+        },
+        "general_medical": {
+          "precision": 0.6506024096385542,
+          "recall": 0.3673469387755102,
+          "f1": 0.46956521739130436,
+          "support": 147
+        },
+        "medication_side_effect": {
+          "precision": 0.8846153846153846,
+          "recall": 0.17164179104477612,
+          "f1": 0.2875,
+          "support": 134
+        },
+        "movement_slowing": {
+          "precision": 0.7933333333333333,
+          "recall": 0.875,
+          "f1": 0.8321678321678322,
+          "support": 136
+        },
+        "ordinary_variation": {
+          "precision": 0.6358695652173914,
+          "recall": 0.7267080745341615,
+          "f1": 0.6782608695652174,
+          "support": 161
+        },
+        "peripheral_sensory": {
+          "precision": 0.8048780487804879,
+          "recall": 0.4647887323943662,
+          "f1": 0.5892857142857143,
+          "support": 142
+        },
+        "stress_and_sleep": {
+          "precision": 0.5084033613445378,
+          "recall": 0.8402777777777778,
+          "f1": 0.6335078534031413,
+          "support": 144
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "action_tremor",
+          "balance_dizziness",
+          "cognitive_change",
+          "episodic_headache",
+          "general_medical",
+          "medication_side_effect",
+          "movement_slowing",
+          "ordinary_variation",
+          "peripheral_sensory",
+          "stress_and_sleep"
+        ],
+        "rows_are_true": [
+          [
+            112,
+            3,
+            3,
+            1,
+            1,
+            0,
+            9,
+            7,
+            2,
+            5
+          ],
+          [
+            1,
+            129,
+            1,
+            1,
+            2,
+            1,
+            0,
+            10,
+            0,
+            4
+          ],
+          [
+            3,
+            2,
+            143,
+            0,
+            2,
+            0,
+            3,
+            2,
+            1,
+            2
+          ],
+          [
+            0,
+            9,
+            0,
+            102,
+            1,
+            0,
+            1,
+            7,
+            0,
+            29
+          ],
+          [
+            4,
+            25,
+            6,
+            0,
+            54,
+            1,
+            0,
+            15,
+            3,
+            39
+          ],
+          [
+            3,
+            66,
+            5,
+            0,
+            12,
+            23,
+            6,
+            11,
+            2,
+            6
+          ],
+          [
+            1,
+            3,
+            2,
+            1,
+            0,
+            0,
+            119,
+            1,
+            5,
+            4
+          ],
+          [
+            0,
+            15,
+            1,
+            0,
+            2,
+            0,
+            1,
+            117,
+            3,
+            22
+          ],
+          [
+            7,
+            29,
+            12,
+            1,
+            3,
+            1,
+            11,
+            6,
+            66,
+            6
+          ],
+          [
+            1,
+            5,
+            2,
+            1,
+            6,
+            0,
+            0,
+            8,
+            0,
+            121
+          ]
+        ]
+      },
+      "extraction_recall": 0.9873389102419172,
+      "with_abstention": {
+        "answered_share": 0.5816814764183186,
+        "accuracy_if_forced": 0.6739576213260424,
+        "accuracy_when_answered": 0.7755581668625147,
+        "threshold": 0.4
+      }
+    },
+    "shifted_from_free_text": {
+      "n": 3000,
+      "accuracy": 0.5986666666666667,
+      "macro_precision": 0.6430641982131958,
+      "macro_recall": 0.6057071990086498,
+      "macro_f1": 0.5814355706798237,
+      "roc_auc_ovr_macro": 0.9266622803042311,
+      "pr_auc_macro": 0.691227411844078,
+      "brier_multiclass": 0.5627130226977942,
+      "expected_calibration_error": 0.08902676306490669,
+      "per_class": {
+        "action_tremor": {
+          "precision": 0.708904109589041,
+          "recall": 0.6571428571428571,
+          "f1": 0.6820428336079077,
+          "support": 315
+        },
+        "balance_dizziness": {
+          "precision": 0.4141914191419142,
+          "recall": 0.8508474576271187,
+          "f1": 0.5571587125416204,
+          "support": 295
+        },
+        "cognitive_change": {
+          "precision": 0.6758241758241759,
+          "recall": 0.8282828282828283,
+          "f1": 0.7443267776096822,
+          "support": 297
+        },
+        "episodic_headache": {
+          "precision": 0.8429319371727748,
+          "recall": 0.5875912408759124,
+          "f1": 0.6924731182795699,
+          "support": 274
+        },
+        "general_medical": {
+          "precision": 0.5973154362416108,
+          "recall": 0.2966666666666667,
+          "f1": 0.39643652561247217,
+          "support": 300
+        },
+        "medication_side_effect": {
+          "precision": 0.7647058823529411,
+          "recall": 0.15615615615615616,
+          "f1": 0.2593516209476309,
+          "support": 333
+        },
+        "movement_slowing": {
+          "precision": 0.6854838709677419,
+          "recall": 0.85,
+          "f1": 0.7589285714285714,
+          "support": 300
+        },
+        "ordinary_variation": {
+          "precision": 0.5243243243243243,
+          "recall": 0.6198083067092651,
+          "f1": 0.568081991215227,
+          "support": 313
+        },
+        "peripheral_sensory": {
+          "precision": 0.6847826086956522,
+          "recall": 0.41721854304635764,
+          "f1": 0.5185185185185185,
+          "support": 302
+        },
+        "stress_and_sleep": {
+          "precision": 0.5321782178217822,
+          "recall": 0.7933579335793358,
+          "f1": 0.6370370370370371,
+          "support": 271
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "action_tremor",
+          "balance_dizziness",
+          "cognitive_change",
+          "episodic_headache",
+          "general_medical",
+          "medication_side_effect",
+          "movement_slowing",
+          "ordinary_variation",
+          "peripheral_sensory",
+          "stress_and_sleep"
+        ],
+        "rows_are_true": [
+          [
+            207,
+            7,
+            26,
+            6,
+            7,
+            0,
+            27,
+            6,
+            17,
+            12
+          ],
+          [
+            5,
+            251,
+            1,
+            3,
+            2,
+            5,
+            5,
+            17,
+            4,
+            2
+          ],
+          [
+            11,
+            11,
+            246,
+            0,
+            3,
+            1,
+            16,
+            2,
+            3,
+            4
+          ],
+          [
+            4,
+            35,
+            2,
+            161,
+            5,
+            1,
+            3,
+            16,
+            3,
+            44
+          ],
+          [
+            14,
+            37,
+            16,
+            5,
+            89,
+            6,
+            9,
+            44,
+            8,
+            72
+          ],
+          [
+            9,
+            155,
+            18,
+            2,
+            15,
+            52,
+            16,
+            45,
+            9,
+            12
+          ],
+          [
+            12,
+            7,
+            14,
+            0,
+            2,
+            1,
+            255,
+            2,
+            5,
+            2
+          ],
+          [
+            7,
+            38,
+            13,
+            6,
+            8,
+            0,
+            5,
+            194,
+            8,
+            34
+          ],
+          [
+            20,
+            59,
+            26,
+            0,
+            14,
+            1,
+            32,
+            17,
+            126,
+            7
+          ],
+          [
+            3,
+            6,
+            2,
+            8,
+            4,
+            1,
+            4,
+            27,
+            1,
+            215
+          ]
+        ]
+      },
+      "extraction_recall": 0.9877472055030094,
+      "with_abstention": {
+        "answered_share": 0.5736666666666667,
+        "accuracy_if_forced": 0.5986666666666667,
+        "accuracy_when_answered": 0.7216734456711215,
+        "threshold": 0.4
+      }
+    }
+  },
+  "abstention_threshold": 0.4,
+  "training_rows_per_patient": 2,
+  "quality_gate": {
+    "passed": true,
+    "rule": "test ROC-AUC >= 0.75",
+    "value": 0.97
+  },
+  "model_sha256": "f5019e70932b274bae83c97b70474df82fa75358dc37aa8713adfd0ec71b7e72"
+}

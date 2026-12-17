@@ -57,6 +57,31 @@ def build_dispatcher(admin_client, escalate=None, audit=None) -> NotificationDis
                                   backoff_base=s.notification_backoff_base_s)
 
 
+def caregivers_to_notify(client, patient_id: str, action_type: str) -> list[str]:
+    """User ids of caregivers who are active NOW and asked for this kind of message. A failed lookup means nobody."""
+    wanted = {"emergency_escalation": ("emergency_only", "all"), "caregiver_notification": ("all",)}.get(action_type)
+    if not wanted:
+        return []
+    try:
+        rows = client.table("caregiver_links").select("*").eq("patient_id", patient_id).eq("status", "active").execute().data
+    except Exception as exc:                          # e.g. the caregiver migration has not been applied
+        logger.error("caregiver_lookup_failed error_class=%s", type(exc).__name__)
+        return []
+    return [r["caregiver_user_id"] for r in rows
+            if r.get("caregiver_user_id") and r.get("notify") in wanted and not r.get("revoked_at")]
+
+
+def _audit_caregiver_message(client, rec: NotificationRecord) -> None:
+    """Who was (or was not) messaged, kept where the patient can read it. Ids and states only."""
+    try:
+        client.table("audit_events").insert({
+            "patient_id": rec.patient_id, "workflow_id": rec.workflow_id, "event": "caregiver_notification",
+            "detail_json": {"recipient": rec.recipient_ref, "action_type": rec.action_type, "state": rec.state,
+                            "error_class": rec.last_error_class}}).execute()
+    except Exception as exc:
+        logger.error("caregiver_audit_failed error_class=%s", type(exc).__name__)
+
+
 async def dispatch_workflow_notifications(state, patient: dict, dispatcher: NotificationDispatcher, client) -> dict[str, str]:
     """Deliver the autonomous (no-approval-needed) notifying actions of a stored workflow. Returns {action_id: status}
     and updates each action's stored status truthfully. Never raises into the request path."""
@@ -66,12 +91,27 @@ async def dispatch_workflow_notifications(state, patient: dict, dispatcher: Noti
     for a in state.proposed_actions:
         if a.requires_human_approval or a.action_type not in NOTIFYING_ACTION_TYPES_FOR_DISPATCH or a.status != "proposed":
             continue
-        rec = NotificationRecord(idempotency_key=f"{a.action_id}:{channel}", action_id=a.action_id, workflow_id=a.workflow_id,
-                                 patient_id=a.patient_id, channel=channel, action_type=a.action_type,
-                                 recipient_ref=recipient_for(a.action_type, patient))
+        def record(recipient, suffix=""):
+            return NotificationRecord(idempotency_key=f"{a.action_id}:{channel}{suffix}", action_id=a.action_id,
+                                      workflow_id=a.workflow_id, patient_id=a.patient_id, channel=channel,
+                                      action_type=a.action_type, recipient_ref=recipient)
         try:
-            done = await dispatcher.dispatch(rec)
-            status = action_status_for(done)
+            carers = await asyncio.to_thread(caregivers_to_notify, client, a.patient_id, a.action_type)
+            primary = recipient_for(a.action_type, patient)
+            results = []
+            if primary or not carers:                 # nobody at all is recorded as a failure, never dropped
+                results.append(await dispatcher.dispatch(record(primary)))
+            for uid in carers:
+                got = await dispatcher.dispatch(
+                    record(uid, f":{uid}"), audience="caregiver",
+                    still_allowed=lambda uid=uid: uid in caregivers_to_notify(client, a.patient_id, a.action_type))
+                await asyncio.to_thread(_audit_caregiver_message, client, got)
+                if not primary:
+                    results.append(got)
+            # The status speaks for the primary recipient (the clinician). A caregiver-only action takes the best send.
+            statuses = [action_status_for(r) for r in results]
+            status = next((s for s in ("executed", "sent_unconfirmed", "queued", "proposed") if s in statuses),
+                          statuses[0])
             out[a.action_id] = status
             a.status = status
             await asyncio.to_thread(lambda: client.table("actions").update({"status": status}).eq("id", a.action_id).execute())

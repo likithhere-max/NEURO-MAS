@@ -1,22 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePatient } from "@/components/PatientContext";
-
-// Narrates the real, already-running multi-agent pipeline while the single
-// POST /workflows/symptom-assessment/{id} call is in flight (section 18 of
-// the brief). This is not a fake progress bar detached from real work: the
-// interval only advances while `running` is true and is cleared the moment
-// the real response comes back, so it can never claim to finish before the
-// actual call does.
-const LOADING_STEPS = [
-  "Extracting clinical features…",
-  "Running neurological assessment…",
-  "Evaluating risk…",
-  "Retrieving supporting evidence…",
-  "Generating explanation…",
-];
+import { applyStep } from "@/lib/progress";
+import { PageHeader } from "@/components/ui";
 
 const FOLLOW_UPS: [string, string][] = [
   ["onset", "When did it start / has it changed?"],
@@ -35,10 +23,10 @@ export default function SymptomAssessmentPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [showStructured, setShowStructured] = useState(false);
   const [running, setRunning] = useState(false);
-  const [stepIndex, setStepIndex] = useState(0);
+  const [steps, setSteps] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [urgent, setUrgent] = useState(false);
   const [result, setResult] = useState<any | null>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Section 25 (demo script) step 10: a follow-up symptom typed in after a
   // prior assessment already exists must be treated as an UPDATE to the same
@@ -57,12 +45,10 @@ export default function SymptomAssessmentPage() {
       return;
     }
     setError(null);
+    setUrgent(false);
     setResult(null);
     setRunning(true);
-    setStepIndex(0);
-    timerRef.current = setInterval(() => {
-      setStepIndex((i) => Math.min(i + 1, LOADING_STEPS.length - 1));
-    }, 1400);
+    setSteps([]);
 
     // IMPORTANT: `priorText` (latestAssessment.free_text) is already the full
     // cumulative history from every prior update -- it may itself already
@@ -71,7 +57,8 @@ export default function SymptomAssessmentPage() {
     // re-wrapped the whole prior text in ANOTHER "Previously reported:"
     // label every time, which compounded ("Previously reported: Previously
     // reported: ...") after just two updates -- fixed here.
-    const effectiveFreeText = priorText ? `${priorText}\n\nUpdate: ${freeText.trim()}` : freeText.trim();
+    // The server accepts 20,000 characters. The newest words always go in full; the oldest history is dropped first.
+    const effectiveFreeText = (priorText ? `${priorText}\n\nUpdate: ${freeText.trim()}` : freeText.trim()).slice(-20000);
 
     try {
       const res = await runAssessment({
@@ -83,6 +70,9 @@ export default function SymptomAssessmentPage() {
         location_answer: answers.location || undefined,
         triggers_answer: answers.triggers || undefined,
         associated_symptoms_answer: answers.associated || undefined,
+      }, (step) => {
+        if (step.event === "urgent") setUrgent(true);
+        else setSteps((all) => applyStep(all, step));
       });
       setResult(res);
       setFreeText("");
@@ -90,24 +80,24 @@ export default function SymptomAssessmentPage() {
     } catch (err: any) {
       setError(err.message);
     } finally {
-      if (timerRef.current) clearInterval(timerRef.current);
       setRunning(false);
     }
   }
 
   return (
     <div className="max-w-3xl space-y-6">
+      <PageHeader title="Symptom assessment" subtitle="Symptoms in plain words. The result is decision support and needs clinician review." />
       <div className="card">
-        <h1 className="font-semibold text-lg mb-1">
+        <h2 className="card-title mb-1">
           {isUpdate ? "Update your assessment" : "Tell us what you’re experiencing"}
-        </h1>
+        </h2>
         <p className="text-sm text-neuro-muted mb-3">
           {isUpdate
             ? "Describe what's new or has changed since your last update — it will be combined with what you already told us, not replace it."
             : "Describe your symptoms in your own words — there’s no need to name a condition."}
         </p>
         {isUpdate && (
-          <div className="text-xs text-neuro-muted bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 mb-3">
+          <div className="mb-3 rounded-xl border border-neuro-border bg-neuro-panel2 px-3 py-2 text-xs text-neuro-muted">
             Previously reported: <span className="text-neuro-text">{priorText}</span>
           </div>
         )}
@@ -116,7 +106,7 @@ export default function SymptomAssessmentPage() {
           onChange={(e) => setFreeText(e.target.value)}
           rows={5}
           placeholder={isUpdate ? "What's new or different since last time…" : "Describe your symptoms in your own words…"}
-          className="w-full bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
+          className="w-full input"
         />
         <button onClick={() => setShowStructured((v) => !v)} className="text-xs text-neuro-accent mt-3">
           {showStructured ? "Hide" : "Add"} optional details {showStructured ? "▲" : "▼"}
@@ -129,7 +119,7 @@ export default function SymptomAssessmentPage() {
                 <input
                   value={answers[key] || ""}
                   onChange={(e) => setAnswers((a) => ({ ...a, [key]: e.target.value }))}
-                  className="w-full bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
+                  className="w-full input"
                   placeholder="Optional — skip if unsure"
                 />
               </div>
@@ -140,21 +130,38 @@ export default function SymptomAssessmentPage() {
         <button
           onClick={analyze}
           disabled={running}
-          className="mt-4 bg-neuro-accent text-neuro-bg font-medium rounded-lg px-5 py-2.5 text-sm disabled:opacity-50"
+          className="btn btn-primary mt-4"
         >
           {running ? "Analyzing…" : isUpdate ? "Update Assessment" : "Analyze Symptoms"}
         </button>
       </div>
 
-      {running && (
-        <div className="card">
-          <div className="space-y-2">
-            {LOADING_STEPS.map((s, i) => (
-              <div key={s} className={`text-sm flex items-center gap-2 ${i <= stepIndex ? "text-neuro-text" : "text-neuro-muted"}`}>
-                <span>{i < stepIndex ? "✓" : i === stepIndex ? "→" : "…"}</span> {s}
-              </div>
+      {(urgent || result?.workflow?.is_emergency) && (
+        <p role="alert" className="notice notice-critical">
+          What you described can be a sign of an emergency. Do not wait for this analysis — call your emergency number or
+          get to emergency care now.
+        </p>
+      )}
+      {result?.extraction_available === false && (
+        <p role="status" className="notice notice-warn">
+          The description could not be read automatically, so only the safety rules ran on your own words.
+        </p>
+      )}
+
+      {(running || steps.length > 0) && (
+        <div className="card" aria-live="polite">
+          <h2 className="font-medium text-sm mb-2">{running ? "Agents at work" : "What the agents did"}</h2>
+          {steps.length === 0 && <p className="text-sm text-neuro-muted">Reading your description…</p>}
+          <ul className="space-y-1">
+            {steps.map((s) => (
+              <li key={s.agent} className="text-sm flex justify-between">
+                <span>{s.agent.replace(/_/g, " ")}</span>
+                <span className={s.status === "completed" ? "text-neuro-ok" : s.status === "running" ? "text-neuro-accent" : "text-neuro-warn"}>
+                  {s.status.replace(/_/g, " ")}
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
 
@@ -162,24 +169,31 @@ export default function SymptomAssessmentPage() {
         <div className="card">
           <h2 className="font-semibold mb-2">Assessment complete</h2>
           <p className="text-sm text-neuro-muted mb-3">
-            Extracted {result.extracted.symptoms.length} symptom(s). View the full breakdown:
+            {result.extracted.symptoms.length === 0
+              ? "No specific symptom could be read from this description. That does not mean nothing is wrong — try describing what happens, when and how often."
+              : `Extracted ${result.extracted.symptoms.length} symptom(s). View the full breakdown:`}
           </p>
+          {result.observations_saved === false && (
+            <p role="status" className="notice notice-warn mb-3">
+              The result was saved, but the individual symptom entries could not be stored.
+            </p>
+          )}
           <div className="flex gap-3 flex-wrap">
             <button
               onClick={() => router.push(`/patient/${patientId}/analysis`)}
-              className="text-sm bg-neuro-accent text-neuro-bg font-medium rounded-lg px-4 py-2"
+              className="btn btn-primary"
             >
               View Analysis
             </button>
             <button
               onClick={() => router.push(`/patient/${patientId}/risk`)}
-              className="text-sm border border-neuro-border rounded-lg px-4 py-2"
+              className="btn btn-secondary"
             >
               View Risk
             </button>
             <button
               onClick={() => router.push(`/patient/${patientId}`)}
-              className="text-sm border border-neuro-border rounded-lg px-4 py-2"
+              className="btn btn-secondary"
             >
               Back to Dashboard
             </button>

@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from typing import Any, Awaitable, Callable
 
 from app.agents.registry import AGENT_DEPENDENCIES, ancestors, get_agent, all_agents
+from app.core import progress
 from app.core import privacy
 from app.core.actions import ProposedAction, build_action
 from app.core.config import get_settings
@@ -62,6 +63,7 @@ def _log(state: WorkflowState, event: str, detail: dict[str, Any]) -> None:
         "event": event,
         "detail": detail,
     })
+    progress.emit(event, detail)
 
 
 async def _checkpoint(state: WorkflowState, cb, name: str) -> None:
@@ -72,7 +74,7 @@ async def _checkpoint(state: WorkflowState, cb, name: str) -> None:
     except asyncio.CancelledError:
         raise
     except Exception as exc:  # durability hook failure must not stop the safety workflow
-        _log(state, "checkpoint_failed", {"checkpoint": name, "error": repr(exc)})
+        _log(state, "checkpoint_failed", {"checkpoint": name, "error": type(exc).__name__})
 
 
 def _upstream_view(state: WorkflowState, agent_name: str) -> dict[str, Any]:
@@ -120,6 +122,7 @@ async def _run_agents(state: WorkflowState, per_agent_timeout: float, deadline_s
 
             started = loop.time()
             async with sem:
+                progress.emit("agent_started", {"agent": agent_name})
                 remaining = deadline_at - loop.time()
                 if remaining <= 0:
                     state.deadline_exceeded = True
@@ -129,6 +132,8 @@ async def _run_agents(state: WorkflowState, per_agent_timeout: float, deadline_s
                     limit = min(per_agent_timeout, remaining)
                     try:
                         result = await asyncio.wait_for(agent.execute(task, state.patient_state), timeout=limit)
+                        if not isinstance(result, AgentResult):
+                            raise TypeError("agent did not return an AgentResult")
                     except asyncio.TimeoutError:
                         global_hit = remaining <= per_agent_timeout
                         state.deadline_exceeded = state.deadline_exceeded or global_hit
@@ -139,10 +144,19 @@ async def _run_agents(state: WorkflowState, per_agent_timeout: float, deadline_s
                     except asyncio.CancelledError:
                         raise
                     except Exception as exc:  # one agent must never crash the workflow
-                        result = _terminal(agent_name, task, AgentStatus.FAILED, f"agent_exception:{exc!r}",
+                        result = _terminal(agent_name, task, AgentStatus.FAILED, f"agent_exception:{type(exc).__name__}",
                                            "Agent raised an exception; degraded mode -- workflow continues without this agent's input.")
-                        _log(state, "agent_failed", {"agent": agent_name, "error": repr(exc)})
+                        # the text of an exception can quote the patient's words, so only its type is recorded
+                        _log(state, "agent_failed", {"agent": agent_name, "error": type(exc).__name__})
             result.duration_ms = round((loop.time() - started) * 1000, 1)
+
+            if estimates := (result.raw_payload or {}).get("ml_estimates"):
+                # Audit record of every model inference: which model version saw which inputs (not streamed).
+                state.audit_events.append({
+                    "timestamp": datetime.now(timezone.utc).isoformat(), "event": "ml_inference",
+                    "detail": {"agent": agent_name, "models": {
+                        k: {"status": e["status"], "reason": e.get("reason"), "model": e.get("model"),
+                            "inputs": e.get("inputs")} for k, e in estimates.items()}}})
 
             status = str(result.status)
             if status == "timed_out":
@@ -205,7 +219,7 @@ async def _run_workflow(
         if prescan["is_emergency"]:
             state.is_emergency = True
     except Exception as exc:
-        state.emergency_screen = {"source": "prescan", "is_emergency": True, "matched": [], "error": repr(exc),
+        state.emergency_screen = {"source": "prescan", "is_emergency": True, "matched": [], "error": type(exc).__name__,
                                   "note": "emergency screen crashed -> fail-closed"}
         state.is_emergency = True
     _log(state, "emergency_prescan", {k: v for k, v in state.emergency_screen.items() if k != "negated"})
@@ -363,3 +377,45 @@ async def run_workflow(
                                     patient_state=patient_state, workflow_id=workflow_id, on_checkpoint=on_checkpoint)
         _log(state, "external_processing_summary", _external_summary(pctx.events))
         return state
+
+
+# ---------------------------------------------------------------- research review (SYNTHETIC models) -------------
+# Not part of a workflow. A clinician asks for it, it is computed, shown and dropped. It reads what the rules
+# recorded and never writes: no finding, consensus, risk, action or notification can come from here.
+_URGENT_BUCKETS = ("high", "critical", "emergency")
+
+
+def research_review(patient_state: PatientState, observations: list[dict] | None,
+                    recorded: dict | None = None) -> dict:
+    """Asks the diagnosis and monitoring agents for their research views and puts them beside the recorded risk.
+    `recorded` is {"is_emergency": bool|None, "risk_bucket": str|None} from the latest real assessment."""
+    diagnosis = get_agent("neuro_diagnostic_agent").research_view(patient_state, observations)
+    series = get_agent("longitudinal_agent").research_view(patient_state)
+    raised, silent = [], 0
+    for metric, entry in ((series or {}).get("metrics") or {}).items():
+        if entry.get("status") == "abstained":
+            silent += 1
+            continue
+        for task, result in entry.items():
+            if result.get("status") != "predicted":
+                silent += 1
+            elif result.get("flagged") or result.get("course") == "worsening":
+                raised.append({"metric": metric, "model": result["model"]["task"],
+                               "what": "getting worse" if result.get("course") == "worsening" else task})
+    if (diagnosis or {}).get("status") != "predicted":
+        silent += 1
+
+    recorded = recorded or {}
+    urgent = bool(recorded.get("is_emergency")) or str(recorded.get("risk_bucket") or "").lower() in _URGENT_BUCKETS
+    if raised:
+        statement = "Research models point at something to look at. That is a reason to check, not a finding."
+    else:
+        statement = "Research models raised nothing. This is not reassurance: it does not mean nothing is wrong."
+    if urgent:
+        statement += " The recorded urgent or high risk stands."
+    return {"agent": "orchestrator", "authority": "none: cannot set, lower or clear any risk, alert or action",
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "recorded_assessment": {"is_emergency": recorded.get("is_emergency"),
+                                    "risk_bucket": recorded.get("risk_bucket")},
+            "research_review_suggested": bool(raised), "raised": raised, "no_answer_count": silent,
+            "statement": statement, "diagnosis": diagnosis, "series": series}

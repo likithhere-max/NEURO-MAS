@@ -1,9 +1,16 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date, datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+
+from app.core import audit
+from app.core.actions import shown_status
+from app.core.config import get_settings
+from app.core.ratelimit import rate_limit_user
 
 from app.core.supabase_client import get_supabase_admin_client, get_authed_client
 from app.schemas.api import (
@@ -20,19 +27,56 @@ from app.services.auth import get_current_user
 
 router = APIRouter(prefix="/patients", tags=["patients"])
 
+MIGRATION_NEEDED = "Run scripts/migration_phase7_history.sql on the database first."
+
+
+class MedicationChangeIn(BaseModel):
+    started_on: date | None = None
+    stopped_on: date | None = None
+
+
+def _as_date(value) -> date | None:
+    return date.fromisoformat(str(value)[:10]) if value else None
+
+
+def _visible_patient(client, patient_id: str) -> dict:
+    """The patient row if the caller may see it; otherwise 404 (row-level security returns no row)."""
+    try:
+        uuid.UUID(patient_id)
+    except ValueError:
+        raise HTTPException(404, "patient not found")
+    rows = client.table("patients").select("*").eq("id", patient_id).execute().data
+    if not rows:
+        raise HTTPException(404, "patient not found")
+    return rows[0]
+
+
+def _check_dates(started: date | None, stopped: date | None) -> None:
+    if any(d and d > date.today() for d in (started, stopped)):
+        raise HTTPException(422, "a start or stop date cannot be in the future")
+    if started and stopped and stopped < started:
+        raise HTTPException(422, "the stop date is before the start date")
+
 
 def _fetch_condition_names(client, patient_id: str) -> list[str]:
-    """
-    Real lookup against the `conditions` table, replacing the previous
-    hardcoded `conditions=[]` that every read endpoint below returned
-    regardless of what POST /patients/{id}/conditions had actually stored
-    (2-day review sprint fix -- caught while building the frontend Profile/
-    Dashboard tabs, which need this to be real). N+1 in list_patients is an
-    accepted tradeoff for this prototype's patient volume; a batched
-    `.in_("patient_id", [...])` query would be the fix if that ever matters.
-    """
     rows = client.table("conditions").select("preferred_name").eq("patient_id", patient_id).execute().data
     return [r["preferred_name"] for r in rows]
+
+
+def _conditions_by_patient(client, patient_ids: list[str]) -> dict[str, list[str]]:
+    """One query per 100 patients (keeps the URL short) instead of one per patient."""
+    found: dict[str, list[str]] = {}
+    for i in range(0, len(patient_ids), 100):
+        rows = (client.table("conditions").select("patient_id,preferred_name")
+                .in_("patient_id", patient_ids[i:i + 100]).execute().data)
+        for r in rows:
+            found.setdefault(r["patient_id"], []).append(r["preferred_name"])
+    return found
+
+
+def _patient_out(p: dict, conditions: list[str]) -> PatientOut:
+    return PatientOut(id=p["id"], full_name=p["full_name"], age=p["age"], sex=p["sex"], conditions=conditions,
+                      created_at=p.get("created_at"))
 
 
 # -- MIGRATED to Supabase (real RLS, real auth) -----------------------------
@@ -79,7 +123,7 @@ def create_patient(payload: PatientCreate, user: dict = Depends(get_current_user
     # field's own docstring), and resolving that needs a real knowledge-base
     # lookup decision that hasn't been made yet. Use POST /patients/{id}/conditions
     # below for now, which takes explicit, unambiguous fields.
-    return PatientOut(id=p["id"], full_name=p["full_name"], age=p["age"], sex=p["sex"], conditions=[])
+    return _patient_out(p, [])
 
 
 class AIConsentIn(BaseModel):
@@ -95,7 +139,6 @@ def set_ai_consent(patient_id: str, payload: AIConsentIn, user: dict = Depends(g
     Requires scripts/migration_phase2_privacy.sql to have been applied (the columns do not exist before that).
     """
     client = get_authed_client(user["_access_token"])
-    from datetime import datetime, timezone
     row = {"external_ai_consent": payload.granted,
            "external_ai_consent_at": datetime.now(timezone.utc).isoformat(),
            "external_ai_consent_by": user["sub"]}
@@ -105,6 +148,7 @@ def set_ai_consent(patient_id: str, payload: AIConsentIn, user: dict = Depends(g
         raise HTTPException(500, "could not record consent (is the privacy migration applied?)")
     if not res.data:
         raise HTTPException(404, "patient not found")      # also what RLS-filtered rows look like
+    audit.record(client, patient_id, "ai_consent_changed", {"by": user["sub"], "granted": payload.granted})
     return {"patient_id": patient_id, "external_ai_consent": payload.granted, "recorded_at": row["external_ai_consent_at"]}
 
 
@@ -114,18 +158,126 @@ def get_patient(patient_id: str, user: dict = Depends(get_current_user)):
     result = client.table("patients").select("*").eq("id", patient_id).execute()
     if not result.data:
         raise HTTPException(404, "patient not found")
-    p = result.data[0]
-    return PatientOut(id=p["id"], full_name=p["full_name"], age=p["age"], sex=p["sex"], conditions=_fetch_condition_names(client, patient_id))
+    return _patient_out(result.data[0], _fetch_condition_names(client, patient_id))
+
+
+def _like_literal(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_").replace("*", "")
 
 
 @router.get("")
-def list_patients(user: dict = Depends(get_current_user)):
+def list_patients(
+    q: str | None = Query(default=None, max_length=200, description="part of the name, any letter case"),
+    limit: int | None = Query(default=None, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+    user: dict = Depends(get_current_user),
+):
+    """Newest first where the record has a creation time. Without `limit` the response is the same list as before; the
+    database may still cap how many rows one request returns (Supabase: 1000 by default), so page large practices."""
     client = get_authed_client(user["_access_token"])
-    result = client.table("patients").select("*").execute()
-    return [
-        PatientOut(id=p["id"], full_name=p["full_name"], age=p["age"], sex=p["sex"], conditions=_fetch_condition_names(client, p["id"]))
-        for p in result.data
-    ]
+
+    def fetch(column: str):
+        query = client.table("patients").select("*")
+        if q and q.strip():
+            query = query.ilike("full_name", f"%{_like_literal(q.strip())}%")
+        query = query.order(column, desc=column == "created_at")
+        if limit is not None:
+            query = query.range(offset, offset + limit - 1)
+        elif offset:
+            query = query.range(offset, offset + 999)
+        return query.execute().data
+
+    try:
+        rows = fetch("created_at")
+    except Exception:                  # a database without the column: stable order, no "recent" meaning
+        rows = fetch("id")
+    conditions = _conditions_by_patient(client, [p["id"] for p in rows])
+    return [_patient_out(p, conditions.get(p["id"], [])) for p in rows]
+
+
+@router.get("/{patient_id}/allergies")
+def list_allergies(patient_id: str, user: dict = Depends(get_current_user)):
+    client = get_authed_client(user["_access_token"])
+    _visible_patient(client, patient_id)
+    rows = client.table("allergies").select("*").eq("patient_id", patient_id).order("substance").execute().data
+    return [{"id": r["id"], "substance": r["substance"]} for r in rows]
+
+
+@router.get("/{patient_id}/ai-consent")
+def get_ai_consent(patient_id: str, user: dict = Depends(get_current_user)):
+    """The recorded choice. "unavailable" means this database cannot record one (privacy migration not applied): it is
+    never read as consent. `enforced` says whether this server actually requires consent before external processing."""
+    client = get_authed_client(user["_access_token"])
+    row = _visible_patient(client, patient_id)
+    settings = get_settings()
+    if "external_ai_consent" not in row:
+        status, at, by_you = "unavailable", None, False
+    else:
+        status = "granted" if row["external_ai_consent"] is True else "not_granted"
+        at = row.get("external_ai_consent_at")
+        by_you = row.get("external_ai_consent_by") == user["sub"]
+    return {"patient_id": patient_id, "status": status, "recorded_at": at, "recorded_by_you": by_you,
+            "enforced": bool(settings.require_patient_consent),
+            "external_processing_mode": str(settings.external_processing_mode).lower()}
+
+
+# Everything about one patient that the caller's own access rules allow them to read. (table, columns, patient column)
+EXPORT_TABLES = [
+    ("conditions", "*"), ("allergies", "*"), ("medications", "*"), ("longitudinal_metrics", "*"),
+    ("metric_readings", "*"), ("observations", "*"), ("symptom_assessments", "*"), ("chat_messages", "*"),
+    ("workflows", "*"), ("agent_event_log", "*"), ("actions", "*"), ("alerts", "*"), ("audit_events", "*"),
+    ("emergency_contacts", "*"),
+    ("caregiver_links", "id,invite_email,relationship,permission,status,caregiver_name,notify,is_emergency_contact,"
+                        "consented_at,accepted_at,revoked_at"),       # never the invitation code's hash
+]
+_TABLE_MISSING = {"PGRST205", "42P01"}
+
+
+def _all_rows(client, table: str, columns: str, patient_id: str) -> list[dict]:
+    """Every row, whatever the database's per-request cap; raises rather than return a shortened list."""
+    rows: list[dict] = []
+    while True:
+        page = (client.table(table).select(columns, count="exact").eq("patient_id", patient_id).order("id")
+                .range(len(rows), len(rows) + 999).execute())
+        rows += page.data
+        total = page.count if page.count is not None else len(rows)
+        if len(rows) >= total:
+            return rows
+        if not page.data:
+            raise RuntimeError("incomplete read")
+
+
+@router.get("/{patient_id}/export", dependencies=[Depends(rate_limit_user("export", "export_rate_limit_per_minute"))])
+def export_record(patient_id: str, user: dict = Depends(get_current_user)):
+    """A copy of the record for the patient or their treating clinician (row-level security decides; caregivers have no
+    table access). All or nothing: a failed read, or a failed audit entry, returns an error and no data."""
+    client = get_authed_client(user["_access_token"])
+    patient = _visible_patient(client, patient_id)
+    data: dict[str, list] = {}
+    not_available: list[str] = []
+    for table, columns in EXPORT_TABLES:
+        try:
+            data[table] = _all_rows(client, table, columns, patient_id)
+        except Exception as exc:
+            if getattr(exc, "code", None) in _TABLE_MISSING:
+                not_available.append(table)
+                continue
+            raise HTTPException(500, "The export could not be completed, so nothing was exported.")
+    counts = {t: len(r) for t, r in data.items()}
+    if not audit.record(client, patient_id, "record_exported", {"by": user["sub"], "rows": counts}):
+        raise HTTPException(500, "The export could not be recorded in the audit history, so nothing was exported.")
+    body = {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "exported_by": user["sub"],
+        "patient": patient,
+        "records": data,
+        "not_available": not_available,
+        "not_included": ["delivery records of notifications (kept by the server, ids and states only)",
+                         "uploaded report files and voice recordings (they are not stored)"],
+        "note": "Machine-generated entries are decision support, not confirmed diagnoses.",
+    }
+    return JSONResponse(body, headers={"Cache-Control": "no-store",
+                                       "Content-Disposition": f'attachment; filename="patient-record-{patient["id"]}.json"'})
 
 
 @router.post("/{patient_id}/conditions")
@@ -211,11 +363,58 @@ def add_medication(patient_id: str, payload: MedicationIn, user: dict = Depends(
     patient_result = client.table("patients").select("id").eq("id", patient_id).execute()
     if not patient_result.data:
         raise HTTPException(404, "patient not found")
-    row = {"patient_id": patient_id, **payload.model_dump()}
-    result = client.table("medications").insert(row).execute()
+    _check_dates(payload.started_on, payload.stopped_on)
+    row = {"patient_id": patient_id, **payload.model_dump(mode="json", exclude={"started_on", "stopped_on"})}
+    # Only sent when given, so the route keeps working before the history migration is applied.
+    row.update(payload.model_dump(mode="json", include={"started_on", "stopped_on"}, exclude_none=True))
+    if payload.stopped_on:
+        row["active"] = False
+    try:
+        result = client.table("medications").insert(row).execute()
+    except Exception as exc:
+        if payload.started_on or payload.stopped_on:
+            raise HTTPException(503, MIGRATION_NEEDED) from exc
+        raise
     if not result.data:
         raise HTTPException(500, "Failed to add medication")
     return {"id": result.data[0]["id"]}
+
+
+@router.get("/{patient_id}/medications")
+def list_medications(patient_id: str, user: dict = Depends(get_current_user)):
+    """Medication history: current and stopped medicines."""
+    client = get_authed_client(user["_access_token"])
+    if not client.table("patients").select("id").eq("id", patient_id).execute().data:
+        raise HTTPException(404, "patient not found")
+    rows = client.table("medications").select("*").eq("patient_id", patient_id).execute().data
+    keep = ("id", "name", "active", "schedule", "started_on", "stopped_on")
+    return sorted(({k: r.get(k) for k in keep} for r in rows),
+                  key=lambda r: (not r["active"], str(r["name"]).lower()))
+
+
+@router.patch("/{patient_id}/medications/{medication_id}")
+def change_medication(patient_id: str, medication_id: str, payload: MedicationChangeIn,
+                      user: dict = Depends(get_current_user)):
+    """Record when a medicine was started or stopped. A record of what happened, never an instruction."""
+    client = get_authed_client(user["_access_token"])
+    rows = (client.table("medications").select("*").eq("id", medication_id).eq("patient_id", patient_id)
+            .execute().data)
+    if not rows:
+        raise HTTPException(404, "medication not found")
+    started = payload.started_on or _as_date(rows[0].get("started_on"))
+    _check_dates(started, payload.stopped_on)
+    change = payload.model_dump(mode="json", exclude_none=True)
+    if payload.stopped_on:
+        change["active"] = False
+    if not change:
+        raise HTTPException(422, "give started_on or stopped_on")
+    try:
+        done = client.table("medications").update(change).eq("id", medication_id).execute()
+    except Exception as exc:
+        raise HTTPException(503, MIGRATION_NEEDED) from exc
+    if not done.data:
+        raise HTTPException(403, "the medication could not be changed. " + MIGRATION_NEEDED)
+    return {"id": medication_id, **change}
 
 
 @router.get("/{patient_id}/timeline")
@@ -277,7 +476,7 @@ def get_explanations(patient_id: str, workflow_id: str, user: dict = Depends(get
         },
         "safety_and_actions": [
             {
-                "action_type": a["action_type"], "status": a["status"], "risk_level": a["risk_level"],
+                "action_type": a["action_type"], "status": shown_status(a), "risk_level": a["risk_level"],
                 "autonomy_level": a["autonomy_level"], "requires_human_approval": a["requires_human_approval"],
                 "safety_reasons": a["safety_reasons_json"],
             } for a in actions

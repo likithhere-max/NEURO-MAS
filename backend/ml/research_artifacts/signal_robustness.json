@@ -1,0 +1,322 @@
+{
+  "label": "SYNTHETIC / RESEARCH",
+  "recordings_per_condition": 300,
+  "seed": 80443217,
+  "modalities": {
+    "tremor": {
+      "clean": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "tremor_rms_ms2": 0.0,
+          "peak_concentration": 0.0
+        },
+        "model": {
+          "answered_share_of_all": 0.92,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9384057971014492
+        }
+      },
+      "sensor noise": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "tremor_rms_ms2": 0.105,
+          "peak_concentration": 0.175
+        },
+        "model": {
+          "answered_share_of_all": 0.9466666666666667,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9014084507042254
+        }
+      },
+      "strong sensor noise": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "tremor_rms_ms2": 1.029,
+          "peak_concentration": 0.564
+        },
+        "model": {
+          "answered_share_of_all": 0.95,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.8421052631578947
+        }
+      },
+      "10% of samples lost": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "tremor_rms_ms2": 0.007,
+          "peak_concentration": 0.004
+        },
+        "model": {
+          "answered_share_of_all": 0.9166666666666666,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9418181818181818
+        }
+      },
+      "half the sampling rate": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "tremor_rms_ms2": 0.032,
+          "peak_concentration": 0.062
+        },
+        "model": {
+          "answered_share_of_all": 0.9266666666666666,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9244604316546763
+        }
+      },
+      "readings in g, not m/s^2": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      },
+      "gravity already removed": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      },
+      "sensor stuck": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      },
+      "sensor at its limit": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      }
+    },
+    "gait": {
+      "clean": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "cadence_spm": 0.0,
+          "step_time_cv": 0.0,
+          "step_time_asymmetry": 0.0
+        },
+        "model": {
+          "answered_share_of_all": 0.9633333333333334,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9273356401384083
+        }
+      },
+      "sensor noise": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "cadence_spm": 0.0,
+          "step_time_cv": 0.015,
+          "step_time_asymmetry": 0.066
+        },
+        "model": {
+          "answered_share_of_all": 0.9533333333333334,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9335664335664335
+        }
+      },
+      "strong sensor noise": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "cadence_spm": 0.0,
+          "step_time_cv": 0.046,
+          "step_time_asymmetry": 0.163
+        },
+        "model": {
+          "answered_share_of_all": 0.9433333333333334,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9293286219081273
+        }
+      },
+      "10% of samples lost": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "cadence_spm": 0.0,
+          "step_time_cv": 0.007,
+          "step_time_asymmetry": 0.045
+        },
+        "model": {
+          "answered_share_of_all": 0.96,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9305555555555556
+        }
+      },
+      "half the sampling rate": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "cadence_spm": 0.001,
+          "step_time_cv": 0.082,
+          "step_time_asymmetry": 0.227
+        },
+        "model": {
+          "answered_share_of_all": 0.9466666666666667,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9119718309859155
+        }
+      },
+      "readings in g, not m/s^2": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      },
+      "gravity already removed": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      },
+      "sensor stuck": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      },
+      "sensor at its limit": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      }
+    },
+    "voice": {
+      "clean": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "voice_f0_sd_semitones": 0.0,
+          "voice_jitter_pct": 0.0,
+          "voice_shimmer_pct": 0.0,
+          "voice_hnr_db": 0.0
+        },
+        "model": {
+          "answered_share_of_all": 0.9833333333333333,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9898305084745763
+        }
+      },
+      "quiet room noise": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "voice_f0_sd_semitones": 0.012,
+          "voice_jitter_pct": 0.04,
+          "voice_shimmer_pct": 0.108,
+          "voice_hnr_db": 0.073
+        },
+        "model": {
+          "answered_share_of_all": 0.96,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9756944444444444
+        }
+      },
+      "loud background noise": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      },
+      "microphone far away": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "voice_f0_sd_semitones": 0.0,
+          "voice_jitter_pct": 0.0,
+          "voice_shimmer_pct": 0.0,
+          "voice_hnr_db": 0.0
+        },
+        "model": {
+          "answered_share_of_all": 0.9833333333333333,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9898305084745763
+        }
+      },
+      "8 kHz recording": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "voice_f0_sd_semitones": 0.097,
+          "voice_jitter_pct": 0.023,
+          "voice_shimmer_pct": 0.046,
+          "voice_hnr_db": 0.01
+        },
+        "model": {
+          "answered_share_of_all": 0.9766666666666667,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.9829351535836177
+        }
+      },
+      "too loud (clipped)": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      },
+      "silence": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      },
+      "noise only": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      }
+    },
+    "spiral": {
+      "clean": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "spiral_deviation": 0.0,
+          "spiral_speed_cv": 0.0,
+          "spiral_duration_s": 0.0,
+          "spiral_wobble": 0.0
+        },
+        "model": {
+          "answered_share_of_all": 0.5533333333333333,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.8433734939759037
+        }
+      },
+      "finger jitter": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "spiral_deviation": 0.078,
+          "spiral_speed_cv": 0.048,
+          "spiral_duration_s": 0.0,
+          "spiral_wobble": 0.474
+        },
+        "model": {
+          "answered_share_of_all": 0.6,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.8111111111111111
+        }
+      },
+      "40% of points lost": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "spiral_deviation": 0.021,
+          "spiral_speed_cv": 0.072,
+          "spiral_duration_s": 0.003,
+          "spiral_wobble": 0.1
+        },
+        "model": {
+          "answered_share_of_all": 0.51,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.8366013071895425
+        }
+      },
+      "coarse timestamps": {
+        "should_be_refused": false,
+        "measured_share": 1.0,
+        "median_relative_change": {
+          "spiral_deviation": 0.004,
+          "spiral_speed_cv": 0.326,
+          "spiral_duration_s": 0.0,
+          "spiral_wobble": 0.053
+        },
+        "model": {
+          "answered_share_of_all": 0.5366666666666666,
+          "refused_as_unfamiliar_share": 0.0,
+          "accuracy_when_answered": 0.8322981366459627
+        }
+      },
+      "finger lifted": {
+        "should_be_refused": true,
+        "measured_share": 0.0
+      }
+    }
+  }
+}

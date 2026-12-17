@@ -1,0 +1,288 @@
+{
+  "task": "clustering",
+  "title": "E. Profile clustering",
+  "label": "SYNTHETIC / RESEARCH / DEMONSTRATION",
+  "data_kind": "synthetic",
+  "version": "1.1.0",
+  "created": "2026-12-13T05:35:58+00:00",
+  "training_seconds": 3.4,
+  "hardware": {
+    "device": "cpu",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "logical_cores": 2,
+    "ram_total_gb": 7.8,
+    "system": "Linux 6.18.44-fc-v1607",
+    "python": "3.13.18",
+    "gpu": null
+  },
+  "sklearn_version": "1.9.1",
+  "features": [
+    "headache",
+    "dizziness",
+    "fatigue",
+    "sleep_problem",
+    "rest_tremor",
+    "action_tremor",
+    "handwriting_change",
+    "walking_difficulty",
+    "stiffness",
+    "slowness",
+    "balance_problem",
+    "falls",
+    "memory_complaint",
+    "word_finding",
+    "speech_change",
+    "numbness",
+    "coordination_change",
+    "light_sensitivity",
+    "nausea",
+    "blurred_vision",
+    "low_mood",
+    "neck_pain",
+    "palpitations",
+    "age",
+    "duration_weeks",
+    "severity"
+  ],
+  "datasets": [
+    {
+      "name": "symptom_scenarios",
+      "seed": 20261213,
+      "sha256": "969ac0c06e34e48add5ba2c466277d9cf40ce21d2f68a4f392417b0aedebf447",
+      "patients": 10000
+    }
+  ],
+  "limitations": [
+    "Trained and tested only on SYNTHETIC data: scores show how well it recovers the simulator's rules.",
+    "Not clinically validated. Never a diagnosis, never a basis for treatment.",
+    "Groups overlap heavily (low silhouette): a way to browse data, not subtypes."
+  ],
+  "algorithm": "kmeans",
+  "hyperparameters": {
+    "k": 9,
+    "pca_components": 8
+  },
+  "k_search": {
+    "3": {
+      "silhouette": 0.1576781611718058,
+      "bootstrap_stability_ari": 0.8950348421695467
+    },
+    "4": {
+      "silhouette": 0.164965186114751,
+      "bootstrap_stability_ari": 0.6239971483981461
+    },
+    "5": {
+      "silhouette": 0.17636024118974333,
+      "bootstrap_stability_ari": 0.5522875751506826
+    },
+    "6": {
+      "silhouette": 0.18382325183583847,
+      "bootstrap_stability_ari": 0.7199770562473919
+    },
+    "7": {
+      "silhouette": 0.20458523028996237,
+      "bootstrap_stability_ari": 0.9061171846227516
+    },
+    "8": {
+      "silhouette": 0.20566835528132765,
+      "bootstrap_stability_ari": 0.927968568853178
+    },
+    "9": {
+      "silhouette": 0.19199744937115748,
+      "bootstrap_stability_ari": 0.9619321864423732
+    },
+    "10": {
+      "silhouette": 0.18085032946010549,
+      "bootstrap_stability_ari": 0.7738119019090073
+    },
+    "11": {
+      "silhouette": 0.17307238980675962,
+      "bootstrap_stability_ari": 0.6397744030061995
+    },
+    "12": {
+      "silhouette": 0.16262329616355042,
+      "bootstrap_stability_ari": 0.702360506222249
+    }
+  },
+  "split": {
+    "train": 5979,
+    "test": 1463
+  },
+  "evaluation": {
+    "test": {
+      "silhouette": 0.18720568065563312,
+      "agreement_with_simulator_pattern_ari": 0.38345703883659643,
+      "gaussian_mixture_ari_for_comparison": 0.1909196487862675
+    },
+    "shifted": null
+  },
+  "groups": [
+    {
+      "group": 1,
+      "size": 600,
+      "stands_out": [
+        {
+          "feature": "action_tremor",
+          "direction": "higher"
+        },
+        {
+          "feature": "duration_weeks",
+          "direction": "higher"
+        },
+        {
+          "feature": "handwriting_change",
+          "direction": "higher"
+        }
+      ]
+    },
+    {
+      "group": 2,
+      "size": 488,
+      "stands_out": [
+        {
+          "feature": "light_sensitivity",
+          "direction": "higher"
+        },
+        {
+          "feature": "headache",
+          "direction": "higher"
+        },
+        {
+          "feature": "blurred_vision",
+          "direction": "higher"
+        }
+      ]
+    },
+    {
+      "group": 3,
+      "size": 973,
+      "stands_out": [
+        {
+          "feature": "dizziness",
+          "direction": "higher"
+        },
+        {
+          "feature": "balance_problem",
+          "direction": "higher"
+        },
+        {
+          "feature": "nausea",
+          "direction": "higher"
+        }
+      ]
+    },
+    {
+      "group": 4,
+      "size": 537,
+      "stands_out": [
+        {
+          "feature": "rest_tremor",
+          "direction": "higher"
+        },
+        {
+          "feature": "slowness",
+          "direction": "higher"
+        },
+        {
+          "feature": "stiffness",
+          "direction": "higher"
+        }
+      ]
+    },
+    {
+      "group": 5,
+      "size": 1086,
+      "stands_out": [
+        {
+          "feature": "severity",
+          "direction": "lower"
+        },
+        {
+          "feature": "fatigue",
+          "direction": "higher"
+        },
+        {
+          "feature": "duration_weeks",
+          "direction": "lower"
+        }
+      ]
+    },
+    {
+      "group": 6,
+      "size": 658,
+      "stands_out": [
+        {
+          "feature": "numbness",
+          "direction": "higher"
+        },
+        {
+          "feature": "falls",
+          "direction": "higher"
+        },
+        {
+          "feature": "walking_difficulty",
+          "direction": "higher"
+        }
+      ]
+    },
+    {
+      "group": 7,
+      "size": 598,
+      "stands_out": [
+        {
+          "feature": "word_finding",
+          "direction": "higher"
+        },
+        {
+          "feature": "memory_complaint",
+          "direction": "higher"
+        },
+        {
+          "feature": "age",
+          "direction": "higher"
+        }
+      ]
+    },
+    {
+      "group": 8,
+      "size": 428,
+      "stands_out": [
+        {
+          "feature": "palpitations",
+          "direction": "higher"
+        },
+        {
+          "feature": "fatigue",
+          "direction": "higher"
+        },
+        {
+          "feature": "low_mood",
+          "direction": "higher"
+        }
+      ]
+    },
+    {
+      "group": 9,
+      "size": 611,
+      "stands_out": [
+        {
+          "feature": "neck_pain",
+          "direction": "higher"
+        },
+        {
+          "feature": "age",
+          "direction": "lower"
+        },
+        {
+          "feature": "sleep_problem",
+          "direction": "higher"
+        }
+      ]
+    }
+  ],
+  "quality_gate": {
+    "passed": true,
+    "rule": "exploratory: not gated"
+  },
+  "model_sha256": "74a9db38f854adb161571baa1ba51dce23641fee43d2e50a7daa0a633b4d3e76"
+}

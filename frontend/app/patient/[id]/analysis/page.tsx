@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
+import { EmptyState, PageHeader } from "@/components/ui";
+import ResearchPanel from "@/components/ResearchPanel";
 
 export default function AnalysisPage() {
   const { patientId, latestAssessment, latestWorkflow } = usePatient();
@@ -11,15 +13,15 @@ export default function AnalysisPage() {
 
   if (!latestWorkflow) {
     return (
-      <div className="card text-center py-12">
-        <div className="text-lg font-semibold mb-2">No analysis yet</div>
-        <Link
-          href={`/patient/${patientId}/assessment`}
-          className="inline-block bg-neuro-accent text-neuro-bg font-medium rounded-lg px-4 py-2 text-sm"
-        >
-          Start Symptom Assessment
-        </Link>
-      </div>
+      <>
+        <PageHeader title="Analysis" />
+        <div className="card">
+          <EmptyState icon="diagnostics" title="No analysis yet"
+            action={<Link href={`/patient/${patientId}/assessment`} className="btn btn-primary">Start Symptom Assessment</Link>}>
+            Describe the symptoms in the patient&apos;s own words to get candidate conditions, rule-based risk, evidence and next steps.
+          </EmptyState>
+        </div>
+      </>
     );
   }
 
@@ -32,10 +34,16 @@ export default function AnalysisPage() {
 
   return (
     <div className="space-y-6">
+      <PageHeader title="Analysis" subtitle="AI-generated candidates, their reasons, and what is still unknown." />
       <div className="card">
-        <h1 className="font-semibold text-lg mb-1">Possible neurological conditions considered</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="card-title mb-1">Possible neurological conditions considered</h2>
+          <button type="button" onClick={() => window.print()} className="print:hidden text-xs border border-neuro-border rounded-md px-2 py-1">
+            Print or save as PDF
+          </button>
+        </div>
         <p className="text-xs text-neuro-muted mb-4">
-          These are AI-generated candidate conditions for clinician review — not a confirmed diagnosis.
+          These are AI-generated candidate conditions for clinician review — not a confirmed diagnosis. The match score is a heuristic from 0 to 1, not a probability.
         </p>
         <div className="space-y-3">
           {candidates.map((c: any, i: number) => (
@@ -47,7 +55,7 @@ export default function AnalysisPage() {
                     {c.preferred_name}
                   </Link>
                 </div>
-                <span className="badge badge-info">{Math.round((c.confidence || 0) * 100)}% match</span>
+                <span className="badge badge-info">match score {(c.confidence || 0).toFixed(2)}</span>
               </div>
               <div className="h-1.5 rounded-full bg-neuro-panel2 overflow-hidden mt-2">
                 <div
@@ -83,6 +91,8 @@ export default function AnalysisPage() {
           </div>
         )}
       </div>
+
+      <ResearchPanel patientId={patientId} part="diagnosis" />
 
       <div className="card">
         <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
@@ -126,7 +136,7 @@ export default function AnalysisPage() {
               {knowledge.citations?.length || 0} evidence citation(s) retrieved
             </div>
             <div>
-              <span className="font-medium">Risk contribution: </span>overall bucket &quot;{risk.overall_bucket}&quot;
+              <span className="font-medium">Risk contribution: </span>{risk.insufficient_information ? "not assessed — not enough information" : <>overall bucket &quot;{risk.overall_bucket}&quot;</>}
             </div>
             <div>
               <span className="font-medium">Uncertainty: </span>

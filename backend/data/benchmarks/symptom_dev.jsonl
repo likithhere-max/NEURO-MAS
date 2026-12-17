@@ -1,0 +1,76 @@
+{"id": "D0000", "text": "My hands keep shaking.", "labels": {"unspecified_tremor": "present"}}
+{"id": "D0001", "text": "I cannot hold a cup steadily.", "labels": {"action_tremor": "present"}}
+{"id": "D0002", "text": "My walking has become slower.", "labels": {"walking_difficulty": "present"}}
+{"id": "D0003", "text": "I keep losing my balance.", "labels": {"balance_problem": "present"}}
+{"id": "D0004", "text": "My fingers move without my control.", "labels": {}}
+{"id": "D0005", "text": "My speech sounds different.", "labels": {"speech_change": "present"}}
+{"id": "D0006", "text": "I feel unusually stiff.", "labels": {"stiffness": "present"}}
+{"id": "D0007", "text": "I have trouble starting to walk.", "labels": {"walking_difficulty": "present"}}
+{"id": "D0008", "text": "when my hand is just resting on the sofa it trembles", "labels": {"rest_tremor": "present"}}
+{"id": "D0009", "text": "tea spills everywhere because my hand is so wobbly", "labels": {"action_tremor": "present"}}
+{"id": "D0010", "text": "i cant button my shirt, fingers shake the whole time", "labels": {"action_tremor": "present"}}
+{"id": "D0011", "text": "my signature has become really tiny lately", "labels": {"handwriting_change": "present"}}
+{"id": "D0012", "text": "i drag my feet now when i walk", "labels": {"walking_difficulty": "present"}}
+{"id": "D0013", "text": "my joints are so rigid in the morning", "labels": {"stiffness": "present"}}
+{"id": "D0014", "text": "getting dressed takes me forever these days", "labels": {"slowness": "present"}}
+{"id": "D0015", "text": "i nearly fell in the bathroom twice", "labels": {"balance_problem": "present"}}
+{"id": "D0016", "text": "i tripped on the step and hit the floor", "labels": {"falls": "present"}}
+{"id": "D0017", "text": "i keep forgetting where i parked", "labels": {"memory_complaint": "present"}}
+{"id": "D0018", "text": "words get stuck on the tip of my tongue", "labels": {"word_finding": "present"}}
+{"id": "D0019", "text": "my wife says i am mumbling a lot", "labels": {"speech_change": "present"}}
+{"id": "D0020", "text": "the soles of my feet are tingling", "labels": {"numbness": "present"}}
+{"id": "D0021", "text": "i keep knocking things over", "labels": {"coordination_change": "present"}}
+{"id": "D0022", "text": "bright lights really hurt my eyes", "labels": {"light_sensitivity": "present"}}
+{"id": "D0023", "text": "my stomach keeps churning", "labels": {"nausea": "present"}}
+{"id": "D0024", "text": "the words on the page look all smeared", "labels": {"blurred_vision": "present"}}
+{"id": "D0025", "text": "i have lost all interest in gardening", "labels": {"low_mood": "present"}}
+{"id": "D0026", "text": "there is a painful crick in my neck", "labels": {"neck_pain": "present"}}
+{"id": "D0027", "text": "my heart starts hammering out of nowhere", "labels": {"palpitations": "present"}}
+{"id": "D0028", "text": "head is paining since 2 days", "labels": {"headache": "present"}}
+{"id": "D0029", "text": "giddiness when i get up from bed", "labels": {"dizziness": "present"}}
+{"id": "D0030", "text": "feeling very tired all the time", "labels": {"fatigue": "present"}}
+{"id": "D0031", "text": "i lie awake till 4 every night", "labels": {"sleep_problem": "present"}}
+{"id": "D0032", "text": "i dont have any headaches", "labels": {"headache": "denied"}}
+{"id": "D0033", "text": "no dizziness, nausea or blurred vision", "labels": {"dizziness": "denied", "nausea": "denied", "blurred_vision": "denied"}}
+{"id": "D0034", "text": "i have never had a fall", "labels": {"falls": "denied"}}
+{"id": "D0035", "text": "my hands are not shaking at all", "labels": {"unspecified_tremor": "denied"}}
+{"id": "D0036", "text": "i sleep fine, no trouble sleeping", "labels": {"sleep_problem": "denied"}}
+{"id": "D0037", "text": "walking is not a problem for me", "labels": {}}
+{"id": "D0038", "text": "i am not slow or stiff", "labels": {"slowness": "denied", "stiffness": "denied"}}
+{"id": "D0039", "text": "no numbness but my neck hurts", "labels": {"numbness": "denied", "neck_pain": "present"}}
+{"id": "D0040", "text": "headaches are gone now but i am still dizzy", "labels": {"headache": "past", "dizziness": "present"}}
+{"id": "D0041", "text": "i used to get migraines as a teenager", "labels": {"headache": "past"}}
+{"id": "D0042", "text": "last year i had a bad tremor but it went away", "labels": {"unspecified_tremor": "past"}}
+{"id": "D0043", "text": "i used to walk fast but now i shuffle", "labels": {"walking_difficulty": "present"}}
+{"id": "D0044", "text": "i am much slower than i used to be", "labels": {"slowness": "present"}}
+{"id": "D0045", "text": "maybe my memory is getting worse, not sure", "labels": {"memory_complaint": "uncertain"}}
+{"id": "D0046", "text": "i think i might be a bit unsteady", "labels": {"balance_problem": "uncertain"}}
+{"id": "D0047", "text": "what if i start falling like my gran did", "labels": {"falls": "hypothetical"}}
+{"id": "D0048", "text": "is shaking hands a sign of something serious?", "labels": {"unspecified_tremor": "hypothetical"}}
+{"id": "D0049", "text": "i am worried i will lose my balance when i am older", "labels": {"balance_problem": "hypothetical"}}
+{"id": "D0050", "text": "my father has a tremor in his hand", "labels": {"unspecified_tremor": "other"}}
+{"id": "D0051", "text": "my mum keeps forgetting things", "labels": {"memory_complaint": "other"}}
+{"id": "D0052", "text": "my daughter says i keep repeating the same story again", "labels": {"memory_complaint": "present"}}
+{"id": "D0053", "text": "my neighbour fell down the stairs", "labels": {"falls": "other"}}
+{"id": "D0054", "text": "do i have parkinsons?", "labels": {}}
+{"id": "D0055", "text": "i fell asleep on the bus", "labels": {}}
+{"id": "D0056", "text": "i am tired of my boss", "labels": {}}
+{"id": "D0057", "text": "i need to check my bank balance", "labels": {}}
+{"id": "D0058", "text": "i gave a speech at the wedding and it went well", "labels": {}}
+{"id": "D0059", "text": "my phone screen is cracked", "labels": {}}
+{"id": "D0060", "text": "i am feeling sick of this traffic", "labels": {}}
+{"id": "D0061", "text": "the internet is very slow today", "labels": {}}
+{"id": "D0062", "text": "do not forget to send me the report", "labels": {}}
+{"id": "D0063", "text": "i dropped my sister at the station", "labels": {}}
+{"id": "D0064", "text": "there is a light shower outside", "labels": {}}
+{"id": "D0065", "text": "i have a sore throat and a cough", "labels": {}}
+{"id": "D0066", "text": "my ankle is swollen after football", "labels": {}}
+{"id": "D0067", "text": "the room is spinning", "labels": {"dizziness": "present"}}
+{"id": "D0068", "text": "i feel woozy and weak all over", "labels": {"dizziness": "present", "fatigue": "present"}}
+{"id": "D0069", "text": "everything looks hazy and my head is splitting", "labels": {"blurred_vision": "present", "headache": "present"}}
+{"id": "D0070", "text": "hedache and dizy since morning", "labels": {"headache": "present", "dizziness": "present"}}
+{"id": "D0071", "text": "my hnad shakes wen i hold a spoon", "labels": {"action_tremor": "present"}}
+{"id": "D0072", "text": "i keep forgeting peoples names", "labels": {"memory_complaint": "present"}}
+{"id": "D0073", "text": "trouble walkng and my balence is bad", "labels": {"walking_difficulty": "present", "balance_problem": "present"}}
+{"id": "D0074", "text": "cant slep at nite", "labels": {"sleep_problem": "present"}}
+{"id": "D0075", "text": "my writting is getting smaler", "labels": {"handwriting_change": "present"}}

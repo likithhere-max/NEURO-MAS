@@ -1,4 +1,6 @@
 from __future__ import annotations
+
+from datetime import date
 from typing import Any, Optional
 import math
 
@@ -67,6 +69,7 @@ class PatientOut(BaseModel):
     age: Optional[int]
     sex: Optional[str]
     conditions: list[str]
+    created_at: Optional[str] = None  # None where the database has no creation time for the record
     model_config = {"from_attributes": True}
 class SymptomIn(BaseModel):
     name: str = Field(max_length=300)
@@ -96,6 +99,8 @@ class MedicationIn(BaseModel):
     # FRACTION in [0, 1] (0.85 == 85%), the unit every agent assumes. Percent values (e.g. 85) are rejected
     # rather than silently misread.
     adherence_pct_30d: Optional[float] = Field(default=None, ge=0.0, le=1.0, allow_inf_nan=False)
+    started_on: Optional[date] = None
+    stopped_on: Optional[date] = None
 class WorkflowTriggerIn(BaseModel):
     trigger_reason: str = "manual_check_in"
     observations: ObservationBatchIn

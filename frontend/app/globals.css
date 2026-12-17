@@ -2,21 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body {
-  background-color: #0b1020;
-  color: #e7ecff;
+@layer base {
+  html, body { @apply bg-neuro-bg text-neuro-text antialiased; }
+  h1 { @apply text-2xl font-semibold tracking-tight; }
+  h2 { @apply text-base; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+  summary:focus-visible, canvas:focus-visible {
+    outline: 2px solid theme("colors.neuro.accent");
+    outline-offset: 2px;
+  }
+  input[type="checkbox"], input[type="radio"] { accent-color: theme("colors.neuro.accent"); @apply h-4 w-4 align-[-3px]; }
+  input[type="file"] { @apply text-sm text-neuro-muted; }
+  input[type="file"]::file-selector-button {
+    @apply mr-3 cursor-pointer rounded-lg border border-neuro-border bg-neuro-lav px-3 py-1.5 text-sm font-medium text-neuro-accentdark;
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 }
 
-.card {
-  @apply bg-neuro-panel border border-neuro-border rounded-xl p-4;
+@layer components {
+  .card { @apply rounded-card border border-neuro-border bg-neuro-panel p-5 shadow-card; }
+  .card-title { @apply text-base font-semibold text-neuro-text; }
+  .card-sub { @apply text-xs text-neuro-muted; }
+  .inset { @apply rounded-xl border border-neuro-border bg-neuro-panel2; }
+  .row { @apply rounded-xl border border-neuro-border px-4 py-3; }
+
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+  .badge-info { @apply bg-neuro-lav text-neuro-accentdark; }
+  .badge-ok { @apply bg-neuro-mint text-neuro-ok; }
+  .badge-warn { @apply bg-neuro-warnbg text-neuro-warn; }
+  .badge-high { @apply bg-neuro-highbg text-neuro-high; }
+  .badge-critical { @apply bg-neuro-criticalbg text-neuro-critical; }
+
+  .btn { @apply inline-flex min-h-[2.5rem] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-sm { @apply min-h-[2rem] rounded-lg px-3 py-1 text-xs; }
+  .btn-primary { @apply bg-neuro-accent text-white hover:bg-neuro-accentdark; }
+  .btn-secondary { @apply border border-neuro-border bg-neuro-panel text-neuro-text hover:bg-neuro-lav; }
+  .btn-soft { @apply bg-neuro-lav text-neuro-accentdark hover:bg-[#E4DEFD]; }
+  .link { @apply font-medium text-neuro-accent hover:text-neuro-accentdark hover:underline; }
+
+  .input { @apply min-h-[2.5rem] rounded-xl border border-neuro-control bg-neuro-panel px-3 py-2 text-sm text-neuro-text placeholder:text-neuro-muted; }
+  .field-label { @apply mb-1 block text-xs font-medium text-neuro-muted; }
+
+  .data-table { @apply w-full text-sm; }
+  .data-table th { @apply border-b border-neuro-border px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-neuro-muted; }
+  .data-table td { @apply border-b border-neuro-border px-3 py-3 align-top; }
+  .data-table tbody tr:last-child td { @apply border-b-0; }
+
+  .notice { @apply rounded-xl border px-4 py-3 text-sm; }
+  .notice-info { @apply border-neuro-accent2/30 bg-neuro-lav text-neuro-text; }
+  .notice-ok { @apply border-neuro-ok/20 bg-neuro-mint text-neuro-ok; }
+  .notice-warn { @apply border-neuro-warn/25 bg-neuro-warnbg text-neuro-warn; }
+  .notice-critical { @apply border-neuro-critical/40 bg-neuro-criticalbg text-neuro-critical; }
 }
 
-.badge {
-  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+/* A printed case summary: dark-on-white, without navigation or buttons. */
+@media print {
+  header, nav, aside, button, form { display: none !important; }
+  html, body, .bg-neuro-bg, .card { background: #fff !important; color: #000 !important; }
+  .card { border-color: #999 !important; box-shadow: none !important; break-inside: avoid; }
+  .card * { color: #000 !important; }
+  .app-main { margin: 0 !important; padding: 0 !important; }
 }
-
-.badge-info { @apply bg-neuro-accent/20 text-neuro-accent; }
-.badge-ok { @apply bg-neuro-ok/20 text-neuro-ok; }
-.badge-warn { @apply bg-neuro-warn/20 text-neuro-warn; }
-.badge-high { @apply bg-neuro-high/20 text-neuro-high; }
-.badge-critical { @apply bg-neuro-critical/20 text-neuro-critical; }

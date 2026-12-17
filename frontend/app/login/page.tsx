@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { friendlyMessage } from "../../lib/errors";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { api, setSession } from "@/lib/api";
+import { EXPIRED_NOTE } from "@/lib/expiry";
+import AuthLayout from "@/components/AuthLayout";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,6 +19,12 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const ended = new URLSearchParams(window.location.search).has("expired") || window.sessionStorage.getItem(EXPIRED_NOTE);
+    window.sessionStorage.removeItem(EXPIRED_NOTE);
+    if (ended) setNotice("Your session has ended. Sign in again.");
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,52 +51,52 @@ export default function LoginPage() {
     }
   }
 
+  const field = "input w-full";
   return (
-    <div className="max-w-md mx-auto mt-16">
-      <div className="card">
-        <h1 className="text-lg font-semibold mb-1">
-          {mode === "login" ? "Sign in" : "Create an account"}
-        </h1>
-        <p className="text-sm text-neuro-muted mb-4">
-          NEURO-MAS is built for clinicians first — patients and caregivers get a
-          view of their own data, but every AI-generated finding is reviewed
-          against clinician oversight.
+    <AuthLayout>
+      <div className="card p-7">
+        <h1 className="mb-1">{mode === "login" ? "Welcome back" : "Create an account"}</h1>
+        <p className="mb-5 text-sm text-neuro-muted">
+          {mode === "login" ? "Sign in to your NEURO-MAS workspace." : "Clinicians, patients and caregivers each see only what their role allows."}
         </p>
         <form onSubmit={handleSubmit} className="space-y-3">
           {mode === "register" && (
             <>
-              <input className="w-full bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
-                placeholder="Full name" aria-label="Full name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
-              <select className="w-full bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
-                aria-label="Role" value={role} onChange={(e) => setRole(e.target.value)}>
+              <input className={field} placeholder="Full name" aria-label="Full name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <select className={field} aria-label="Role" value={role} onChange={(e) => setRole(e.target.value)}>
                 <option value="clinician">Clinician</option>
                 <option value="patient">Patient</option>
                 <option value="caregiver">Caregiver</option>
               </select>
               {role === "clinician" && (
-                <input className="w-full bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
-                  placeholder="Clinician invite code (required on deployed servers)" aria-label="Clinician invite code" value={inviteCode}
+                <input className={field} placeholder="Clinician invite code (required on deployed servers)" aria-label="Clinician invite code" value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)} />
               )}
             </>
           )}
-          <input className="w-full bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
-            placeholder="Email" aria-label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <input className="w-full bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
-            placeholder="Password" aria-label="Password" type="password" required minLength={mode === "register" ? 8 : undefined} autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} />
-          {error && <div role="alert" className="text-neuro-critical text-xs">{error}</div>}
-          {notice && <div role="status" className="text-neuro-accent text-xs">{notice}</div>}
-          <button disabled={loading} className="w-full bg-neuro-accent text-neuro-bg font-medium rounded-lg py-2 text-sm disabled:opacity-50">
+          <label className="block">
+            <span className="field-label">Email</span>
+            <input className={field} placeholder="you@example.com" aria-label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </label>
+          <label className="block">
+            <span className="field-label">Password</span>
+            <input className={field} aria-label="Password" type="password" required minLength={mode === "register" ? 8 : undefined} autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} />
+          </label>
+          {mode === "login" && (
+            <p className="text-right"><Link href="/forgot-password" className="link text-xs">Forgot password?</Link></p>
+          )}
+          {error && <div role="alert" className="notice notice-critical">{error}</div>}
+          {notice && <div role="status" className="notice notice-info">{notice}</div>}
+          <button disabled={loading} className="btn btn-primary w-full">
             {loading ? "Please wait..." : mode === "login" ? "Sign in" : "Register & sign in"}
           </button>
         </form>
-        <button
-          className="text-xs text-neuro-muted mt-3 underline"
-          onClick={() => setMode(mode === "login" ? "register" : "login")}
-        >
-          {mode === "login" ? "New here? Create an account" : "Already have an account? Sign in"}
-        </button>
+        <p className="mt-4 text-center">
+          <button type="button" className="link text-sm" onClick={() => setMode(mode === "login" ? "register" : "login")}>
+            {mode === "login" ? "New here? Create an account" : "Already have an account? Sign in"}
+          </button>
+        </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

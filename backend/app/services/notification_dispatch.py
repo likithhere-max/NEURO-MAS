@@ -148,7 +148,10 @@ class SmtpEmailProvider(NotificationProviderV2):
                 if self.username:
                     s.login(self.username, self.password)
                 refused = s.send_message(msg)
-        except smtplib.SMTPRecipientsRefused:
+        except smtplib.SMTPRecipientsRefused as e:
+            # smtplib raises this for a temporary refusal too (greylisting, "try later"): only 5xx is permanent.
+            if e.recipients and all(400 <= code < 500 for code, _ in e.recipients.values()):
+                return ProviderResponse("transient_error", None, "recipient_temporarily_refused")
             return ProviderResponse("rejected", None, "recipient_refused")
         except smtplib.SMTPResponseException as e:
             return ProviderResponse("rejected" if 500 <= e.smtp_code < 600 else "transient_error", None, f"smtp_{e.smtp_code}")
@@ -183,8 +186,16 @@ AuditSink = Callable[[dict], None]
 EscalationHook = Callable[[NotificationRecord], Awaitable[None]]
 
 
-def generic_message(action_type: str, workflow_id: str) -> tuple[str, str]:
-    """PHI-free text: says only that something needs attention and where to look."""
+def generic_message(action_type: str, workflow_id: str, audience: str = "care_team") -> tuple[str, str]:
+    """PHI-free text: says only that something needs attention and where to look. A caregiver's version also leaves
+    out the workflow id and anything about the patient; whether it is urgent is kept, because they may need to act."""
+    if audience == "caregiver":
+        if action_type == "emergency_escalation":
+            return ("NEURO-MAS: urgent - please check on the person you care for",
+                    "Please contact the person who added you as a caregiver now. If they may be in danger, call your "
+                    "local emergency number.\nThis message contains no health details.")
+        return ("NEURO-MAS: there is an update for you",
+                "Sign in to NEURO-MAS to see what has been shared with you.\nThis message contains no health details.")
     subject = "NEURO-MAS: urgent patient alert" if action_type == "emergency_escalation" else "NEURO-MAS: notification"
     body = (f"A NEURO-MAS workflow ({workflow_id}) produced an item that needs your attention.\n"
             "Open the NEURO-MAS dashboard to review it. This message contains no patient details.")
@@ -204,7 +215,8 @@ class NotificationDispatcher:
         self.audit({"event": event, "notification_id": rec.id, "action_id": rec.action_id, "workflow_id": rec.workflow_id,
                     "channel": rec.channel, "state": rec.state, "attempts": rec.attempts, **extra})
 
-    async def dispatch(self, rec_in: NotificationRecord, *, approved: bool = True) -> NotificationRecord:
+    async def dispatch(self, rec_in: NotificationRecord, *, approved: bool = True, audience: str = "care_team",
+                       still_allowed: Callable[[], bool] | None = None) -> NotificationRecord:
         """Idempotently deliver one notification. `approved=False` keeps it at 'proposed' (human approval pending)."""
         key = rec_in.idempotency_key
         lock = self._locks.setdefault(key, asyncio.Lock())
@@ -231,10 +243,16 @@ class NotificationDispatcher:
             rec.move(QUEUED)
             await self.store.save(rec)                      # durable BEFORE the first send attempt
             self._emit(rec, "notification_queued")
-            subject, body = generic_message(rec.action_type, rec.workflow_id)
+            subject, body = generic_message(rec.action_type, rec.workflow_id, audience)
             req = SendRequest(key, rec.recipient_ref, subject, body)
 
             while rec.attempts < self.max_attempts:
+                if still_allowed is not None and not await asyncio.to_thread(still_allowed):
+                    rec.last_error_class = "permission_withdrawn"      # revoked or opted out while queued/retrying
+                    rec.move(FAILED, "permission_withdrawn")
+                    await self.store.save(rec)
+                    self._emit(rec, "notification_cancelled", error_class="permission_withdrawn")
+                    return rec
                 rec.attempts += 1
                 try:
                     resp = await asyncio.wait_for(asyncio.to_thread(self.provider.send, req), timeout=self.attempt_timeout)
@@ -307,8 +325,8 @@ def action_status_for(rec: NotificationRecord) -> str:
 
 def recipient_for(action_type: str, patient: dict) -> str | None:
     """Opaque user id to notify. Clinician-facing actions go to the treating clinician, patient-facing ones to the
-    patient's own account. Caregivers have no link in the schema, so caregiver notifications return None (=> failed
-    with 'no_recipient', never silently dropped)."""
+    patient's own account. Caregivers are resolved separately (notification_service.caregivers_to_notify, from
+    caregiver_links); with none, a caregiver notification fails with 'no_recipient', never silently dropped."""
     if action_type in {"emergency_escalation", "clinician_notification", "follow_up_scheduling_suggestion"}:
         return patient.get("clinician_id")
     if action_type in {"reminder", "check_in_prompt", "symptom_questionnaire", "educational_intervention", "monitoring_request"}:

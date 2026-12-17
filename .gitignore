@@ -20,3 +20,14 @@ backend/ml/simulation/__pycache__/
 
 # Phase 5: patient-level predictions and fold assignments from real-data runs (never commit)
 backend/ml/validation/results/**/protected/
+backend/live_schema.json
+
+# trained model runs and labelled data stay out of git
+backend/runs/
+
+# synthetic data is rebuilt from seeds; GPU runs and their environment stay local
+backend/data/synthetic/generated/
+backend/ml/research_artifacts/runs_gpu/
+backend/ml/research_artifacts/_candidates/
+backend/runs_gpu/
+backend/.venv-gpu/

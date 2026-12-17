@@ -25,7 +25,16 @@ from app.schemas.patient_state import PatientState
 import math
 
 from app.services.clinical_rules import check_allergy_conflicts, check_interactions, unassessed_medications
+from app.core.config import get_settings
 from app.services.ddi import get_default_checker
+from app.services.dose_check import check_doses, load_reference
+from app.services.medication_checks import (
+    check_class_allergies,
+    check_condition_conflicts,
+    check_duplicates,
+    spelling_suggestions,
+)
+from app.services.medication_files import dose_reference_info
 
 
 class _MedicationSafetyNarrative(BaseModel):
@@ -37,6 +46,7 @@ async def _explain_medication_safety_with_gemini(
     interactions: list[dict],
     allergy_hits: list[dict],
     adherence: float | None,
+    other_findings: list[str],
 ) -> str | None:
     """
     Gives Gemini ONLY the already-computed findings -- nothing else -- so it
@@ -54,6 +64,7 @@ async def _explain_medication_safety_with_gemini(
             lines.append(f"- Allergy conflict found: patient is on {a['drug']}, which is a documented allergy ({a['severity']} severity).")
     else:
         lines.append("- No allergy conflicts found.")
+    lines.extend(f"- {text}" for text in other_findings)
     if adherence is not None:
         lines.append(f"- 30-day medication adherence estimated at {round(adherence * 100, 1)}%.")
 
@@ -86,7 +97,7 @@ async def _explain_medication_safety_with_gemini(
 
 class MedicationSafetyAgent(BaseNeuroAgent):
     name = "medication_safety_agent"
-    capabilities = ["interaction_check", "allergy_check", "adherence_check"]
+    capabilities = ["interaction_check", "allergy_check", "duplicate_check", "condition_check", "adherence_check"]
     reliability_weight = 0.85  # deterministic rule-table lookups -> high trust for what it covers
 
     async def execute(self, task: AgentTask, state: PatientState) -> AgentResult:
@@ -103,12 +114,38 @@ class MedicationSafetyAgent(BaseNeuroAgent):
             ))
 
         allergy_hits = check_allergy_conflicts(active_meds, allergies)
+        allergy_hits += check_class_allergies(active_meds, allergies, {a["drug"] for a in allergy_hits})
         for a in allergy_hits:
             findings.append(AgentFinding(
                 label=f"allergy_conflict:{a['drug']}",
                 detail=a["description"],
                 severity=a["severity"],
             ))
+
+        duplicates = check_duplicates(active_meds)
+        for d in duplicates:
+            findings.append(AgentFinding(label=f"duplicate_therapy:{d['drug_a']}+{d['drug_b']}",
+                                         detail=d["description"], severity=d["severity"]))
+        condition_hits = check_condition_conflicts(active_meds, state.disease_state.conditions)
+        for c in condition_hits:
+            findings.append(AgentFinding(label=f"condition_conflict:{c['drug']}",
+                                         detail=f"{c['description']} Source: {c['reference']}", severity=c["severity"]))
+
+        dose_path = getattr(get_settings(), "dose_reference_path", "")
+        dose_info = dose_reference_info(dose_path)
+        doses = check_doses(state.medication_state.active_medications, load_reference(dose_path),
+                            state.demographics.age, dose_info["status"])
+        for d in doses:
+            if d["status"] == "above_reference":
+                findings.append(AgentFinding(
+                    label=f"dose_above_reference:{d['drug']}",
+                    detail=f"{d['daily_mg']} mg a day is above the reference limit of {d['max_daily_mg']} mg "
+                           f"(source: {d['source']}).", severity="high"))
+        spelled = spelling_suggestions(active_meds)
+        for name, guess in spelled.items():
+            findings.append(AgentFinding(
+                label=f"check_spelling:{name}", severity="info",
+                detail=f"'{name}' is not recognised. If it means '{guess}', correct the record; the checks did not assume it."))
 
         adherence = state.medication_state.adherence_pct_30d
         warnings_extra: list[str] = []
@@ -140,7 +177,7 @@ class MedicationSafetyAgent(BaseNeuroAgent):
 
         # Source-aware pairwise check with distinct statuses (app/services/ddi.py). It ADDS the per-pair status and
         # the incomplete-data warning; the legacy lists above stay for compatibility.
-        ddi = get_default_checker().check(active_meds)
+        ddi = await asyncio.to_thread(get_default_checker().check, active_meds)   # a source may use the network
         incomplete_pairs = [p for p in ddi.pairs if p.status.value not in ("known_interaction", "no_interaction_found_in_source")]
         if incomplete_pairs and not unassessed:
             findings.append(AgentFinding(
@@ -149,17 +186,42 @@ class MedicationSafetyAgent(BaseNeuroAgent):
                        f"available interaction source(s) {ddi.status_counts()}; no finding does NOT mean the combination is safe.",
                 severity="info",
             ))
+        for p in ddi.known:     # interactions found by sources other than the curated table above
+            for a in p.assessments:
+                if a.status.value == "known_interaction" and a.source_id != "curated_illustrative_table":
+                    findings.append(AgentFinding(label=f"interaction:{p.drug_a}+{p.drug_b}",
+                                                 detail=f"{a.description} Source: {a.reference or a.source_id}",
+                                                 severity="medium"))
         warnings_extra.extend(w for w in ddi.warnings if w.startswith("ddi_"))
+
+        # What each check can and cannot say. "nothing_found" is not "safe".
+        counts = ddi.status_counts()
+        evidence_status = {
+            "interactions": "found" if (interactions or ddi.known) else
+                            "unknown" if incomplete_pairs or unassessed else
+                            "nothing_found_in_checked_sources" if ddi.pairs else "not_applicable",
+            "allergies": "found" if allergy_hits else "nothing_found" if allergies else "unknown_no_allergy_list",
+            "conditions": "found" if condition_hits else
+                          "no_rule_matched" if state.disease_state.conditions else "unknown_no_conditions_recorded",
+            "duplicates": "found" if duplicates else "nothing_found",
+            "dose": "above_reference" if any(d["status"] == "above_reference" for d in doses) else
+                    "unknown" if not doses or any(d["status"] == "unknown" for d in doses) else "within_reference",
+            "interaction_pair_counts": counts,
+        }
 
         template_summary = (
             f"Checked {len(active_meds)} active medication(s) against a curated interaction/"
             f"allergy table. Found {len(interactions)} interaction(s), {len(allergy_hits)} "
-            f"allergy conflict(s). No dose changes are proposed by this agent under any circumstance."
+            f"allergy conflict(s), {len(duplicates)} possible duplicate(s) and "
+            f"{len(condition_hits)} condition conflict(s). No dose changes are proposed by this agent under any circumstance."
         )
 
+        if dose_info["status"] not in ("current", "not_configured"):
+            warnings_extra.append(f"dose_reference_{dose_info['status']}")
         warnings = ["curated_interaction_table_is_illustrative_not_exhaustive", "confidence_is_rule_table_coverage_not_probability"] + warnings_extra
         narrative = await _explain_medication_safety_with_gemini(
             len(active_meds), interactions, allergy_hits, adherence,
+            [x["description"] for x in duplicates + condition_hits],
         )
         if narrative:
             reasoning_summary = narrative
@@ -188,6 +250,12 @@ class MedicationSafetyAgent(BaseNeuroAgent):
                 "ddi_report": ddi.as_dict(),
                 "rule_table_size": 5,
                 "allergy_conflicts": allergy_hits,
+                "duplicate_therapy": duplicates,
+                "condition_conflicts": condition_hits,
+                "dose_checks": doses,
+                "dose_reference": dose_info,
+                "spelling_suggestions": spelled,
+                "evidence_status": evidence_status,
                 "adherence_pct_30d": adherence,
                 "action_restriction": "MEDICATION_CHANGES_REQUIRE_CLINICIAN_AUTHORIZATION",
                 "narrative_source": narrative_source,

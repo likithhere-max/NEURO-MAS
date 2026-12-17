@@ -14,6 +14,9 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from app.core.config import get_settings
+from app.services.medication_files import supplied_brands
+
 # Deterministic emergency keyword triggers, one entry per primary condition
 # family. Matching is done on normalized (lowercased) observation text.
 EMERGENCY_KEYWORDS: dict[str, list[str]] = {
@@ -185,6 +188,14 @@ BRAND_TO_GENERIC: dict[str, str] = {
     "lamictal": "lamotrigine", "tegretol": "carbamazepine", "carbatrol": "carbamazepine",
     "coumadin": "warfarin", "jantoven": "warfarin", "mestinon": "pyridostigmine",
     "keppra": "levetiracetam", "amoxil": "amoxicillin", "augmentin": "amoxicillin",
+    # Common Indian brand names (verify against the strip: brands and combinations change).
+    "syndopa": "levodopa", "tidomet": "levodopa", "eptoin": "phenytoin", "valparin": "valproate",
+    "encorate": "valproate", "levipil": "levetiracetam", "tegrital": "carbamazepine", "zeptol": "carbamazepine",
+    "lamitor": "lamotrigine", "pacitane": "trihexyphenidyl", "frisium": "clobazam", "lonazep": "clonazepam",
+    "dolo": "paracetamol", "crocin": "paracetamol", "calpol": "paracetamol", "ecosprin": "aspirin",
+    "gabapin": "gabapentin", "oxetol": "oxcarbazepine", "serenace": "haloperidol", "perinorm": "metoclopramide",
+    "distinon": "pyridostigmine", "gravitor": "pyridostigmine", "sizodon": "risperidone", "suminat": "sumatriptan",
+    "ciplox": "ciprofloxacin", "cifran": "ciprofloxacin",
 }
 DRUG_CLASS_MEMBERS: dict[str, set[str]] = {
     "aminoglycoside": {"gentamicin", "tobramycin", "amikacin", "streptomycin", "neomycin", "kanamycin", "plazomicin"},
@@ -192,7 +203,8 @@ DRUG_CLASS_MEMBERS: dict[str, set[str]] = {
 }
 _SALT_OR_FORM = re.compile(
     r"\b(?:hydrochloride|hcl|sodium|potassium|sulfate|sulphate|tartrate|mesylate|maleate|er|xr|cr|sr|la|dr|odt|"
-    r"tablets?|capsules?|injection|oral|iv|im)\b|\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|units?)\b|\b\d+(?:\.\d+)?\b")
+    r"bisulfate|bisulphate|besylate|besilate|oxalate|succinate|fumarate|phosphate|"
+    r"chrono|retard|mr|xl|od|tablets?|capsules?|injection|oral|iv|im)\b|\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|units?)\b|\b\d+(?:\.\d+)?\b")
 _SPLIT_COMBO = re.compile(r"\s*(?:/|\+|,|;|\band\b|&)\s*")
 
 
@@ -213,10 +225,12 @@ def canonical_drug_names(name: str) -> set[str]:
         stripped = _WS.sub(" ", _SALT_OR_FORM.sub(" ", cand)).strip(" -_")
         if stripped:
             candidates.add(stripped)
+    extra = supplied_brands(get_settings().medication_names_path)
     for cand in candidates:
         for variant in {cand, cand.replace("_", " "), cand.replace(" ", "-")}:
             gen = BRAND_TO_GENERIC.get(variant, variant)
             out.add(gen)
+            out |= extra.get(variant, frozenset())      # a combination brand names every ingredient
     for cls, members in DRUG_CLASS_MEMBERS.items():
         if out & members:
             out.add(cls)

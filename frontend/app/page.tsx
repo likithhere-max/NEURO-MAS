@@ -1,137 +1,193 @@
 "use client";
 
-import { useEffect, useState } from "react";
+// Dashboard. Every number and line here comes from the API; where there is no endpoint, nothing is shown.
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, loadSession } from "@/lib/api";
+import { friendlyMessage } from "@/lib/errors";
+import { metricLabel, shortNumber } from "@/lib/format";
+import { Chart } from "@/components/MonitoringPanel";
+import BrainIllustration from "@/components/BrainIllustration";
+import Icon, { type IconName } from "@/components/icons";
+import { CardHeader, EmptyState, ErrorState, Loading, PageHeader, Stat } from "@/components/ui";
 
-export default function HomePage() {
+type Load<T> = { data?: T; error?: string };
+
+function PatientFocus({ patients, alerts }: { patients: any[]; alerts?: any[] }) {
+  const [id, setId] = useState("");
+  const selected = patients.find((p) => p.id === id)
+    ?? patients.find((p) => alerts?.some((a) => a.patient_id === p.id)) ?? patients[0];
+  const [monitoring, setMonitoring] = useState<Load<any>>({});
+  const [reports, setReports] = useState<Load<any[]>>({});
+
+  const load = useCallback((pid: string, live: () => boolean) => {
+    setMonitoring({});
+    setReports({});
+    api.getMonitoring(pid).then((d: any) => live() && setMonitoring({ data: d }))
+      .catch((e: any) => live() && setMonitoring({ error: friendlyMessage(e.message) }));
+    api.listReports(pid).then((d: any) => live() && setReports({ data: Array.isArray(d) ? d : [] }))
+      .catch((e: any) => live() && setReports({ error: friendlyMessage(e.message) }));
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    load(selected.id, () => live);
+    return () => { live = false; };
+  }, [selected.id, load]);
+
+  const series = monitoring.data?.series?.[0];
+  const actions: [string, string, IconName][] = [
+    ["Add patient", "/patients?new=1", "plus"],
+    ["Upload report", `/patient/${selected.id}/reports`, "upload"],
+    ["Assess symptoms", `/patient/${selected.id}/assessment`, "diagnostics"],
+    ["Review alerts", "/notifications", "bell"],
+    ["Open AI chat", `/patient/${selected.id}/chat`, "assistant"],
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="card flex flex-wrap items-center gap-3 p-4">
+        <label htmlFor="focus" className="text-sm font-semibold">Showing patient</label>
+        <select id="focus" className="input min-w-[12rem]" value={selected.id} onChange={(e) => setId(e.target.value)}>
+          {patients.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
+        </select>
+        <Link href={`/patient/${selected.id}`} className="link ml-auto text-sm">Open patient record &rarr;</Link>
+      </div>
+
+      <div className="space-y-4">
+        <section className="card" aria-label="Longitudinal observations">
+          <CardHeader title="Longitudinal observations" sub={series ? `${metricLabel(series.metric)} · ${series.points.length} readings` : selected.full_name}
+            action={<Link href={`/patient/${selected.id}/longitudinal`} className="link text-xs">All trends</Link>} />
+          {monitoring.error ? <ErrorState message={`Monitoring could not be loaded. ${monitoring.error}`} />
+            : !monitoring.data ? <Loading />
+            : !series ? <EmptyState icon="monitoring" title="No readings yet">Add a reading or a motor test to start a trend.</EmptyState>
+            : (
+              <>
+                <Chart s={series} />
+                <p className="mt-2 text-xs text-neuro-muted">
+                  Latest {shortNumber(series.points[series.points.length - 1].value)} on {String(series.points[series.points.length - 1].at).slice(0, 10)}.
+                  {series.recency?.overdue && <span className="text-neuro-warn"> No new reading for {series.recency.days_since_last} days.</span>}
+                </p>
+              </>
+            )}
+        </section>
+
+        <section className="card" aria-label="Saved reports">
+          <CardHeader title="Saved reports" sub={selected.full_name}
+            action={<Link href={`/patient/${selected.id}/reports`} className="link text-xs">Upload</Link>} />
+          {reports.error ? <ErrorState message={`Reports could not be loaded. ${reports.error}`} />
+            : !reports.data ? <Loading />
+            : !reports.data.length ? <EmptyState icon="records" title="No saved reports">Reports appear here after their values are checked and saved.</EmptyState>
+            : (
+              <div className="overflow-x-auto">
+                <table className="data-table">
+                  <thead><tr><th>Report date</th><th>File</th><th>Values</th></tr></thead>
+                  <tbody>
+                    {[...reports.data].sort((a, b) => String(b.report_date).localeCompare(String(a.report_date))).slice(0, 5).map((r, i) => (
+                      <tr key={i}>
+                        <td className="whitespace-nowrap">{r.report_date}</td>
+                        <td className="break-all">{r.filename}</td>
+                        <td className="tabular-nums">{r.values?.length ?? 0}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+        </section>
+      </div>
+
+      <section className="card" aria-label="Quick actions">
+        <CardHeader title="Quick actions" sub={`Patient actions open ${selected.full_name}.`} />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          {actions.map(([label, href, icon]) => (
+            <Link key={label} href={href} className="btn btn-soft flex-col py-3 text-center">
+              <Icon name={icon} />{label}
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
   const router = useRouter();
-  const [patients, setPatients] = useState<any[]>([]);
-  const [role, setRole] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [newName, setNewName] = useState("");
-  const [newAge, setNewAge] = useState("60");
-  const [newConditionId, setNewConditionId] = useState("");
-  const [diseases, setDiseases] = useState<any[]>([]);
+  const [patients, setPatients] = useState<Load<any[]>>({});
+  const [alerts, setAlerts] = useState<Load<any[]>>({});
+  const [ready, setReady] = useState(false);
 
-  async function refresh() {
-    setLoading(true);
-    setError(null);
-    try {
-      const [p, d] = await Promise.all([api.listPatients(), api.listDiseases()]);
-      setPatients(p);
-      setDiseases(d.diseases || []);
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const load = useCallback(() => {
+    setPatients({});
+    setAlerts({});
+    api.listPatients().then((d: any) => setPatients({ data: d })).catch((e: any) => setPatients({ error: friendlyMessage(e.message) }));
+    api.listAlerts("open").then((d: any) => setAlerts({ data: Array.isArray(d) ? d : [] }))
+      .catch((e: any) => setAlerts({ error: friendlyMessage(e.message) }));
+  }, []);
 
   useEffect(() => {
     const { token, role } = loadSession();
-    if (!token) {
-      router.push("/login");
-      return;
-    }
-    setRole(role);
-    refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!token) return router.push("/login");
+    if (role === "caregiver") return router.push("/caregiver");
+    setReady(true);
+    load();
+  }, [router, load]);
 
-  async function createPatient(e: React.FormEvent) {
-    e.preventDefault();
-    const created = await api.createPatient({ full_name: newName, age: Number(newAge) });
-    // create_patient() deliberately never persists a condition string itself
-    // (ambiguous: disease_id vs. preferred_name -- see the backend's own
-    // comment). If the clinician picked a known pre-existing condition here,
-    // record it through the unambiguous /conditions endpoint instead, so
-    // this dropdown actually does something rather than being silently
-    // discarded (that used to happen -- fixed in the 2-day review sprint).
-    if (newConditionId) {
-      const disease = diseases.find((d) => d.disease_id === newConditionId);
-      if (disease) {
-        await api.addCondition(created.id, {
-          disease_id: disease.disease_id,
-          preferred_name: disease.preferred_name,
-        });
-      }
-    }
-    setNewName("");
-    setNewConditionId("");
-    refresh();
-  }
+  if (!ready) return <Loading />;
+
+  const count = (l: Load<any[]>, keep: (x: any) => boolean = () => true) => (l.error ? null : l.data?.filter(keep).length);
+  const nameOf = (id: string) => patients.data?.find((p) => p.id === id)?.full_name ?? "Patient";
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-2">
-        <h1 className="text-xl font-semibold mb-1">Patients</h1>
-        <p className="text-sm text-neuro-muted mb-4">
-          A Multi-Agent Collaborative System for Autonomous and Personalized Neurological Healthcare.
-          Select a patient to run a neurological assessment workflow and watch the agents collaborate.
-        </p>
-        {error && <div className="text-neuro-critical text-sm mb-3">{error}</div>}
-        {loading ? (
-          <div className="text-sm text-neuro-muted">Loading...</div>
-        ) : patients.length === 0 ? (
-          <div className="card text-sm text-neuro-muted">
-            No patients yet. Create one on the right, or run{" "}
-            <code className="text-neuro-accent2">python -m app.seed.demo_scenarios</code> on the backend for
-            ready-made Epilepsy / Parkinson&apos;s demo patients.
-          </div>
-        ) : (
-          <div className="grid sm:grid-cols-2 gap-3">
-            {patients.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => router.push(`/patient/${p.id}`)}
-                className="card text-left hover:border-neuro-accent transition-colors"
-              >
-                <div className="font-medium">{p.full_name}</div>
-                <div className="text-xs text-neuro-muted">{p.age ? `${p.age} yo` : ""} {p.sex || ""}</div>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {p.conditions.map((c: string) => (
-                    <span key={c} className="badge badge-info">{c}</span>
-                  ))}
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div>
-        <div className="card">
-          <h2 className="font-semibold mb-3">New patient</h2>
-          <form onSubmit={createPatient} className="space-y-3">
-            <input required className="w-full bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
-              placeholder="Full name" value={newName} onChange={(e) => setNewName(e.target.value)} />
-            <input className="w-full bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
-              placeholder="Age" type="number" value={newAge} onChange={(e) => setNewAge(e.target.value)} />
-            <div>
-              <label className="text-xs text-neuro-muted block mb-1">
-                Known pre-existing condition (optional — clinician-documented history, not a diagnosis)
-              </label>
-              <select className="w-full bg-neuro-panel2 border border-neuro-border rounded-lg px-3 py-2 text-sm"
-                value={newConditionId} onChange={(e) => setNewConditionId(e.target.value)}>
-                <option value="">None recorded yet</option>
-                {diseases.map((d: any) => (
-                  <option key={d.disease_id} value={d.disease_id}>{d.preferred_name}</option>
-                ))}
-              </select>
+    <>
+      <PageHeader title="Dashboard" subtitle="Your patients, open alerts and the latest recorded information." />
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-4">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
+            <BrainIllustration />
+            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+              <Stat label="Patients" icon="patients" value={count(patients)} href="/patients" />
+              <Stat label="Open alerts" icon="bell" tone="warn" value={count(alerts)} href="/notifications" />
+              <Stat label="High or critical" icon="alert" tone="critical"
+                value={count(alerts, (a) => a.severity === "high" || a.severity === "critical")} href="/notifications" />
             </div>
-            <button className="w-full bg-neuro-accent text-neuro-bg font-medium rounded-lg py-2 text-sm">
-              Create patient
-            </button>
-          </form>
-          <div className="text-[11px] text-neuro-muted mt-3">
-            To assess new symptoms, create the patient here, then use Symptom Assessment on their dashboard —
-            diagnosis is never made by picking from this list.
           </div>
+          {patients.error ? <ErrorState message={`Patients could not be loaded. ${patients.error}`} onRetry={load} />
+            : !patients.data ? <Loading label="Loading patients…" />
+            : !patients.data.length ? (
+              <div className="card">
+                <EmptyState icon="patients" title="No patients yet"
+                  action={<Link href="/patients?new=1" className="btn btn-primary">Add patient</Link>}>
+                  Add a patient to start recording symptoms, reports and readings.
+                </EmptyState>
+              </div>
+            ) : <PatientFocus patients={patients.data} alerts={alerts.data} />}
         </div>
-        <div className="text-[11px] text-neuro-muted mt-3">Signed in as role: {role}</div>
+
+        <aside className="card h-fit" aria-label="Alerts and follow-up">
+          <CardHeader title="Alerts and follow-up" action={<Link href="/notifications" className="link text-xs">View all</Link>} />
+          {alerts.error ? <ErrorState message={`Alerts could not be loaded. ${alerts.error}`} onRetry={load} />
+            : !alerts.data ? <Loading />
+            : !alerts.data.length ? <EmptyState icon="check" title="No open alerts">This covers recorded alerts only. It is not a check of anyone&apos;s health.</EmptyState>
+            : (
+              <ul className="space-y-2">
+                {alerts.data.slice(0, 6).map((a) => (
+                  <li key={a.id}>
+                    <Link href={`/patient/${a.patient_id}`} className="row block hover:border-neuro-accent2">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate text-sm font-semibold">{nameOf(a.patient_id)}</span>
+                        <span className={`badge ${a.severity === "critical" ? "badge-critical" : a.severity === "high" ? "badge-high" : "badge-warn"}`}>{a.severity}</span>
+                      </span>
+                      <span className="mt-1 block text-xs text-neuro-muted">{a.reason}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </aside>
       </div>
-    </div>
+    </>
   );
 }

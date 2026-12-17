@@ -91,7 +91,7 @@ function FeatureGrid({
             step="any"
             value={values[f.alias]}
             onChange={(e) => onChange(f.alias, Number(e.target.value))}
-            className="w-full bg-neuro-panel2 border border-neuro-border rounded-md px-2 py-1.5 text-xs"
+            className="w-full input"
           />
         </label>
       ))}
@@ -188,7 +188,7 @@ export default function MLLabPage() {
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-xl font-semibold mb-1">ML Lab — standalone research demonstrations</h1>
+        <h1 className="mb-1">ML Lab — standalone research demonstrations</h1>
         <p className="text-sm text-neuro-muted max-w-2xl">
           Two models trained and cross-validated on public UCI Parkinson&apos;s research datasets, served here for
           transparency. Neither is connected to any patient&apos;s data or the live diagnostic pipeline — candidate
@@ -223,13 +223,13 @@ export default function MLLabPage() {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => loadSample("parkinsons")}
-            className="text-xs border border-neuro-border rounded-lg px-3 py-1.5 hover:border-neuro-accent"
+            className="btn btn-secondary btn-sm"
           >
             Load real Parkinson&apos;s-pattern sample
           </button>
           <button
             onClick={() => loadSample("healthy")}
-            className="text-xs border border-neuro-border rounded-lg px-3 py-1.5 hover:border-neuro-accent"
+            className="btn btn-secondary btn-sm"
           >
             Load real healthy-pattern sample
           </button>
@@ -252,7 +252,7 @@ export default function MLLabPage() {
         <button
           onClick={runVoiceClassifier}
           disabled={voiceRunning || !!voiceInfoError}
-          className="bg-neuro-accent text-neuro-bg font-medium rounded-lg px-4 py-2 text-sm disabled:opacity-50"
+          className="btn btn-primary"
         >
           {voiceRunning ? "Running…" : "Run classifier"}
         </button>
@@ -314,7 +314,7 @@ export default function MLLabPage() {
               type="number"
               value={riskValues.test_time}
               onChange={(e) => setRiskValues((p) => ({ ...p, test_time: Number(e.target.value) }))}
-              className="w-full bg-neuro-panel2 border border-neuro-border rounded-md px-2 py-1.5 text-xs"
+              className="w-full input"
             />
           </label>
           <label className="text-xs">
@@ -323,7 +323,7 @@ export default function MLLabPage() {
               type="number"
               value={riskValues.baseline_total_UPDRS}
               onChange={(e) => setRiskValues((p) => ({ ...p, baseline_total_UPDRS: Number(e.target.value) }))}
-              className="w-full bg-neuro-panel2 border border-neuro-border rounded-md px-2 py-1.5 text-xs"
+              className="w-full input"
             />
           </label>
         </div>
@@ -331,7 +331,7 @@ export default function MLLabPage() {
         <button
           onClick={runRiskClassifier}
           disabled={riskRunning || !!riskInfoError}
-          className="bg-neuro-accent text-neuro-bg font-medium rounded-lg px-4 py-2 text-sm disabled:opacity-50"
+          className="btn btn-primary"
         >
           {riskRunning ? "Running…" : "Run classifier"}
         </button>

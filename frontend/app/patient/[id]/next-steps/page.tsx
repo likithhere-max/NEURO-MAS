@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
+import { EmptyState, PageHeader } from "@/components/ui";
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
@@ -19,15 +20,15 @@ export default function NextStepsPage() {
 
   if (!latestWorkflow) {
     return (
-      <div className="card text-center py-12">
-        <div className="text-lg font-semibold mb-2">No assessment yet</div>
-        <Link
-          href={`/patient/${patientId}/assessment`}
-          className="inline-block bg-neuro-accent text-neuro-bg font-medium rounded-lg px-4 py-2 text-sm"
-        >
-          Start Symptom Assessment
-        </Link>
-      </div>
+      <>
+        <PageHeader title="Next steps" />
+        <div className="card">
+          <EmptyState icon="diagnostics" title="No assessment yet"
+            action={<Link href={`/patient/${patientId}/assessment`} className="btn btn-primary">Start Symptom Assessment</Link>}>
+            Describe the symptoms in the patient&apos;s own words to get candidate conditions, rule-based risk, evidence and next steps.
+          </EmptyState>
+        </div>
+      </>
     );
   }
 
@@ -39,6 +40,7 @@ export default function NextStepsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
+      <PageHeader title="Next steps" subtitle="General guidance from the last assessment. Not a treatment plan." />
       {latestWorkflow.is_emergency && (
         <div className="rounded-lg border border-neuro-critical bg-neuro-critical/10 px-4 py-4 text-sm text-neuro-critical font-medium">
           ⚠ This assessment was flagged by the deterministic emergency detector. Seek immediate emergency medical
@@ -46,10 +48,14 @@ export default function NextStepsPage() {
         </div>
       )}
 
+      {latestWorkflow.degraded && (
+        <p role="status" className="notice notice-warn">The last analysis was incomplete, so this guidance rests on partial results.</p>
+      )}
+
       <Section n={1} title="Immediate attention">
         {latestWorkflow.is_emergency || bucket === "critical"
           ? "Current findings indicate this warrants urgent evaluation — seek emergency or urgent care."
-          : "Nothing in the current findings indicates an immediate emergency, based on the deterministic safety rules."}
+          : "The safety rules did not flag an emergency in the last assessment. That does not rule one out: seek urgent care if any warning sign below appears."}
       </Section>
 
       <Section n={2} title="Medical follow-up">
