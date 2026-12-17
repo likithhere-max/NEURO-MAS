@@ -112,6 +112,47 @@ EMERGENCY_PATTERNS: list[tuple[str, str]] = [
     # --- consciousness / general ---
     ("general", r"\b(?:passed out|blacked out|black out|fainted|collaps\w+|unconscious|unresponsive|not responding|won't wake|will not wake|not waking|can't wake|cannot wake|loss of consciousness|lost consciousness|not breathing|stopped breathing|severe head injury|head trauma)\b"),
 ]
+# Second set (17 December 2026), added after a developer-written list showed plain emergency sentences being missed:
+# meningitis signs, "fit" meaning seizure, head injury with warning features, bladder/leg loss, several stroke and
+# breathing phrasings, and statements of suicidal intent. These only ADD alerts. NOT clinically reviewed.
+_SUDDEN = r"\b(?:sudden(?:ly)?|all of a sudden|out of nowhere)\b"
+_NO_DENIAL = r"(?:(?!\b(?:no|not|without)\b)[^.;!?])"          # filler that may not cross a denial
+_STIFF_NECK = (r"\b(?:stiff neck|neck (?:is |has become |feels )?(?:very |so )?(?:stiff|rigid)|stiffness (?:in|of) "
+               r"(?:the |my |his |her )?neck|cannot bend (?:my|his|her) neck)\b")
+_FEVER = r"\b(?:fever\w*|high temperature)\b"
+_A_FIT = r"(?:(?:\b(?:a|the|his|her|my)|'s) fit\b(?! of)|\bfitting\b(?! (?:in|into|room)))"
+_LIMB = r"\b(?:arm|leg|hand|foot|face|side)s?\b"
+EMERGENCY_PATTERNS += [
+    ("meningitis", _FEVER + _NO_DENIAL + r"{0,80}" + _STIFF_NECK),
+    ("meningitis", _STIFF_NECK + _NO_DENIAL + r"{0,80}" + _FEVER),
+    ("meningitis", r"\brash\b[^.;,]{0,25}\b(?:does not|doesn't|won't|will not) fade\b"),
+    ("epilepsy", _A_FIT + r"[^.;]{0,40}\b" + _NUM_MIN + r"\s*\+?\s*(?:min|mins|minutes)\b"),
+    ("epilepsy", _A_FIT + r"[^.;]{0,30}\b(?:won't|will not|not|isn't|hasn't|doesn't)\s+(?:stop\w*|ended|end)\b"),
+    ("epilepsy", r"\bkeeps? having (?:fits|seizures|convulsions)\b|\b(?:fits?|seizures?) (?:one after (?:the )?another|back[- ]to[- ]back)\b"),
+    ("epilepsy", r"\bfirst(?: ever| time)?\b[^.;,]{0,8}\b(?:seizure|convulsion|a fit)\b|\b(?:seizure|convulsion|a fit) for the first time\b"),
+    ("head_injury", r"\b(?:hit|banged|struck|injured|bumped)\b[^.;]{0,25}\bhead\b" + _NO_DENIAL
+                    + r"{0,80}\b(?:vomit\w*|drows\w+|sleepy|confus\w+|seizure|bleed\w*|blacked out|unconscious)\b"),
+    # the same head-injury rule with the warning feature said first
+    ("head_injury", r"\b(?:vomit\w*|drows\w+|confus\w+|blacked out|unconscious)\b" + _NO_DENIAL + r"{0,40}\b(?:after|since)\b"
+                    + _NO_DENIAL + r"{0,30}\b(?:hit|banged|struck|injured|bumped)\b[^.;]{0,25}\bhead\b"),
+    ("general", r"\b(?:hard|difficult|impossible) to wake (?:him|her|them)\b|\b(?:drowsy|sleepy)\b[^.;]{0,25}\bhard to wake\b"),
+    ("spine", r"\b(?:no|lost|losing)\b[^.;,]{0,12}\b(?:control|feeling|sensation)\b[^.;,]{0,25}\b(?:bladder|bowels?|legs?|below)\b"),
+    ("stroke", _LIMB + r"[^.;]{0,30}\b" + _CANT + r" (?:move|lift|feel|use) (?:it|them)\b"),
+    ("stroke", r"\b(?:half|one side|left side|right side) of (?:my|his|her|their) (?:body|face)\b[^.;,]{0,25}\b(?:numb\w*|weak\w*|paraly\w+|droop\w*|stopped working)\b"),
+    ("stroke", _LIMB + r"[^.;,]{0,20}\bstopped working\b"),
+    ("stroke", _SUDDEN + r"[^.;]{0,30}\b" + _CANT + r"[^.;,]{0,10}\b(?:understand|see|walk|stand|speak|grip|grasp)\b"),
+    ("stroke", _SUDDEN + r"[^.;]{0,30}\b(?:double vision|seeing double|heavy|numb\w*|weak\w*|confus\w+)\b"),
+    ("stroke", r"\bheadache\b[^.;]{0,30}\bworst\b[^.;]{0,12}\blife\b|\bmost (?:violent|severe|intense|painful) headache (?:i have|i've|of my)\b"),
+    ("stroke", r"\bone eye\b[^.;,]{0,20}\b(?:went|gone) (?:black|dark|blind)\b|\b(?:black|dark|blind)\w*\b[^.;,]{0,12}\bin one eye\b"),
+    ("breathing", r"\b" + _CANT + r" catch (?:my|his|her|their) breath\b"),
+    ("breathing", r"\bbreathing (?:is|has become|is getting) (?:very )?(?:hard|difficult|laboured|labored)\b"),
+    ("breathing", r"\bswallow(?:ing)?\b[^.;,]{0,20}\bimpossible\b"),
+    # "die" only after "want": "am I going to die?" is a question about an illness, not a statement of intent.
+    ("self_harm", r"\b(?:want|wants|going|planning) to (?:end (?:my|his|her|their) (?:own )?life|kill (?:myself|himself|herself|themselves))\b|\bwants? to die\b"),
+    # "don't want to live" only when the sentence stops there, or says "any more": "... to live in this flat" is not it.
+    ("self_harm", r"\b(?:don't|dont|do not|no longer) want(?:s)? to (?:be alive\b|live(?: any ?more\b|(?=\s*(?:$|[.;,!?]))))|\b(?:doesn't|does not) want to (?:be alive\b|live(?: any ?more\b|(?=\s*(?:$|[.;,!?]))))"),
+    ("self_harm", r"\b(?:thinking (?:about|of)|thoughts of) (?:suicide|killing myself|ending my life|ending it all)\b|\bsuicidal\b"),
+]
 _COMPILED_PATTERNS = [(fam, re.compile(pat)) for fam, pat in EMERGENCY_PATTERNS]
 
 # Narrow, explicit negation cues that must appear shortly BEFORE the match in
@@ -122,12 +163,22 @@ _NEGATION_CUE = re.compile(
     r"\bfree of\b|\bno history of\b|\bno signs? of\b|\bno evidence of\b|\brules? out\b|\bno complaints? of\b)"
     r"[\w\s'/-]{0,25}$"
 )
-_CLAUSE_SPLIT = re.compile(r"[.;,\n!?]|\bbut\b|\bhowever\b|\balthough\b")
+# "and my ...", "because ...", "yet ..." start a new statement, so a "no" or "not" before them does not apply after.
+# "and slurred speech" does not: in "no drooping and slurred speech" both are denied.
+_CLAUSE_SPLIT = re.compile(r"[.;,\n!?]|\bbut\b|\bhowever\b|\balthough\b|\byet\b|\bbecause\b"
+                           r"|\band\b(?=\s+(?:now|then|suddenly|i|i'm|my|his|her|he|she|they)\b)")
+# Words that contain "no", "not" or "without" and deny nothing about the symptom that follows.
+_NOT_A_DENIAL = re.compile(r"\b(?:no idea|no clue|not sure|not certain|no (?:apparent |obvious )?reason|nobody|no[- ]?one\b(?![- ]sided)"
+                           r"|(?:without (?:any )?|with no )warning\b(?! signs?)|not a joke|no joke|not only)\b")
+# "never ... until now", "never ... like this": it is happening for the first time.
+_FIRST_TIME = re.compile(r"\b(?:until (?:now|today|this)|before (?:now|today)|like this)\b")
 
 
 def _is_negated(text: str, start: int) -> bool:
     clause_start = max((m.end() for m in _CLAUSE_SPLIT.finditer(text[:start])), default=0)
-    prefix = text[clause_start:start]
+    prefix = _NOT_A_DENIAL.sub(" ", text[clause_start:start])
+    if _FIRST_TIME.search(_CLAUSE_SPLIT.split(text[start:])[0]):
+        prefix = prefix.replace("never", " ")
     return bool(_NEGATION_CUE.search(prefix))
 
 

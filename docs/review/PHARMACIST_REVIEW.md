@@ -135,7 +135,7 @@ names only some classes.
 ## Versions this package describes
 | Source file | SHA-256 (first 16) |
 |---|---|
-| `app/services/clinical_rules.py` | `69a005522a0be789` |
+| `app/services/clinical_rules.py` | `11a823f1ba3ebc60` |
 | `app/services/medication_checks.py` | `5f52bcaee2b20dc6` |
 | `app/services/ddi.py` | `d68698b5cd684900` |
 | `app/services/dose_check.py` | `7fb7d092b332f465` |

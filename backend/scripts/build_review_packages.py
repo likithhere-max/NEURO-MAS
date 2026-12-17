@@ -171,7 +171,10 @@ Review status in the data file: {kb.meta.get("review_status", "not stated")}
 
 ## Emergency rules
 The patterns are regular expressions, checked in code (no language model). A match is suppressed only by an explicit
-negation earlier in the same clause.
+negation earlier in the same clause. A clause ends at punctuation, at "but", "however", "although", "yet" or
+"because", and at "and" before "my", "his", "her", "he", "she", "I", "they", "now", "then" or "suddenly". Wording such
+as "no idea", "not sure", "no one" or "without warning" is not treated as a denial, and nor is "never" when the same
+sentence says "until now" or "like this". Please check these negation rules as well as the patterns.
 {_table(["ID", "Type", "Pattern or phrases"], [r for r in clin if r[0].startswith(("EM-", "EK-"))])}
 
 ## Versions this package describes

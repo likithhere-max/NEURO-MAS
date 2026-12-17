@@ -108,7 +108,11 @@ def _norm_unit(u: str) -> str:
 
 
 # OCR confuses capital I with lower-case l. Only spellings that are not themselves units are repaired.
-_OCR_UNIT_FIXES = {"ulu/ml": "uiu/ml", "mlu/l": "miu/l"}
+_OCR_UNIT_FIXES = {"ulu/ml": "uiu/ml", "mlu/l": "miu/l", "mg%": "mg/dl", "g%": "g/dl", "gm%": "g/dl"}
+
+# A number followed by one of these is a quantity of medicine, not a test result: "Sodium valproate 500 mg",
+# "Folic acid 5 mg", "Vitamin D3 60000 IU". No catalogued test is reported in these units on their own.
+_DOSE_UNITS = frozenset("mg mcg ug g gm ml iu tab tabs tablet tablets cap caps capsule capsules".split())
 
 
 def _convert(a: Analyte, value: float, unit: str) -> float:
@@ -236,6 +240,8 @@ def _parse_line(line: str, page: Page, lineno: int) -> list[Extracted]:
         tail = rest[num.end():]
         unit_m = _UNIT_RE.match(tail)
         raw_unit = unit_m.group(1) if unit_m else None
+        if raw_unit and _norm_unit(raw_unit) in _DOSE_UNITS and _norm_unit(raw_unit) not in a.conversions:
+            return []                                       # a medicine or supplement line: kept as text
         if raw_unit and raw_unit.lower() in ("ref", "reference", "normal", "range", "h", "l", "to"):
             raw_unit = None
         after = tail[unit_m.end():] if unit_m and raw_unit else tail

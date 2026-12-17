@@ -107,7 +107,10 @@ Review status in the data file: PROTOTYPE - pending clinician verification befor
 
 ## Emergency rules
 The patterns are regular expressions, checked in code (no language model). A match is suppressed only by an explicit
-negation earlier in the same clause.
+negation earlier in the same clause. A clause ends at punctuation, at "but", "however", "although", "yet" or
+"because", and at "and" before "my", "his", "her", "he", "she", "I", "they", "now", "then" or "suddenly". Wording such
+as "no idea", "not sure", "no one" or "without warning" is not treated as a denial, and nor is "never" when the same
+sentence says "until now" or "like this". Please check these negation rules as well as the patterns.
 | ID | Type | Pattern or phrases |
 |---|---|---|
 | EM-01 | emergency pattern (stroke) | \b(?:face\|facial\|mouth\|smile\|lip)\b[^.;,]{0,25}\b(?:droop\w*\|drop(?:ped\|ping\|s)?\|crooked\|uneven\|sagg\w+\|lopsided)\b |
@@ -138,6 +141,30 @@ negation earlier in the same clause.
 | EM-26 | emergency pattern (breathing) | \bmyasthenic crisis\b |
 | EM-27 | emergency pattern (gbs) | \b(?:ascending\|rapidly (?:worsening\|progressing)\|spreading (?:upward\|up))\s+weakness\b\|\bweakness spreading\b |
 | EM-28 | emergency pattern (general) | \b(?:passed out\|blacked out\|black out\|fainted\|collaps\w+\|unconscious\|unresponsive\|not responding\|won't wake\|will not wake\|not waking\|can't wake\|cannot wake\|loss of consciousness\|lost consciousness\|not breathing\|stopped breathing\|severe head injury\|head trauma)\b |
+| EM-29 | emergency pattern (meningitis) | \b(?:fever\w*\|high temperature)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\b(?:stiff neck\|neck (?:is \|has become \|feels )?(?:very \|so )?(?:stiff\|rigid)\|stiffness (?:in\|of) (?:the \|my \|his \|her )?neck\|cannot bend (?:my\|his\|her) neck)\b |
+| EM-30 | emergency pattern (meningitis) | \b(?:stiff neck\|neck (?:is \|has become \|feels )?(?:very \|so )?(?:stiff\|rigid)\|stiffness (?:in\|of) (?:the \|my \|his \|her )?neck\|cannot bend (?:my\|his\|her) neck)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\b(?:fever\w*\|high temperature)\b |
+| EM-31 | emergency pattern (meningitis) | \brash\b[^.;,]{0,25}\b(?:does not\|doesn't\|won't\|will not) fade\b |
+| EM-32 | emergency pattern (epilepsy) | (?:(?:\b(?:a\|the\|his\|her\|my)\|'s) fit\b(?! of)\|\bfitting\b(?! (?:in\|into\|room)))[^.;]{0,40}\b(?:5\|6\|7\|8\|9\|\d{2,}\|five\|six\|seven\|eight\|nine\|ten\|fifteen\|twenty\|thirty)\s*\+?\s*(?:min\|mins\|minutes)\b |
+| EM-33 | emergency pattern (epilepsy) | (?:(?:\b(?:a\|the\|his\|her\|my)\|'s) fit\b(?! of)\|\bfitting\b(?! (?:in\|into\|room)))[^.;]{0,30}\b(?:won't\|will not\|not\|isn't\|hasn't\|doesn't)\s+(?:stop\w*\|ended\|end)\b |
+| EM-34 | emergency pattern (epilepsy) | \bkeeps? having (?:fits\|seizures\|convulsions)\b\|\b(?:fits?\|seizures?) (?:one after (?:the )?another\|back[- ]to[- ]back)\b |
+| EM-35 | emergency pattern (epilepsy) | \bfirst(?: ever\| time)?\b[^.;,]{0,8}\b(?:seizure\|convulsion\|a fit)\b\|\b(?:seizure\|convulsion\|a fit) for the first time\b |
+| EM-36 | emergency pattern (head_injury) | \b(?:hit\|banged\|struck\|injured\|bumped)\b[^.;]{0,25}\bhead\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\b(?:vomit\w*\|drows\w+\|sleepy\|confus\w+\|seizure\|bleed\w*\|blacked out\|unconscious)\b |
+| EM-37 | emergency pattern (head_injury) | \b(?:vomit\w*\|drows\w+\|confus\w+\|blacked out\|unconscious)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,40}\b(?:after\|since)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,30}\b(?:hit\|banged\|struck\|injured\|bumped)\b[^.;]{0,25}\bhead\b |
+| EM-38 | emergency pattern (general) | \b(?:hard\|difficult\|impossible) to wake (?:him\|her\|them)\b\|\b(?:drowsy\|sleepy)\b[^.;]{0,25}\bhard to wake\b |
+| EM-39 | emergency pattern (spine) | \b(?:no\|lost\|losing)\b[^.;,]{0,12}\b(?:control\|feeling\|sensation)\b[^.;,]{0,25}\b(?:bladder\|bowels?\|legs?\|below)\b |
+| EM-40 | emergency pattern (stroke) | \b(?:arm\|leg\|hand\|foot\|face\|side)s?\b[^.;]{0,30}\b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to) (?:move\|lift\|feel\|use) (?:it\|them)\b |
+| EM-41 | emergency pattern (stroke) | \b(?:half\|one side\|left side\|right side) of (?:my\|his\|her\|their) (?:body\|face)\b[^.;,]{0,25}\b(?:numb\w*\|weak\w*\|paraly\w+\|droop\w*\|stopped working)\b |
+| EM-42 | emergency pattern (stroke) | \b(?:arm\|leg\|hand\|foot\|face\|side)s?\b[^.;,]{0,20}\bstopped working\b |
+| EM-43 | emergency pattern (stroke) | \b(?:sudden(?:ly)?\|all of a sudden\|out of nowhere)\b[^.;]{0,30}\b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to)[^.;,]{0,10}\b(?:understand\|see\|walk\|stand\|speak\|grip\|grasp)\b |
+| EM-44 | emergency pattern (stroke) | \b(?:sudden(?:ly)?\|all of a sudden\|out of nowhere)\b[^.;]{0,30}\b(?:double vision\|seeing double\|heavy\|numb\w*\|weak\w*\|confus\w+)\b |
+| EM-45 | emergency pattern (stroke) | \bheadache\b[^.;]{0,30}\bworst\b[^.;]{0,12}\blife\b\|\bmost (?:violent\|severe\|intense\|painful) headache (?:i have\|i've\|of my)\b |
+| EM-46 | emergency pattern (stroke) | \bone eye\b[^.;,]{0,20}\b(?:went\|gone) (?:black\|dark\|blind)\b\|\b(?:black\|dark\|blind)\w*\b[^.;,]{0,12}\bin one eye\b |
+| EM-47 | emergency pattern (breathing) | \b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to) catch (?:my\|his\|her\|their) breath\b |
+| EM-48 | emergency pattern (breathing) | \bbreathing (?:is\|has become\|is getting) (?:very )?(?:hard\|difficult\|laboured\|labored)\b |
+| EM-49 | emergency pattern (breathing) | \bswallow(?:ing)?\b[^.;,]{0,20}\bimpossible\b |
+| EM-50 | emergency pattern (self_harm) | \b(?:want\|wants\|going\|planning) to (?:end (?:my\|his\|her\|their) (?:own )?life\|kill (?:myself\|himself\|herself\|themselves))\b\|\bwants? to die\b |
+| EM-51 | emergency pattern (self_harm) | \b(?:don't\|dont\|do not\|no longer) want(?:s)? to (?:be alive\b\|live(?: any ?more\b\|(?=\s*(?:$\|[.;,!?]))))\|\b(?:doesn't\|does not) want to (?:be alive\b\|live(?: any ?more\b\|(?=\s*(?:$\|[.;,!?])))) |
+| EM-52 | emergency pattern (self_harm) | \b(?:thinking (?:about\|of)\|thoughts of) (?:suicide\|killing myself\|ending my life\|ending it all)\b\|\bsuicidal\b |
 | EK-01 | emergency phrases (epilepsy) | status epilepticus; seizure not stopping; seizure over 5 minutes; repeated seizures; seizure cluster; not regaining consciousness |
 | EK-02 | emergency phrases (stroke) | face drooping; facial droop; face is drooping; arm weakness; leg weakness; slurred speech; difficulty speaking; trouble speaking; cannot speak; can't speak; cant speak; sudden vision loss; trouble seeing; sudden trouble seeing; worst headache of my life; sudden confusion; one sided weakness; one-sided weakness; weakness on one side; weakness on the left side; weakness on the right side; left side weakness; right side weakness; left-sided weakness; right-sided weakness; sudden weakness; sudden numbness; numbness on one side |
 | EK-03 | emergency phrases (myasthenia_gravis) | trouble breathing; difficulty breathing; myasthenic crisis; can't swallow; cannot swallow |
@@ -147,8 +174,8 @@ negation earlier in the same clause.
 ## Versions this package describes
 | Source file | SHA-256 (first 16) |
 |---|---|
-| `app/services/clinical_rules.py` | `69a005522a0be789` |
-| `app/services/report_intake.py` | `b3738b4fb8a88d11` |
+| `app/services/clinical_rules.py` | `11a823f1ba3ebc60` |
+| `app/services/report_intake.py` | `4f70624c31a319b1` |
 | `app/agents/data_intake.py` | `fcc92c93f1307ec1` |
 | `app/agents/risk.py` | `c81d16da9167fc6c` |
 | `app/agents/signal_analysis.py` | `20c1a38eadf5a7e3` |
