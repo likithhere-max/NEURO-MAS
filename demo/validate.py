@@ -42,15 +42,30 @@ class Report:
 
 
 def run(command: list[str], cwd: pathlib.Path, log: pathlib.Path, timeout: int = 1200, env: dict | None = None):
-    """Runs a command with everything it prints going to a log file. Returns (exit code, seconds)."""
+    """Runs a command with everything it prints going to a log file. Returns (exit code, seconds).
+    Says it is still working every 30 seconds, so a slow download does not look like a frozen window."""
     start = time.time()
+    env = {**(env or os.environ), "PYTHONUNBUFFERED": "1"}
     with log.open("wb") as handle:
-        try:
-            code = subprocess.run(command, cwd=cwd, stdout=handle, stderr=subprocess.STDOUT, timeout=timeout,
-                                  env=env or os.environ.copy(), stdin=subprocess.DEVNULL).returncode
-        except subprocess.TimeoutExpired:
-            code = -1
+        process = subprocess.Popen(command, cwd=cwd, stdout=handle, stderr=subprocess.STDOUT, env=env,
+                                   stdin=subprocess.DEVNULL)
+        while True:
+            try:
+                code = process.wait(timeout=30)
+                break
+            except subprocess.TimeoutExpired:
+                if time.time() - start > timeout:
+                    process.kill()
+                    code = -1
+                    break
+                last = (tail(log, 1) or [""])[0].strip().encode("ascii", "replace").decode()
+                say(f"      still working, {(time.time() - start) / 60:.1f} min  {last[:70]}")
     return code, time.time() - start
+
+
+def say(text: str) -> None:
+    """Progress for the person watching the window; not part of the report."""
+    print(text, flush=True)
 
 
 def tail(log: pathlib.Path, lines: int = 25) -> list[str]:
@@ -88,6 +103,8 @@ def outer() -> int:
     report.line(f"NeuroCare AI validation, {dt.datetime.now():%d %B %Y %H:%M}")
     describe_computer(report)
     report.line()
+    say("Keep this window open (you can minimise it). It takes about 10 to 20 minutes, longer on slow internet.")
+    say("Step 1: installing packages ...")
     log = OUT / "setup.log"
     code, seconds = run([sys.executable, str(DEMO / "start.py"), "setup"], ROOT, log, timeout=1800)
     report.result("PASS" if code == 0 else "FAIL", "setup: backend and web packages install", f"{seconds:.0f} s")
@@ -95,6 +112,7 @@ def outer() -> int:
         for line in tail(log):
             report.line("      " + line)
         return finish(report)
+    say("Step 2: installing test tools ...")
     log = OUT / "tools.log"
     code, _ = run([str(PYTHON), "-m", "pip", "install", "--disable-pip-version-check", "-r", "requirements-dev.txt",
                    "playwright", "psutil"], BACKEND, log)
@@ -120,6 +138,7 @@ PYTEST = ("import sys; sys.path.insert(0, '.'); from app.core import config; "
 
 
 def backend_tests(report: Report) -> None:
+    say("Step 3: backend tests (the longest test step) ...")
     env = {k: v for k, v in os.environ.items() if not k.startswith(("SUPABASE", "GEMINI", "NEUROMAS_"))}
     log = OUT / "backend-tests.log"
     code, seconds = run([str(PYTHON), "-c", PYTEST], BACKEND, log, timeout=1800, env=env)
@@ -132,6 +151,7 @@ def backend_tests(report: Report) -> None:
 
 
 def web_tests(report: Report) -> None:
+    say("Step 4: web tests ...")
     node = shutil.which("node")
     for name, script, arguments in (("web unit tests", "vitest/vitest.mjs", ["run"]),
                                     ("web type check", "typescript/bin/tsc", ["--noEmit"])):
@@ -262,6 +282,7 @@ def inside(report_path: str) -> int:
             step(report)
         except Exception as error:  # noqa: BLE001 -- record it and carry on
             report.result("FAIL", step.__name__, repr(error)[:200])
+    say("Step 5: starting the demo and clicking through it ...")
     for label in ("first start", "second start"):
         demo = Demo(report, label)
         try:
