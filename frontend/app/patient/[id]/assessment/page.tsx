@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePatient } from "@/components/PatientContext";
 import { applyStep } from "@/lib/progress";
+import AgentPipeline from "@/components/AgentPipeline";
+import AssessmentSummary from "@/components/AssessmentSummary";
+import { useDemo } from "@/lib/demo";
 import { PageHeader } from "@/components/ui";
 
 const FOLLOW_UPS: [string, string][] = [
@@ -19,6 +22,7 @@ const FOLLOW_UPS: [string, string][] = [
 export default function SymptomAssessmentPage() {
   const { patientId, runAssessment, latestAssessment } = usePatient();
   const router = useRouter();
+  const demo = useDemo();
   const [freeText, setFreeText] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [showStructured, setShowStructured] = useState(false);
@@ -85,7 +89,7 @@ export default function SymptomAssessmentPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-4xl space-y-6">
       <PageHeader title="Symptom assessment" subtitle="Symptoms in plain words. The result is decision support and needs clinician review." />
       <div className="card">
         <h2 className="card-title mb-1">
@@ -108,6 +112,11 @@ export default function SymptomAssessmentPage() {
           placeholder={isUpdate ? "What's new or different since last time…" : "Describe your symptoms in your own words…"}
           className="w-full input"
         />
+        {demo && (
+          <button type="button" className="btn btn-soft btn-sm mt-2 mr-4" onClick={() => setFreeText(demo.sample_symptoms)}>
+            Use the demo example
+          </button>
+        )}
         <button onClick={() => setShowStructured((v) => !v)} className="text-xs text-neuro-accent mt-3">
           {showStructured ? "Hide" : "Add"} optional details {showStructured ? "▲" : "▼"}
         </button>
@@ -148,22 +157,16 @@ export default function SymptomAssessmentPage() {
         </p>
       )}
 
-      {(running || steps.length > 0) && (
-        <div className="card" aria-live="polite">
-          <h2 className="font-medium text-sm mb-2">{running ? "Agents at work" : "What the agents did"}</h2>
-          {steps.length === 0 && <p className="text-sm text-neuro-muted">Reading your description…</p>}
-          <ul className="space-y-1">
-            {steps.map((s) => (
-              <li key={s.agent} className="text-sm flex justify-between">
-                <span>{s.agent.replace(/_/g, " ")}</span>
-                <span className={s.status === "completed" ? "text-neuro-ok" : s.status === "running" ? "text-neuro-accent" : "text-neuro-warn"}>
-                  {s.status.replace(/_/g, " ")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {(running || steps.length > 0) && <AgentPipeline steps={steps} running={running} />}
+
+      {result?.extraction_method === "built_in_reader" && (
+        <p role="status" className="notice notice-info">
+          Symptoms were read by the built-in phrase reader, not an AI language model:{" "}
+          {result.extracted.symptoms.map((x: any) => x.name).join(", ")}. It recognises a limited list and may miss
+          some of what was described.
+        </p>
       )}
+      {result?.workflow && <AssessmentSummary workflow={result.workflow} />}
 
       {result && (
         <div className="card">

@@ -1,5 +1,6 @@
 # Exact versions the test suite was last run against (pip freeze of a clean venv, 2026-12-12).
 # Reproduce with: pip install -r requirements.lock.txt   (NOT hash-pinned).
+# wordfreq and its dependencies were added 2026-12-17: the symptom reader imports it and it was missing here.
 aiosmtpd==1.4.6
 annotated-doc==0.0.7
 annotated-types==0.8.0
@@ -17,21 +18,25 @@ distro==1.9.0
 dnspython==2.9.2
 email-validator==2.4.0
 fastapi==0.168.0
+ftfy==6.3.1
 google-auth==2.63.5
 google-genai==3.9.0
 h11==0.16.0
 h2==4.4.1
 hpack==4.2.0
-httpcore==1.0.9
 httpcore2==2.18.1
+httpcore==1.0.9
 httptools==0.9.0
-httpx==0.28.1
 httpx2==2.18.1
+httpx==0.28.1
 hyperframe==6.1.0
 hypothesis==6.173.2
 idna==3.22
 iniconfig==2.3.1
 joblib==1.6.0
+langcodes==3.5.1
+locate==1.1.1
+msgpack==1.2.4
 multidict==7.2.1
 narwhals==2.31.0
 numpy==2.5.5
@@ -45,20 +50,21 @@ propcache==0.5.4
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
 pycparser==3.12
-pydantic==2.14.4
 pydantic-settings==2.16.4
+pydantic==2.14.4
 pydantic_core==2.50.5
 Pygments==2.21.0
 PyJWT==2.15.1
 pypdf==7.3.1
 pypdfium2==5.15.2
 pytesseract==0.3.13
-pytest==9.2.0
 pytest-asyncio==1.5.0
+pytest==9.2.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 PyYAML==6.0.4
 realtime==2.34.1
+regex==2026.12.10
 reportlab==5.1.3
 requests==2.34.2
 scikit-learn==1.9.1
@@ -67,9 +73,9 @@ sniffio==1.3.1
 sortedcontainers==2.4.0
 starlette==1.10.0
 storage3==2.34.1
-supabase==2.34.1
 supabase-auth==2.34.1
 supabase-functions==2.34.1
+supabase==2.34.1
 tenacity==9.1.4
 threadpoolctl==3.8.0
 truststore==0.10.5
@@ -80,5 +86,7 @@ urllib3==2.8.0
 uvicorn==0.56.0
 uvloop==0.24.0
 watchfiles==1.3.0
+wcwidth==0.9.6
 websockets==15.0.1
+wordfreq==3.1.1
 yarl==1.25.1

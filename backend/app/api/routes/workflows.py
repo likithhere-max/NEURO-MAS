@@ -28,6 +28,7 @@ from app.services.repository import (
 from app.services.symptom_extraction import (
     SymptomExtractionError,
     extract_symptom_profile,
+    extract_with_built_in_reader,
     extracted_profile_to_symptom_ins,
 )
 
@@ -251,22 +252,27 @@ async def trigger_symptom_assessment(
 
     urgent = _sounds_urgent(payload)
     extracted = None
+    method = "language_model"
+    failure: HTTPException | None = None
     with privacy.processing_scope(purpose="symptom_extraction", consent=bool(patient.get("external_ai_consent", False)),
                                   identifiers=[patient.get("full_name")]):
         gate = privacy.decide("generate")
         if not gate.allowed:
-            # Extraction has no local fallback, so say why instead of returning a misleading 502.
-            if not urgent:
-                raise HTTPException(403, f"external AI processing is not permitted for this patient ({gate.reason}).{SEEK_CARE}")
+            failure = HTTPException(403, f"external AI processing is not permitted for this patient ({gate.reason}).{SEEK_CARE}")
         else:
             try:
                 extracted = await asyncio.wait_for(extract_symptom_profile(payload),
                                                    EMERGENCY_EXTRACTION_BUDGET_S if urgent else None)
             except (SymptomExtractionError, asyncio.TimeoutError) as exc:
-                if not urgent:
-                    raise HTTPException(502, f"{exc}{SEEK_CARE}")
+                failure = HTTPException(502, f"{exc}{SEEK_CARE}")
+    if extracted is None and get_settings().symptom_reader_fallback:
+        extracted, method = extract_with_built_in_reader(payload), "built_in_reader"
+    # Without any reader there is nothing to run, so say why instead of returning a misleading result.
+    if extracted is None and not urgent:
+        raise failure or HTTPException(502, f"The description could not be read.{SEEK_CARE}")
     extraction_available = extracted is not None
     if extracted is None:            # only reachable for urgent wording: run the rules on the patient's own words
+        method = "safety_rules_only"
         extracted = ExtractedSymptomProfile(missing_information=["symptom details could not be read automatically"])
 
     symptom_ins = extracted_profile_to_symptom_ins(payload.free_text, extracted)
@@ -332,6 +338,7 @@ async def trigger_symptom_assessment(
         "workflow": _serialize_workflow(workflow_state),
         "observations_saved": observations_saved,
         "extraction_available": extraction_available,
+        "extraction_method": method,
     }
 
 

@@ -2,6 +2,7 @@
 
 // Actions waiting for this clinician's decision (GET /alerts/actions/pending). Approving records the decision only.
 
+import { readableText } from "@/lib/format";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
@@ -60,7 +61,7 @@ export function PendingApprovals() {
                     <span className="text-sm">{a.action_type.replaceAll("_", " ")}</span>
                     <span className="text-xs text-neuro-muted">{a.raised_at ? new Date(a.raised_at).toLocaleString() : ""}</span>
                   </p>
-                  {a.reason && <p className="mt-1 text-sm">{a.reason}</p>}
+                  {a.reason && <p className="mt-1 text-sm">{readableText(a.reason)}</p>}
                 </div>
                 <button type="button" className="btn btn-primary btn-sm" disabled={busy !== null} onClick={() => approve(a.action_id)}>
                   {busy === a.action_id ? "Saving…" : "Approve"}

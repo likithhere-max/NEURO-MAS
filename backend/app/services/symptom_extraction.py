@@ -18,10 +18,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 
 from app.ai.gemini_service import GeminiServiceError, generate_structured
 from app.schemas.api import SymptomIn
-from app.schemas.symptom_assessment import ExtractedSymptomProfile, SymptomAssessmentIn
+from app.schemas.symptom_assessment import ExtractedSymptom, ExtractedSymptomProfile, SymptomAssessmentIn
+from app.services import symptom_language
 
 logger = logging.getLogger("neuromas.symptom_extraction")
 
@@ -142,3 +144,43 @@ def extracted_profile_to_symptom_ins(
             )
         )
     return out
+
+
+# ---------------------------------------------------------------- built-in reader (no model, no network)
+# Used only when SYMPTOM_READER_FALLBACK is on and the language model is unavailable or not permitted. It is the
+# deterministic phrase reader in symptom_language, so it can only report what it recognises; the result says so.
+BUILT_IN_READER_NOTE = ("read by the built-in phrase reader, not a language model: it recognises a limited list of "
+                        "symptoms and may miss some of what was described")
+READABLE_SYMPTOMS = {
+    "rest_tremor": "resting tremor", "action_tremor": "tremor during movement", "unspecified_tremor": "tremor",
+    "balance_problem": "balance problems", "blurred_vision": "blurred vision",
+    "coordination_change": "coordination problems", "dizziness": "dizziness", "falls": "falls", "fatigue": "fatigue",
+    "handwriting_change": "handwriting change", "headache": "headache", "light_sensitivity": "light sensitivity",
+    "low_mood": "low mood", "memory_complaint": "memory loss", "nausea": "nausea", "neck_pain": "neck pain",
+    "numbness": "numbness or tingling", "palpitations": "palpitations", "sleep_problem": "sleep problems",
+    "slowness": "slowness of movement (bradykinesia)", "speech_change": "speech difficulty", "stiffness": "stiffness (rigidity)",
+    "walking_difficulty": "walking or gait changes", "word_finding": "word-finding difficulty",
+}
+_DURATION = re.compile(r"\b(?:for|since|over|past|last)\b[^.,;\n]{0,30}?\b(?:day|week|month|year)s?\b(?: ago)?",
+                       re.IGNORECASE)
+
+
+def extract_with_built_in_reader(payload: SymptomAssessmentIn) -> ExtractedSymptomProfile | None:
+    """None when nothing is recognised, so the caller keeps its normal "could not read this" behaviour."""
+    texts = [payload.free_text, payload.onset_answer, payload.worsening_answer, payload.severity_answer,
+             payload.frequency_answer, payload.location_answer, payload.triggers_answer,
+             payload.associated_symptoms_answer]
+    text = ". ".join(t.strip() for t in texts if t and t.strip())
+    found: dict[str, str] = {}
+    for mention in symptom_language.analyse(text):
+        if mention.status == "present":
+            found.setdefault(mention.symptom, mention.evidence)
+    if not found:
+        return None
+    duration = _DURATION.search(text)
+    return ExtractedSymptomProfile(
+        symptoms=[ExtractedSymptom(name=READABLE_SYMPTOMS.get(k, k.replace("_", " ")),
+                                   context=f'patient wrote "{evidence}"') for k, evidence in found.items()],
+        duration=duration.group(0) if duration else None,
+        missing_information=[BUILT_IN_READER_NOTE],
+    )

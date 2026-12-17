@@ -1,5 +1,6 @@
 "use client";
 
+import { readableText } from "@/lib/format";
 import { useState } from "react";
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
@@ -44,7 +45,7 @@ export default function PatientDashboard() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Summary" subtitle="From the most recent assessment. AI and rule-based output, awaiting clinician review." />
+      <PageHeader title="Summary" subtitle="From the most recent assessment. Automated output, awaiting clinician review." />
       {latestWorkflow.is_emergency && (
         <div className="rounded-lg border border-neuro-critical bg-neuro-critical/10 px-4 py-3 text-sm text-neuro-critical font-medium">
           ⚠ Deterministic emergency detector triggered on this assessment — independent of agent consensus. If this
@@ -101,7 +102,7 @@ export default function PatientDashboard() {
 
       <div className="card">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold">AI assessment — candidate conditions considered</h2>
+          <h2 className="font-semibold">Candidate conditions considered</h2>
           <Link href={`/patient/${patientId}/analysis`} className="text-xs text-neuro-accent">
             Full analysis &rarr;
           </Link>
@@ -111,12 +112,15 @@ export default function PatientDashboard() {
           {topCandidates.map((c: any) => (
             <div key={c.disease_id} className="flex items-center justify-between border border-neuro-border rounded-lg px-3 py-2">
               <span className="text-sm">{c.preferred_name}</span>
-              <span className="text-xs text-neuro-muted">match score {(c.confidence || 0).toFixed(2)}</span>
+              <span className="text-xs text-neuro-muted">
+                match score {(c.confidence || 0).toFixed(2)}
+                {c.history_prior_applied && " · includes a boost because it is already on record"}
+              </span>
             </div>
           ))}
         </div>
         <div className="text-[11px] text-neuro-muted mt-3">
-          AI-generated candidate conditions for clinician review — not a confirmed diagnosis.
+          Automated symptom matching for clinician review — not a confirmed diagnosis.
         </div>
       </div>
 
@@ -126,7 +130,7 @@ export default function PatientDashboard() {
           <p className="text-sm text-neuro-text">
             {latestWorkflow.is_emergency
               ? "Seek immediate emergency medical care."
-              : personalization.monitoring_plan?.[0] || "No specific action suggested yet."}
+              : readableText(personalization.monitoring_plan?.[0]) || "No specific action suggested yet."}
           </p>
           <Link href={`/patient/${patientId}/next-steps`} className="block text-xs text-neuro-accent mt-2">
             See full next steps &rarr;

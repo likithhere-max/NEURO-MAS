@@ -1,5 +1,6 @@
 "use client";
 
+import { readableText } from "@/lib/format";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { friendlyMessage } from "@/lib/errors";
@@ -36,7 +37,7 @@ export default function AlertCenter({ alerts, onChanged, unavailable }: { alerts
               <span className={`badge ${SEV_BADGE[a.severity] || "badge-info"}`}>{a.severity}</span>
               <span className="text-xs text-neuro-muted">{a.status}</span>
             </div>
-            <div className="text-sm mt-1">{a.reason}</div>
+            <div className="text-sm mt-1">{readableText(a.reason)}</div>
             {a.status === "open" && (
               <button onClick={() => ack(a.id)} className="btn btn-secondary btn-sm mt-2">
                 Acknowledge

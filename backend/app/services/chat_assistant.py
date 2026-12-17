@@ -24,7 +24,7 @@ from pydantic import BaseModel
 
 import re
 
-from app.ai.gemini_service import GeminiServiceError, generate_structured
+from app.ai.gemini_service import ExternalProcessingBlockedError, GeminiServiceError, generate_structured
 from app.core.config import get_settings
 from app.services.clinical_rules import detect_emergency_detailed
 from app.services.knowledge_base import get_knowledge_base
@@ -221,11 +221,15 @@ async def answer_patient_question(
         return {"answer": prefix + answer_text, "used_context": True, "warnings": warnings, "citations": citations}
     except GeminiServiceError as exc:
         logger.warning("chat_assistant_gemini_failed error=%s", type(exc).__name__)
+        blocked = isinstance(exc, ExternalProcessingBlockedError)
+        opening = ("The language model is switched off here, so I can't answer in my own words. " if blocked
+                   else "I couldn't reach the language model just now, so I can't phrase a full answer. ")
+        names = ", ".join(c["name"] for c in (context.get("diagnostic_candidates") or [])[:3]) or "none"
         fallback = (
-            "I couldn't reach the language model just now, so I can't phrase a full answer. "
-            f"Here is what's on file: risk bucket is '{context.get('risk_overall_bucket')}', "
-            f"top candidate condition(s): {[c['name'] for c in (context.get('diagnostic_candidates') or [])[:3]]}. "
-            "Please try your question again in a moment."
+            f"{opening}Here is what's on file: the rule-based risk level is "
+            f"{context.get('risk_overall_bucket') or 'not set'}, and the conditions being considered are {names}. "
+            "These are not a diagnosis; a clinician needs to review them."
+            + ("" if blocked else " Please try your question again in a moment.")
         )
         return {
             "answer": prefix + fallback,

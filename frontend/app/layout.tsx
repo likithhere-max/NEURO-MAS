@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import AppShell from "@/components/AppShell";
+import DemoBanner from "@/components/DemoBanner";
 
 export const metadata: Metadata = {
   title: "NEURO-MAS | Neurological care decision support",
@@ -12,6 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <AppShell>{children}</AppShell>
+        <DemoBanner />
       </body>
     </html>
   );

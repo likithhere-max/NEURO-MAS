@@ -10,21 +10,28 @@ import ResearchPanel from "@/components/ResearchPanel";
 
 type Pt = { at: string; value: number };
 
+/** A projection is drawn only if, on this patient's past readings, it was not worse than assuming no change. */
+const projectionUnreliable = (s: any) => s.forecast_check?.status === "assessed" && !s.forecast_check.better_than_no_change;
+
 export function Chart({ s }: { s: any }) {
   const W = 640, H = 200, P = 12;
   const pts: Pt[] = s.points;
-  const f = s.forecast.status === "projected" ? s.forecast : null;
+  const f = s.forecast.status === "projected" && !projectionUnreliable(s) ? s.forecast : null;
   const xs = [...pts.map((p) => Date.parse(p.at)), ...(f ? [Date.parse(f.at)] : [])];
-  const ys = [...pts.map((p) => p.value), ...(f ? [f.low, f.high] : []), ...(s.baseline != null ? [s.baseline] : [])];
+  const ys = [...pts.map((p) => p.value), ...(f ? [f.low, f.high] : []), ...(s.baseline != null ? [s.baseline] : []),
+              ...(s.trend_line ?? []).map((p: Pt) => p.value)];
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const X = (t: string) => P + ((Date.parse(t) - x0) / (x1 - x0 || 1)) * (W - 2 * P);
   const Y = (v: number) => H - P - ((v - y0) / (y1 - y0 || 1)) * (H - 2 * P);
   const last = pts[pts.length - 1];
+  const readings = pts.map((p) => p.value);
   const day = (t: number) => new Date(t).toISOString().slice(0, 10);
   // Labels are HTML, not SVG text, so they stay readable when the drawing shrinks to phone width.
   return (
     <div>
-    <p className="flex justify-between text-xs text-neuro-muted"><span>High {shortNumber(y1)}</span><span>Low {shortNumber(y0)}</span></p>
+    <p className="flex justify-between text-xs text-neuro-muted">
+      <span>Highest reading {shortNumber(Math.max(...readings))}</span><span>Lowest {shortNumber(Math.min(...readings))}</span>
+    </p>
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${metricLabel(s.metric)} over time`}>
       {s.baseline != null && (
         <line x1={P} x2={W - P} y1={Y(s.baseline)} y2={Y(s.baseline)} stroke="#8F8BA8" strokeDasharray="3 4" />
@@ -123,16 +130,16 @@ export default function MonitoringPanel({ patientId }: { patientId: string }) {
           <Chart s={s} />
           <p className="text-xs text-neuro-muted">
             Purple: readings. Dotted: the patient&apos;s own baseline. Amber: trend.
-            {s.forecast.status === "projected"
-              ? ` Dashed: straight-line projection ${Math.round(s.forecast.horizon_days)} days ahead.`
-              : ` No projection: ${s.forecast.reason}.`}
+            {projectionUnreliable(s)
+              ? ` No projection drawn: checked on ${s.forecast_check.checks} past readings, a straight line was no better than assuming no change.`
+              : s.forecast.status === "projected"
+                ? ` Dashed: straight-line projection ${Math.round(s.forecast.horizon_days)} days ahead.`
+                : ` No projection: ${s.forecast.reason}.`}
             {s.clinical_meaning === "meaningful_worsening"
               ? " Worsening beyond a clinician-approved threshold."
               : " Clinical importance not established: no clinician-approved threshold has been crossed."}
-            {s.forecast_check?.status === "assessed" &&
-              ` Forecast checked on ${s.forecast_check.checks} past readings: ${s.forecast_check.better_than_no_change
-                ? "closer than assuming no change."
-                : "no better than assuming no change, so do not rely on it."}`}
+            {s.forecast_check?.status === "assessed" && !projectionUnreliable(s) &&
+              ` Forecast checked on ${s.forecast_check.checks} past readings: closer than assuming no change.`}
             {s.recency?.overdue && <span className="text-neuro-warn"> No new reading for {s.recency.days_since_last} days.</span>}
           </p>
         </div>

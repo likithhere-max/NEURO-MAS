@@ -1,5 +1,6 @@
 "use client";
 
+import { readableText } from "@/lib/format";
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
 import { EmptyState, PageHeader } from "@/components/ui";
@@ -105,7 +106,7 @@ export default function NextStepsPage() {
           <h2 className="font-semibold mb-2">Personalized monitoring plan</h2>
           <ul className="list-disc list-inside text-sm space-y-1">
             {personalization.monitoring_plan.map((p: string, i: number) => (
-              <li key={i}>{p}</li>
+              <li key={i}>{readableText(p)}</li>
             ))}
           </ul>
         </div>

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, loadSession } from "@/lib/api";
 import { friendlyMessage } from "@/lib/errors";
-import { metricLabel, shortNumber } from "@/lib/format";
+import { metricLabel, shortNumber, readableText } from "@/lib/format";
 import { Chart } from "@/components/MonitoringPanel";
 import BrainIllustration from "@/components/BrainIllustration";
 import Icon, { type IconName } from "@/components/icons";
@@ -15,7 +15,7 @@ import { CardHeader, EmptyState, ErrorState, Loading, PageHeader, Stat } from "@
 
 type Load<T> = { data?: T; error?: string };
 
-function PatientFocus({ patients, alerts }: { patients: any[]; alerts?: any[] }) {
+function PatientFocus({ patients, alerts, isPatient }: { patients: any[]; alerts?: any[]; isPatient: boolean }) {
   const [id, setId] = useState("");
   const selected = patients.find((p) => p.id === id)
     ?? patients.find((p) => alerts?.some((a) => a.patient_id === p.id)) ?? patients[0];
@@ -39,7 +39,7 @@ function PatientFocus({ patients, alerts }: { patients: any[]; alerts?: any[] })
 
   const series = monitoring.data?.series?.[0];
   const actions: [string, string, IconName][] = [
-    ["Add patient", "/patients?new=1", "plus"],
+    ...(isPatient ? [] : [["Add patient", "/patients?new=1", "plus"] as [string, string, IconName]]),
     ["Upload report", `/patient/${selected.id}/reports`, "upload"],
     ["Assess symptoms", `/patient/${selected.id}/assessment`, "diagnostics"],
     ["Review alerts", "/notifications", "bell"],
@@ -67,6 +67,7 @@ function PatientFocus({ patients, alerts }: { patients: any[]; alerts?: any[] })
               <>
                 <Chart s={series} />
                 <p className="mt-2 text-xs text-neuro-muted">
+                  Purple: readings. Dotted: own baseline. Amber: straight-line trend. Red dot: a change was detected.{" "}
                   Latest {shortNumber(series.points[series.points.length - 1].value)} on {String(series.points[series.points.length - 1].at).slice(0, 10)}.
                   {series.recency?.overdue && <span className="text-neuro-warn"> No new reading for {series.recency.days_since_last} days.</span>}
                 </p>
@@ -118,6 +119,7 @@ export default function DashboardPage() {
   const [patients, setPatients] = useState<Load<any[]>>({});
   const [alerts, setAlerts] = useState<Load<any[]>>({});
   const [ready, setReady] = useState(false);
+  const [isPatient, setIsPatient] = useState(false);
 
   const load = useCallback(() => {
     setPatients({});
@@ -131,6 +133,7 @@ export default function DashboardPage() {
     const { token, role } = loadSession();
     if (!token) return router.push("/login");
     if (role === "caregiver") return router.push("/caregiver");
+    setIsPatient(role === "patient");
     setReady(true);
     load();
   }, [router, load]);
@@ -142,7 +145,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" subtitle="Your patients, open alerts and the latest recorded information." />
+      <PageHeader title="Dashboard" subtitle={isPatient ? "Your record, open alerts and the latest recorded information." : "Your patients, open alerts and the latest recorded information."} />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-4">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
@@ -163,7 +166,7 @@ export default function DashboardPage() {
                   Add a patient to start recording symptoms, reports and readings.
                 </EmptyState>
               </div>
-            ) : <PatientFocus patients={patients.data} alerts={alerts.data} />}
+            ) : <PatientFocus patients={patients.data} alerts={alerts.data} isPatient={isPatient} />}
         </div>
 
         <aside className="card h-fit" aria-label="Alerts and follow-up">
@@ -180,7 +183,7 @@ export default function DashboardPage() {
                         <span className="truncate text-sm font-semibold">{nameOf(a.patient_id)}</span>
                         <span className={`badge ${a.severity === "critical" ? "badge-critical" : a.severity === "high" ? "badge-high" : "badge-warn"}`}>{a.severity}</span>
                       </span>
-                      <span className="mt-1 block text-xs text-neuro-muted">{a.reason}</span>
+                      <span className="mt-1 block text-xs text-neuro-muted">{readableText(a.reason)}</span>
                     </Link>
                   </li>
                 ))}

@@ -22,7 +22,7 @@ def load(folder: str) -> tuple[dict | None, str | None]:
     """(bundle, None) or (None, reason it cannot be used)."""
     try:
         path = Path(folder) / "model.joblib"
-        card = json.loads((Path(folder) / "model_card.json").read_text())
+        card = json.loads((Path(folder) / "model_card.json").read_text(encoding="utf-8"))
         if hashlib.sha256(path.read_bytes()).hexdigest() != card.get("model_sha256"):
             return None, "model_file_does_not_match_its_card"
         bundle = restricted_joblib_load(path)

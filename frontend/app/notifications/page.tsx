@@ -2,6 +2,7 @@
 
 // Alerts across patients (GET /alerts). Only a clinician can acknowledge one; the server enforces that.
 
+import { readableText } from "@/lib/format";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -79,7 +80,7 @@ export default function NotificationsPage() {
                       <Link href={`/patient/${a.patient_id}`} className="font-semibold hover:text-neuro-accent">{names[a.patient_id] ?? "Open patient"}</Link>
                       <span className="text-xs text-neuro-muted">{a.created_at ? new Date(a.created_at).toLocaleString() : ""}</span>
                     </p>
-                    <p className="mt-1 text-sm">{a.reason}</p>
+                    <p className="mt-1 text-sm">{readableText(a.reason)}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="badge badge-info">{a.status}</span>

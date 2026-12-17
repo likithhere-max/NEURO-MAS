@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     # Models trained on SYNTHETIC data (ml/research/train.py). Off by default: turn on for demonstrations only.
     synthetic_research_enabled: bool = False
     synthetic_research_dir: str = "ml/research_artifacts"
+    # Read symptoms with the built-in phrase reader when the language model is unavailable or not permitted
+    # (app/services/symptom_extraction.py). Off by default: without it the request fails with a clear message.
+    symptom_reader_fallback: bool = False
     # --- External (LLM) processing policy: see app/core/privacy.py ---
     # disabled   : nothing leaves the system; every narrative uses the deterministic template
     # redacted   : (default) best-effort masking of identifiers before sending

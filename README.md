@@ -12,6 +12,11 @@ Built for clinicians first: every AI-generated finding is explicitly labeled as 
 review before acting on a real patient. See `docs/SIMULATED_VS_REAL.md` for exactly what's real vs.
 prototype in this build, and `docs/ARCHITECTURE.md` for the full system design.
 
+## Expo demo (offline, invented data)
+
+On Windows: `SETUP_DEMO.bat` once, then `START_DEMO.bat`. Details in `demo/README.md`, talking points in
+`docs/EXPO_DEMO_SCRIPT.md`.
+
 ## Quickstart
 
 ### Backend (FastAPI)

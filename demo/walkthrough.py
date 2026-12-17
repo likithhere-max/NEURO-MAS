@@ -1,0 +1,148 @@
+"""Clicks through the Expo demo in a real browser and fails on anything broken. Needs: both demo servers running,
+`pip install playwright`, and Chrome (CHROME_PATH) or `playwright install chromium`.
+
+    python demo/walkthrough.py [screenshot-folder]
+"""
+import os
+import pathlib
+import sys
+
+from playwright.sync_api import expect, sync_playwright
+
+WEB = os.environ.get("DEMO_WEB_ORIGIN", "http://127.0.0.1:3000")
+shots = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "demo-shots")
+shots.mkdir(parents=True, exist_ok=True)
+problems: list[str] = []
+results: list[tuple[str, str]] = []
+outside: set[str] = set()      # addresses the pages tried to reach beyond this computer (blocked, as with no internet)
+
+
+def open_browser(p):
+    """An installed browser if there is one (Windows always has Edge), else Playwright's own."""
+    if os.environ.get("CHROME_PATH"):
+        return p.chromium.launch(executable_path=os.environ["CHROME_PATH"])
+    for channel in ("msedge", "chrome"):
+        try:
+            return p.chromium.launch(channel=channel)
+        except Exception:  # noqa: BLE001 -- not installed: try the next one
+            pass
+    return p.chromium.launch()
+
+
+def step(name, fn):
+    try:
+        fn()
+        results.append(("PASS", name))
+    except Exception as exc:  # noqa: BLE001 -- report every step
+        results.append(("FAIL", f"{name}: {str(exc).splitlines()[0][:200]}"))
+
+
+with sync_playwright() as p:
+    browser = open_browser(p)
+
+    def offline(route):
+        url = route.request.url
+        if url.startswith(("http://127.0.0.1:", "http://localhost:", "data:", "blob:")):
+            return route.continue_()
+        outside.add(url.split("?")[0][:120])
+        return route.abort()
+
+    def new_page():
+        context = browser.new_context(viewport={"width": 1366, "height": 860})
+        context.route("**/*", offline)
+        page = context.new_page()
+        page.set_default_timeout(15000)
+        page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
+        page.on("response", lambda r: r.status >= 400 and problems.append(f"{r.status} {r.url}"))
+        page.on("console", lambda m: m.type == "error" and problems.append(f"console: {m.text[:200]}"))
+        return page
+
+    def shot(page, name, full=True):
+        page.wait_for_timeout(700)
+        page.screenshot(path=str(shots / f"{name}.png"), full_page=full)
+
+    patient = new_page()
+
+    def patient_login():
+        patient.goto(f"{WEB}/login")
+        expect(patient.get_by_text("DEMO MODE")).to_be_visible()
+        shot(patient, "01-login")
+        patient.get_by_role("button", name="Patient: Asha").click()
+        patient.wait_for_url(f"{WEB}/")
+        shot(patient, "02-patient-home")
+
+    def assess():
+        patient.get_by_role("link", name="Assess symptoms").first.click()
+        patient.get_by_role("button", name="Use the demo example").click()
+        patient.get_by_role("button", name="Analyze Symptoms").click()
+        expect(patient.get_by_text("Conditions worth considering")).to_be_visible()
+        expect(patient.locator('[data-agent="medication_safety_agent"]')).to_have_attribute("data-status", "completed")
+        expect(patient.get_by_text("built-in phrase reader")).to_be_visible()
+        expect(patient.get_by_text("Risk level:")).to_be_visible()
+        shot(patient, "03-result")
+
+    def replay():
+        patient.get_by_role("button", name="Replay step by step").click()
+        expect(patient.get_by_text("Replay, slowed down")).to_be_visible()
+        expect(patient.locator('[data-agent="personalization_agent"]')).to_have_attribute("data-status", "waiting")
+        expect(patient.locator('[data-agent="personalization_agent"]')).to_have_attribute("data-status", "completed")
+
+    def history():
+        patient.get_by_role("button", name="Back to Dashboard").click()
+        shot(patient, "04-patient-record")
+        patient.get_by_role("navigation", name="Patient sections").get_by_role("link", name="Records").click()
+        expect(patient.get_by_text("right hand shakes").first).to_be_visible()
+        shot(patient, "05-history")
+
+    doctor = new_page()
+
+    def doctor_login():
+        doctor.goto(f"{WEB}/login")
+        doctor.get_by_role("button", name="Clinician: Dr. Demo").click()
+        doctor.wait_for_url(f"{WEB}/")
+        expect(doctor.get_by_label("Showing patient")).to_be_visible()
+        shot(doctor, "06-clinician-home")
+
+    def doctor_case():
+        doctor.get_by_role("link", name="Open patient record").click()
+        expect(doctor.get_by_text("Asha Demo (synthetic)").first).to_be_visible()
+        shot(doctor, "07-clinician-case")
+
+    def doctor_approves():
+        doctor.get_by_role("link", name="Notifications").first.click()
+        doctor.get_by_role("button", name="Approve").first.click()
+        expect(doctor.get_by_text("Nothing is waiting")).to_be_visible()
+        shot(doctor, "07b-approved")
+        doctor.go_back()
+        expect(doctor.get_by_role("link", name="Medications").first).to_be_visible()
+
+    def emergency():
+        patient.goto(f"{WEB}/")
+        patient.get_by_role("link", name="Assess symptoms").first.click()
+        patient.get_by_role("textbox").first.fill("My face is drooping and I cannot speak properly")
+        patient.get_by_role("button", name="Update Assessment").click()
+        expect(patient.get_by_role("alert").filter(has_text="emergency").first).to_be_visible()
+        expect(patient.get_by_text("Conditions worth considering")).to_be_visible()
+        shot(patient, "09-emergency")
+
+    def doctor_tabs():
+        doctor.get_by_role("link", name="Medications").first.click()
+        expect(doctor.get_by_text("levodopa").first).to_be_visible()
+        shot(doctor, "08-medications")
+
+    for name, fn in [("patient signs in with one click", patient_login), ("symptoms run through the agents", assess),
+                     ("pipeline replays stage by stage", replay), ("result is kept in the record", history),
+                     ("clinician signs in", doctor_login), ("clinician opens the case", doctor_case),
+                     ("clinician approves the proposed step", doctor_approves),
+                     ("clinician sees medications", doctor_tabs),
+                     ("stroke warning signs are flagged as an emergency", emergency)]:
+        step(name, fn)
+    browser.close()
+
+for state, name in results:
+    print(state, name)
+for line in problems:
+    print("PROBLEM", line)
+for line in sorted(outside):
+    print("PROBLEM needs the internet:", line)
+sys.exit(1 if problems or outside or any(s == "FAIL" for s, _ in results) else 0)

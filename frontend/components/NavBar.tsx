@@ -57,11 +57,12 @@ export default function NavBar({ role, openAlerts, onNavigate }: {
           section("treatments", "treatments"),
           section("assistant", "assistant"),
         ]],
-        ["Research", [
+        // Research screens are tools for clinicians; a patient's menu stays about their own care.
+        ...(role === "patient" ? [] : [["Research", [
           ...(role === "clinician" ? [plain("Patient groups", "/cohort", "groups")] : []),
           plain("Models", "/models", "models"),
           plain("ML Lab", "/ml-lab", "lab"),
-        ]],
+        ]] as [string, Item[]]]),
         ["Alerts and admin", [
           plain("Notifications", "/notifications", "bell"),
           section("caregivers", "caregivers"),

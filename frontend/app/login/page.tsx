@@ -7,9 +7,11 @@ import Link from "next/link";
 import { api, setSession } from "@/lib/api";
 import { EXPIRED_NOTE } from "@/lib/expiry";
 import AuthLayout from "@/components/AuthLayout";
+import { useDemo, type DemoAccount } from "@/lib/demo";
 
 export default function LoginPage() {
   const router = useRouter();
+  const demo = useDemo();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -51,6 +53,20 @@ export default function LoginPage() {
     }
   }
 
+  async function demoSignIn(account: DemoAccount) {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await api.login(account.email, account.password);
+      setSession(data.access_token, data.role);
+      router.push("/");
+    } catch (err: any) {
+      setError(friendlyMessage(String(err?.message ?? "")));
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const field = "input w-full";
   return (
     <AuthLayout>
@@ -59,6 +75,18 @@ export default function LoginPage() {
         <p className="mb-5 text-sm text-neuro-muted">
           {mode === "login" ? "Sign in to your NEURO-MAS workspace." : "Clinicians, patients and caregivers each see only what their role allows."}
         </p>
+        {demo && (
+          <div className="inset mb-5 p-3">
+            <p className="mb-2 text-xs font-semibold text-neuro-muted">Demo sign-in (invented accounts)</p>
+            <div className="flex flex-wrap gap-2">
+              {demo.accounts.map((a) => (
+                <button key={a.email} type="button" disabled={loading} onClick={() => demoSignIn(a)} className="btn btn-secondary btn-sm">
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-3">
           {mode === "register" && (
             <>

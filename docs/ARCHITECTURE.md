@@ -201,3 +201,19 @@ Training writes candidates; `ml/research/registry.py` checks, promotes, archives
 `app/services/model_monitor.py` counts outcomes in memory (no inputs or identifiers) for the clinician-only
 `/model-monitoring` route. Symptom text is read by `app/services/symptom_language.py` before any model sees it.
 
+## Expo additions (December 2026)
+
+```text
+START_DEMO.bat -> demo/start.py
+                    |-- demo/demo_server.py : real FastAPI app + in-memory database + demo sign-in (127.0.0.1:8000)
+                    |-- next start          : real web app (127.0.0.1:3000)
+```
+
+- **Demo mode** is announced by the server (`GET /api/v1/system/demo`, present only in the demo server). The web app
+  then shows a permanent banner and one-click sign-in. Language-model calls are switched off.
+- **Built-in symptom reader** (`app/services/symptom_extraction.py`, on top of `symptom_language.py`): used only when
+  `SYMPTOM_READER_FALLBACK=true` (default off) and the language model is blocked or fails. The response says which
+  reader was used (`extraction_method`) and the screen repeats it.
+- **Agent pipeline view** (`frontend/components/AgentPipeline.tsx`): draws the statuses and times the server streams.
+  The optional replay is labelled as slowed down.
+

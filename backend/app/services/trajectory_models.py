@@ -31,7 +31,7 @@ def _series_frame(series: dict) -> pd.DataFrame:
 
 def _card(folder: str) -> dict:
     try:
-        return json.loads((Path(folder) / "model_card.json").read_text())
+        return json.loads((Path(folder) / "model_card.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 

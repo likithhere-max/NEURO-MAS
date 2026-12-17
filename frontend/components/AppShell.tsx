@@ -122,7 +122,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen">
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 btn btn-primary">Skip to content</a>
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[238px] flex-col gap-5 overflow-y-auto border-r border-neuro-border bg-neuro-side px-3 py-4 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[238px] flex-col gap-5 overflow-y-auto border-r border-neuro-border bg-neuro-side px-3 pb-10 pt-4 lg:flex">
         <div className="px-2"><Brand /></div>
         <NavBar role={role} openAlerts={alerts} />
         <div className="mt-auto"><ResearchNote /></div>

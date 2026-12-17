@@ -44,7 +44,7 @@ def _tokenize(text: str) -> set[str]:
 
 class KnowledgeBaseService:
     def __init__(self, path: Path = DATA_PATH):
-        raw = json.loads(path.read_text())
+        raw = json.loads(path.read_text(encoding="utf-8"))
         self.meta = raw.get("_meta", {})
         self.diseases: list[dict[str, Any]] = raw.get("diseases", [])
         self._by_id = {d["disease_id"]: d for d in self.diseases}

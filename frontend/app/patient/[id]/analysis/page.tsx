@@ -34,7 +34,7 @@ export default function AnalysisPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Analysis" subtitle="AI-generated candidates, their reasons, and what is still unknown." />
+      <PageHeader title="Analysis" subtitle="Candidate conditions, their reasons, and what is still unknown." />
       <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="card-title mb-1">Possible neurological conditions considered</h2>
@@ -43,7 +43,7 @@ export default function AnalysisPage() {
           </button>
         </div>
         <p className="text-xs text-neuro-muted mb-4">
-          These are AI-generated candidate conditions for clinician review — not a confirmed diagnosis. The match score is a heuristic from 0 to 1, not a probability.
+          These are automated candidate conditions for clinician review — not a confirmed diagnosis. The match score is a heuristic from 0 to 1, not a probability.
         </p>
         <div className="space-y-3">
           {candidates.map((c: any, i: number) => (

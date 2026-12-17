@@ -31,3 +31,6 @@ backend/ml/research_artifacts/runs_gpu/
 backend/ml/research_artifacts/_candidates/
 backend/runs_gpu/
 backend/.venv-gpu/
+
+# local validation output
+demo/validation/

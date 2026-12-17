@@ -1,5 +1,6 @@
 "use client";
 
+import { findingLabel } from "@/lib/format";
 import { usePatient } from "@/components/PatientContext";
 import { MedicationHistory } from "@/components/MedicationHistory";
 import { AllergyList } from "@/components/AllergyList";
@@ -26,7 +27,7 @@ export default function MedicationsPage() {
           <>
             <p className="text-sm">{safety.reasoning_summary}</p>
             {findings.map((f, i) => (
-              <div key={i} className="row mt-2 text-sm"><span className="font-semibold">{f.label}</span> <span className="text-neuro-muted">{f.detail}</span></div>
+              <div key={i} className="row mt-2 text-sm"><span className="font-semibold">{findingLabel(f.label)}</span> <span className="text-neuro-muted">{f.detail}</span></div>
             ))}
           </>
         )}

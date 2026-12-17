@@ -54,7 +54,7 @@ def _headline(card: dict) -> dict:
 
 def _report(name: str) -> dict | None:
     try:
-        return json.loads((synthetic_research.root() / name).read_text())
+        return json.loads((synthetic_research.root() / name).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
 
@@ -160,7 +160,7 @@ def real_data_entries() -> list[dict]:
 
 def gpu_comparison() -> dict | None:
     try:
-        report = json.loads((synthetic_research.BACKEND / "runs_gpu" / "REPORT.json").read_text())
+        report = json.loads((synthetic_research.BACKEND / "runs_gpu" / "REPORT.json").read_text(encoding="utf-8"))
         return {"created": report["created"], "hardware": report["hardware"],
                 "tasks": {name: {"training_seconds": t["training_seconds"], "peak_vram_mb": t["peak_vram_mb"],
                                  **{f"{split}_{k}": round(t["evaluation"][split][k], 3)

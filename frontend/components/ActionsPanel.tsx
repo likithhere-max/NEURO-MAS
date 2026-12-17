@@ -1,5 +1,6 @@
 "use client";
 
+import { readableText } from "@/lib/format";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { actionStatusLabel, actionStatusTone } from "@/lib/labels";
@@ -46,7 +47,7 @@ export default function ActionsPanel({ actions, role, onChanged }: { actions: an
                 <span className={`badge ${TONE_BADGE[actionStatusTone(a.status)]}`}>{actionStatusLabel(a.status)}</span>
               </div>
             </div>
-            <div className="text-xs text-neuro-muted mt-1">{a.reason}</div>
+            <div className="text-xs text-neuro-muted mt-1">{readableText(a.reason)}</div>
             {a.requires_human_approval && a.status === "pending_approval" && role === "clinician" && (
               <button
                 onClick={() => approve(a.action_id)}

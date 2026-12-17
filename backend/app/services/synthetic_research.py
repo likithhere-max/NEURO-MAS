@@ -60,7 +60,7 @@ def enabled() -> bool:
 
 def retired(folder: Path) -> set[str]:
     try:
-        return set(json.loads((folder / "RETIRED.json").read_text()))
+        return set(json.loads((folder / "RETIRED.json").read_text(encoding="utf-8")))
     except (OSError, ValueError):
         return set()
 
@@ -97,7 +97,7 @@ def load(task: str) -> tuple[dict | None, dict | None, str | None]:
     if not path.exists():
         return None, None, "not_trained"
     try:
-        card = json.loads((folder / "model_card.json").read_text())
+        card = json.loads((folder / "model_card.json").read_text(encoding="utf-8"))
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
     except (OSError, ValueError):
         return None, None, "model_card_unreadable"

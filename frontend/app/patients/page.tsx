@@ -73,6 +73,7 @@ function Directory() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [condition, setCondition] = useState("");
+  const [role, setRole] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -84,8 +85,15 @@ function Directory() {
     const { token, role } = loadSession();
     if (!token) return router.push("/login");
     if (role === "caregiver") return router.push("/caregiver");
+    setRole(role);
     load();
   }, [router, load]);
+
+  // A patient with one record is the only choice there is, so a sidebar section opens straight on it.
+  const ownRecord = role === "patient" && patients?.length === 1 ? patients[0].id : null;
+  useEffect(() => {
+    if (ownRecord && section) router.replace(`/patient/${ownRecord}${section.path}`);
+  }, [ownRecord, section, router]);
 
   const conditions = Array.from(new Set((patients ?? []).flatMap((p) => p.conditions ?? []))).sort() as string[];
   const shown = (patients ?? []).filter((p) =>
@@ -142,7 +150,7 @@ function Directory() {
               </div>
             )}
         </section>
-        <NewPatient diseases={diseases} onCreated={load} />
+        {!(role === "patient" && !!patients?.length) && <NewPatient diseases={diseases} onCreated={load} />}
       </div>
     </>
   );

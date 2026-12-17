@@ -82,7 +82,7 @@ def predict(root: str, modality: str, values: dict) -> dict:
     if missing:
         return {**base, "status": "abstained", "reason": f"missing inputs: {missing[:10]}"}
     used = {f: float(values[f]) for f in bundle["numeric"]}
-    card = json.loads((Path(root) / modality / "model_card.json").read_text())
+    card = json.loads((Path(root) / modality / "model_card.json").read_text(encoding="utf-8"))
     result = diagnosis.predict(bundle, values=used)
     result.pop("recognised", None)
     return {**base, **result, "inputs": used,

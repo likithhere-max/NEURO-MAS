@@ -76,7 +76,7 @@ RISK_DISCLAIMER = (
 def _verified_load(path):
     """Load a joblib artifact only if its SHA-256 matches ml/models/MANIFEST.json (pickle = code execution)."""
     manifest_path = MODEL_DIR / "MANIFEST.json"
-    expected = (json.loads(manifest_path.read_text()).get("sha256", {}) if manifest_path.exists() else {}).get(path.name)
+    expected = (json.loads(manifest_path.read_text(encoding="utf-8")).get("sha256", {}) if manifest_path.exists() else {}).get(path.name)
     actual = hashlib.sha256(path.read_bytes()).hexdigest()
     if not expected or not hmac.compare_digest(expected, actual):
         raise HTTPException(503, "Model artifact failed integrity verification and was not loaded.")
@@ -101,7 +101,7 @@ def _domain_for(stem: str, kind: str, model, metadata) -> InputDomain:
     if stem not in _domains:
         fitted = MODEL_DIR / f"{stem}_domain.json"
         if fitted.exists():
-            _domains[stem] = InputDomain.from_json(fitted.read_text())
+            _domains[stem] = InputDomain.from_json(fitted.read_text(encoding="utf-8"))
         else:
             _domains[stem] = InputDomain.from_scaler(kind, metadata["feature_columns_in_order"], _scaler_of(model))
     return _domains[stem]
@@ -126,7 +126,7 @@ def _provenance(kind: str) -> dict:
 
 def _version_info() -> dict:
     import sklearn
-    man = json.loads((MODEL_DIR / "MANIFEST.json").read_text()) if (MODEL_DIR / "MANIFEST.json").exists() else {}
+    man = json.loads((MODEL_DIR / "MANIFEST.json").read_text(encoding="utf-8")) if (MODEL_DIR / "MANIFEST.json").exists() else {}
     trained = man.get("trained_with_sklearn")
     return {"runtime_sklearn": sklearn.__version__, "trained_with_sklearn": trained,
             "version_mismatch": bool(trained and trained != sklearn.__version__)}
@@ -142,7 +142,7 @@ def _load_model():
                 "Run ml/training/train_parkinsons_classifier.py first.",
             )
         _model = _verified_load(MODEL_PATH)
-        with open(METADATA_PATH) as f:
+        with open(METADATA_PATH, encoding="utf-8") as f:
             _metadata = json.load(f)
     return _model, _metadata
 
@@ -157,7 +157,7 @@ def _load_risk_model():
                 "Run ml/training/train_risk_classifier.py first.",
             )
         _risk_model = _verified_load(RISK_MODEL_PATH)
-        with open(RISK_METADATA_PATH) as f:
+        with open(RISK_METADATA_PATH, encoding="utf-8") as f:
             _risk_metadata = json.load(f)
     return _risk_model, _risk_metadata
 

@@ -69,8 +69,8 @@ with sync_playwright() as p:
         pg.locator("textarea").first.fill("My right hand shakes when I am resting")
         pg.get_by_role("button", name="Analyze Symptoms").click()
         pg.wait_for_selector("text=Assessment complete", timeout=90000)
-        pg.wait_for_selector("text=What the agents did")
-        assert pg.locator("[aria-live] li").count() >= 5, "no per-agent progress rows"
+        pg.wait_for_selector("text=How the agents worked together")
+        assert pg.locator("[data-agent][data-status=completed]").count() >= 5, "no per-agent progress rows"
 
     def nothing_to_go_on():
         sign_in(pg, "doctor")
@@ -332,12 +332,12 @@ with sync_playwright() as p:
     def create_patient():
         pg.goto(f"{BASE}/patients")
         form = pg.get_by_role("region", name="New patient")
-        form.get_by_label("Full name").fill("Test Person B")
+        form.get_by_label("Full name").fill("Test Person C")
         form.get_by_label("Known condition (optional)").select_option(index=1)
         form.get_by_role("button", name="Create patient").click()
-        pg.wait_for_selector("text=Test Person B was added.")
-        pg.get_by_label("Filter patients by name").fill("person b")
-        pg.get_by_role("link", name="Open Test Person B").wait_for()
+        pg.wait_for_selector("text=Test Person C was added.")
+        pg.get_by_label("Filter patients by name").fill("person c")
+        pg.get_by_role("link", name="Open Test Person C").wait_for()
 
     def medications():
         pg.goto(f"{BASE}/patient/{PID}/medications")
