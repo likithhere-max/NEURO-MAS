@@ -5,6 +5,7 @@
 -- The repository's migrations (phase 7, 8, 9, 12) assume the reconstructed baseline and fail on the live database: they call
 -- public.can_access() / public.is_treating_clinician(), which the live database does not have. This file brings the live database
 -- to that baseline. It deletes no table, no column and no row. Every policy it removes is named exactly; none is removed by pattern.
+-- Never widens what a signed-in user may write to the assessment tables (workflows, agent_event_log, audit_events, actions, alerts).
 -- Safe to run more than once. Rollback: rollback_live_baseline_alignment.sql (re-creates the removed policies verbatim).
 -- Run it BEFORE migration_phase2_*, phase7, phase8, phase10, and well before phase 9 and phase 12.
 begin;
@@ -57,9 +58,9 @@ begin
     end loop;
 end $$;
 
-drop policy if exists workflows_update on public.workflows;
-create policy workflows_update on public.workflows for update
-    using (public.can_access(patient_id)) with check (public.can_access(patient_id));
+-- Not created here on purpose (the reconstructed baseline has them; the live project never did): workflows_update,
+-- agent_event_log_delete, actions_delete. They would let a signed-in user change or remove assessment rows between this stage
+-- and phase 12, which removes them anyway. The new backend writes these tables with its own key; the old one never could.
 drop policy if exists actions_update on public.actions;
 create policy actions_update on public.actions for update
     using (public.is_treating_clinician(patient_id) or (public.can_access(patient_id) and not requires_human_approval))
@@ -68,12 +69,6 @@ create policy actions_update on public.actions for update
 drop policy if exists alerts_update on public.alerts;
 create policy alerts_update on public.alerts for update
     using (public.is_treating_clinician(patient_id)) with check (public.is_treating_clinician(patient_id));
-drop policy if exists agent_event_log_delete on public.agent_event_log;
-create policy agent_event_log_delete on public.agent_event_log for delete using (public.can_access(patient_id) and exists (
-    select 1 from public.workflows w where w.id = workflow_id and w.result_json->>'persist_state' <> 'complete'));
-drop policy if exists actions_delete on public.actions;
-create policy actions_delete on public.actions for delete using (public.can_access(patient_id) and exists (
-    select 1 from public.workflows w where w.id = workflow_id and w.result_json->>'persist_state' <> 'complete'));
 drop policy if exists observations_delete_report on public.observations;
 create policy observations_delete_report on public.observations for delete
     using (public.can_access(patient_id) and payload->>'kind' = 'lab_report');

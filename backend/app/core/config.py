@@ -169,6 +169,8 @@ class Settings(BaseSettings):
         bad = [o for o in self.cors_origins if not o.startswith("https://") and not _is_local(o)]
         if bad:
             problems.append("CORS_ORIGINS entries must be https:// origins")
+        if any(o.rstrip("/") != o or o.count("/") > 2 for o in self.cors_origins if o != "*"):
+            problems.append("CORS_ORIGINS entries must be bare origins with no path or trailing slash, e.g. https://site.netlify.app")
         if self.cors_origin_regex and (not self.cors_origin_regex.startswith("^https://")
                                        or not self.cors_origin_regex.endswith("$")
                                        or self.cors_origin_regex.startswith("^https://.*")

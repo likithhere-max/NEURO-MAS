@@ -38,6 +38,8 @@ def test_production_refuses_to_start_without_database_settings_and_names_only_th
 
 @pytest.mark.parametrize("change,fragment", [
     ({"cors_origins": ["*"]}, "CORS_ORIGINS"),
+    ({"cors_origins": ["https://site.netlify.app/"]}, "trailing slash"),     # starts, but no browser origin would ever match
+    ({"cors_origins": ["https://site.netlify.app/app"]}, "trailing slash"),
     ({"cors_origins": ["http://site.example.com"]}, "https://"),
     ({"frontend_url": "http://localhost:3000"}, "FRONTEND_URL"),
     ({"server_controlled_results": False}, "SERVER_CONTROLLED_RESULTS"),

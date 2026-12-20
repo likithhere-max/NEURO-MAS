@@ -1,3 +1,5 @@
+> **Superseded on 2026-12-20 (later the same day)** by `LIVE_MIGRATION_EXECUTION_PLAN.md` and the staged package in `backend/scripts/live_package/`. Differences: the alignment no longer creates `workflows_update`, `agent_event_log_delete` or `actions_delete`; each stage is one transaction with checks; the stage-2 rollback returns to the stage-1 state. Kept for history.
+
 # Live database plan: `neuro-mas` (Supabase) -- read 2026-12-20, nothing applied
 
 **Status: PLAN ONLY. No SQL has been run against the live project except read-only SELECT queries. Every change below needs your explicit approval.**
