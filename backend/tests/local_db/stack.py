@@ -116,14 +116,18 @@ class LocalStack:
     def _run(self, *argv: str, **kw):
         if os.geteuid() == 0:                       # PostgreSQL refuses to run as root
             argv = ("runuser", "-u", "postgres", "--", *argv)
-        return subprocess.run(argv, check=True, capture_output=True, text=True, **kw)
+        try:
+            return subprocess.run(argv, check=True, capture_output=True, text=True, **kw)
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError(f"{argv[-1][:200]!r} failed: {(exc.stderr or '').strip()[-600:]}") from exc
 
     def sql(self, statement: str) -> str:
         """Run SQL as the database owner (bypasses row-level security): for seeding and for reading the truth."""
         return self._run("psql", "-h", self.work, "-d", "postgres", "-qtAX", "-v", "ON_ERROR_STOP=1", "-c", statement).stdout.strip()
 
     def apply(self, name: str) -> None:
-        source = SCRIPTS / f"{name}.sql"
+        source = pathlib.Path(name) if os.path.isabs(name) else SCRIPTS / f"{name}.sql"
+        name = source.stem
         target = os.path.join(self.work, f"{name}.sql")
         shutil.copy(source, target)
         os.chmod(target, 0o644)
@@ -139,7 +143,15 @@ class LocalStack:
         self._run(f"{bins}/pg_ctl", "-D", db, "-o", f"-k {self.work} -c listen_addresses=''", "-l",
                   os.path.join(self.work, "log"), "-w", "start")
         self.sql(PRELUDE)
-        for name in ["schema_reconstructed", *self.migrations]:
+        rehearsal = os.environ.get("NEUROMAS_LIVE_BASELINE_SQL")
+        if rehearsal:
+            # Rehearsal on a copy of the LIVE project's schema (docs/PHASE12_APPLY_PLAN.md): the baseline is the live DDL and the
+            # alignment migration comes first; the symptom/chat migration is already part of the live project.
+            plan = [rehearsal, "migration_live_baseline_alignment",
+                    *[m for m in self.migrations if m != "migration_symptom_assessments_chat_messages"]]
+        else:
+            plan = ["schema_reconstructed", *self.migrations]
+        for name in plan:
             self.apply(name)
 
         config = os.path.join(self.work, "postgrest.conf")

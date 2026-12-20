@@ -43,7 +43,8 @@ stack.sql(f"""insert into patients (id, full_name, age, sex, clinician_id)
 recovery = stack.token(users["spare"], "spare@example.com", method="recovery")
 expired = stack.token(users["doctor"], "doctor@example.com", ttl=-3600)
 info = pathlib.Path(os.environ.get("E2E_DB") or pathlib.Path(tempfile.gettempdir()) / "e2e-db.json")
-info.write_text(json.dumps({"patient": pid, "empty_patient": empty, "password": PASSWORD, "recovery_token": recovery, "expired_token": expired}))
+info.write_text(json.dumps({"patient": pid, "empty_patient": empty, "password": PASSWORD, "recovery_token": recovery, "expired_token": expired,
+                            "supabase_url": stack.url, "publishable_key": stack.anon_key}))
 
 import uvicorn  # noqa: E402
 
