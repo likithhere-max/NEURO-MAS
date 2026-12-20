@@ -1,0 +1,22 @@
+{
+  "auth.users": 4,
+  "public.alerts": 2,
+  "public.actions": 2,
+  "auth.identities": 4,
+  "public.patients": 2,
+  "public.profiles": 4,
+  "storage.buckets": 1,
+  "storage.objects": 1,
+  "public.allergies": 1,
+  "public.workflows": 2,
+  "public.conditions": 1,
+  "public.medications": 2,
+  "public.audit_events": 3,
+  "public.observations": 2,
+  "public.chat_messages": 4,
+  "public.agent_event_log": 9,
+  "public.metric_readings": 10,
+  "public.knowledge_chunks": 2,
+  "public.symptom_assessments": 7,
+  "public.longitudinal_metrics": 1
+}
