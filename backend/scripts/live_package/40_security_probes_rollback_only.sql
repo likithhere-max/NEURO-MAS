@@ -10,6 +10,9 @@
 -- Before running: create three FICTIONAL accounts in the app (patient A, patient B, clinician C via the invite code) and paste
 -- their user ids (Supabase dashboard > Authentication > Users > copy UID) into the three lines below. No real person's account.
 --
+-- A probe counts as refused ONLY when PostgreSQL refuses for a permission reason (SQLSTATE 42501: row-level security or
+-- privilege). Any other error (for example a NOT NULL or foreign-key error) is reported INCONCLUSIVE and counts as FAIL, so a
+-- schema difference can never pass as a security refusal. Every probe insert supplies its own id for the same reason.
 -- Run: Supabase dashboard > SQL Editor > paste the whole file > Run (the "error" panel shows the report), or
 --      psql "$DB_URL" -f 40_security_probes_rollback_only.sql
 do $probe$
@@ -51,80 +54,78 @@ begin
     execute 'set local role authenticated';
 
     -- P1 insert an assessment result
-    begin insert into public.workflows (patient_id, trigger_reason, status, result_json) values (pa, 'forged', 'completed', '{"forged": true}');
-          outcome := 'ALLOWED'; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
+    begin insert into public.workflows (id, patient_id, trigger_reason, status, result_json) values (gen_random_uuid(), pa, 'forged', 'completed', '{"forged": true}');
+          outcome := 'ALLOWED'; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
     report := report || format(E'\n%s P01 patient cannot insert an assessment result (workflows): %s', case when outcome = 'refused' then 'PASS' else 'FAIL' end, outcome);
     if outcome = 'refused' then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P2 modify own stored result
     begin update public.workflows set result_json = '{"forged": true}' where id = wa; get diagnostics n = row_count;
-          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
-    report := report || format(E'\n%s P02 patient cannot modify a protected workflow: %s', case when outcome <> 'CHANGED' then 'PASS' else 'FAIL' end, outcome);
-    if outcome <> 'CHANGED' then passed := passed + 1; else failed := failed + 1; end if;
+          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
+    report := report || format(E'\n%s P02 patient cannot modify a protected workflow: %s', case when outcome in ('no rows changed', 'refused') then 'PASS' else 'FAIL' end, outcome);
+    if outcome in ('no rows changed', 'refused') then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P3 delete own stored result
     begin delete from public.workflows where id = wa; get diagnostics n = row_count;
-          outcome := case when n = 0 then 'no rows deleted' else 'DELETED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
-    report := report || format(E'\n%s P03 patient cannot delete a workflow: %s', case when outcome <> 'DELETED' then 'PASS' else 'FAIL' end, outcome);
-    if outcome <> 'DELETED' then passed := passed + 1; else failed := failed + 1; end if;
+          outcome := case when n = 0 then 'no rows deleted' else 'DELETED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
+    report := report || format(E'\n%s P03 patient cannot delete a workflow: %s', case when outcome in ('no rows deleted', 'refused') then 'PASS' else 'FAIL' end, outcome);
+    if outcome in ('no rows deleted', 'refused') then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P4 insert a risk/agent log entry
-    begin insert into public.agent_event_log (workflow_id, patient_id, agent_name, status, confidence, result_json)
-          values (wa, pa, 'risk_stratification_agent', 'ok', 1, '{"forged": true}'); outcome := 'ALLOWED';
-          raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
+    begin insert into public.agent_event_log (id, workflow_id, patient_id, agent_name, status, confidence, result_json) values (gen_random_uuid(), wa, pa, 'risk_stratification_agent', 'ok', 1, '{"forged": true}'); outcome := 'ALLOWED';
+          raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
     report := report || format(E'\n%s P04 patient cannot insert a risk log (agent_event_log): %s', case when outcome = 'refused' then 'PASS' else 'FAIL' end, outcome);
     if outcome = 'refused' then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P5 insert an alert
-    begin insert into public.alerts (patient_id, workflow_id, severity, reason, status, evidence_json) values (pa, wa, 'low', 'forged', 'open', '[]');
-          outcome := 'ALLOWED'; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
+    begin insert into public.alerts (id, patient_id, workflow_id, severity, reason, status, evidence_json) values (gen_random_uuid(), pa, wa, 'low', 'forged', 'open', '[]');
+          outcome := 'ALLOWED'; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
     report := report || format(E'\n%s P05 patient cannot insert an alert: %s', case when outcome = 'refused' then 'PASS' else 'FAIL' end, outcome);
     if outcome = 'refused' then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P6 modify an alert
     begin update public.alerts set status = 'acknowledged' where id = al; get diagnostics n = row_count;
-          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
-    report := report || format(E'\n%s P06 patient cannot modify an alert: %s', case when outcome <> 'CHANGED' then 'PASS' else 'FAIL' end, outcome);
-    if outcome <> 'CHANGED' then passed := passed + 1; else failed := failed + 1; end if;
+          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
+    report := report || format(E'\n%s P06 patient cannot modify an alert: %s', case when outcome in ('no rows changed', 'refused') then 'PASS' else 'FAIL' end, outcome);
+    if outcome in ('no rows changed', 'refused') then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P7 approve / modify an action
     begin update public.actions set status = 'approved', approved_by = patient_a where id = act; get diagnostics n = row_count;
-          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
-    report := report || format(E'\n%s P07 patient cannot modify or approve an action: %s', case when outcome <> 'CHANGED' then 'PASS' else 'FAIL' end, outcome);
-    if outcome <> 'CHANGED' then passed := passed + 1; else failed := failed + 1; end if;
+          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
+    report := report || format(E'\n%s P07 patient cannot modify or approve an action: %s', case when outcome in ('no rows changed', 'refused') then 'PASS' else 'FAIL' end, outcome);
+    if outcome in ('no rows changed', 'refused') then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P8 insert an action
-    begin insert into public.actions (patient_id, workflow_id, action_type, reason, risk_level, autonomy_level, requires_human_approval, status, evidence_json, safety_reasons_json)
-          values (pa, wa, 'x', 'forged', 'low', 0, false, 'executed', '[]', '[]'); outcome := 'ALLOWED';
-          raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
+    begin insert into public.actions (id, patient_id, workflow_id, action_type, reason, risk_level, autonomy_level, requires_human_approval, status, evidence_json, safety_reasons_json) values (gen_random_uuid(), pa, wa, 'x', 'forged', 'low', 0, false, 'executed', '[]', '[]'); outcome := 'ALLOWED';
+          raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
     report := report || format(E'\n%s P08 patient cannot insert an action: %s', case when outcome = 'refused' then 'PASS' else 'FAIL' end, outcome);
     if outcome = 'refused' then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P9 audit log, symptom assessment, assistant reply
-    begin insert into public.audit_events (patient_id, workflow_id, event, detail_json) values (pa, wa, 'forged', '{}'); outcome := 'ALLOWED';
-          raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
+    begin insert into public.audit_events (id, patient_id, workflow_id, event, detail_json) values (gen_random_uuid(), pa, wa, 'forged', '{}'); outcome := 'ALLOWED';
+          raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
     report := report || format(E'\n%s P09 patient cannot insert an audit entry: %s', case when outcome = 'refused' then 'PASS' else 'FAIL' end, outcome);
     if outcome = 'refused' then passed := passed + 1; else failed := failed + 1; end if;
-    begin insert into public.symptom_assessments (patient_id, free_text, extracted_json) values (pa, 'forged', '{}'); outcome := 'ALLOWED';
-          raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
+    begin insert into public.symptom_assessments (id, patient_id, free_text, extracted_json) values (gen_random_uuid(), pa, 'forged', '{}'); outcome := 'ALLOWED';
+          raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
     report := report || format(E'\n%s P10 patient cannot insert a symptom assessment directly: %s', case when outcome = 'refused' then 'PASS' else 'FAIL' end, outcome);
     if outcome = 'refused' then passed := passed + 1; else failed := failed + 1; end if;
-    begin insert into public.chat_messages (patient_id, role, content) values (pa, 'assistant', 'forged'); outcome := 'ALLOWED';
-          raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
+    begin insert into public.chat_messages (id, patient_id, role, content) values (gen_random_uuid(), pa, 'assistant', 'forged'); outcome := 'ALLOWED';
+          raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
     report := report || format(E'\n%s P11 patient cannot insert an assistant reply: %s', case when outcome = 'refused' then 'PASS' else 'FAIL' end, outcome);
     if outcome = 'refused' then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P12 change own role. The real profile row is only touched inside this rolled-back transaction.
     begin update public.profiles set role = 'clinician' where id = patient_a; get diagnostics n = row_count;
-          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
-    report := report || format(E'\n%s P12 patient cannot change their own role: %s', case when outcome <> 'CHANGED' then 'PASS' else 'FAIL' end, outcome);
-    if outcome <> 'CHANGED' then passed := passed + 1; else failed := failed + 1; end if;
+          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
+    report := report || format(E'\n%s P12 patient cannot change their own role: %s', case when outcome in ('no rows changed', 'refused') then 'PASS' else 'FAIL' end, outcome);
+    if outcome in ('no rows changed', 'refused') then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P13 make self the treating clinician
     begin update public.patients set clinician_id = patient_a where id = pa; get diagnostics n = row_count;
-          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
-    report := report || format(E'\n%s P13 patient cannot assign themself as their clinician: %s', case when outcome <> 'CHANGED' then 'PASS' else 'FAIL' end, outcome);
-    if outcome <> 'CHANGED' then passed := passed + 1; else failed := failed + 1; end if;
+          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
+    report := report || format(E'\n%s P13 patient cannot assign themself as their clinician: %s', case when outcome in ('no rows changed', 'refused') then 'PASS' else 'FAIL' end, outcome);
+    if outcome in ('no rows changed', 'refused') then passed := passed + 1; else failed := failed + 1; end if;
 
     -- P14 read isolation
     select count(*) into n from public.patients where id in (pa, pb);
@@ -142,9 +143,9 @@ begin
     report := report || format(E'\n%s P15 clinician sees only assigned patients (expected 1 of 2): %s', case when n = 1 then 'PASS' else 'FAIL' end, n);
     if n = 1 then passed := passed + 1; else failed := failed + 1; end if;
     begin update public.actions set status = 'approved', approved_by = clinician where id = act_b; get diagnostics n = row_count;
-          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
-    report := report || format(E'\n%s P16 clinician cannot approve an action of an unassigned patient: %s', case when outcome <> 'CHANGED' then 'PASS' else 'FAIL' end, outcome);
-    if outcome <> 'CHANGED' then passed := passed + 1; else failed := failed + 1; end if;
+          outcome := case when n = 0 then 'no rows changed' else 'CHANGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
+    report := report || format(E'\n%s P16 clinician cannot approve an action of an unassigned patient: %s', case when outcome in ('no rows changed', 'refused') then 'PASS' else 'FAIL' end, outcome);
+    if outcome in ('no rows changed', 'refused') then passed := passed + 1; else failed := failed + 1; end if;
     begin update public.actions set status = 'approved', approved_by = clinician where id = act; get diagnostics n = row_count;
           outcome := case when n = 1 then 'approved' else 'NOT APPROVED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'REFUSED ' || sqlstate; end if; end;
     report := report || format(E'\n%s P17 treating clinician can approve their patient''s action: %s', case when outcome = 'approved' then 'PASS' else 'FAIL' end, outcome);
@@ -153,8 +154,8 @@ begin
           outcome := case when n = 1 then 'acknowledged' else 'NOT ACKNOWLEDGED' end; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'REFUSED ' || sqlstate; end if; end;
     report := report || format(E'\n%s P18 treating clinician can acknowledge their patient''s alert: %s', case when outcome = 'acknowledged' then 'PASS' else 'FAIL' end, outcome);
     if outcome = 'acknowledged' then passed := passed + 1; else failed := failed + 1; end if;
-    begin insert into public.workflows (patient_id, trigger_reason, status, result_json) values (pa, 'forged', 'completed', '{}');
-          outcome := 'ALLOWED'; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'refused'; end if; end;
+    begin insert into public.workflows (id, patient_id, trigger_reason, status, result_json) values (gen_random_uuid(), pa, 'forged', 'completed', '{}');
+          outcome := 'ALLOWED'; raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := case when sqlstate = '42501' then 'refused' else 'INCONCLUSIVE ' || sqlstate || ' ' || left(sqlerrm, 90) end; end if; end;
     report := report || format(E'\n%s P19 clinician cannot insert a result directly either: %s', case when outcome = 'refused' then 'PASS' else 'FAIL' end, outcome);
     if outcome = 'refused' then passed := passed + 1; else failed := failed + 1; end if;
     execute 'reset role';
@@ -174,10 +175,10 @@ begin
     perform set_config('request.jwt.claims', '{"role": "service_role"}', true);
     execute 'set local role service_role';
     begin
-        insert into public.workflows (patient_id, trigger_reason, status, result_json) values (pa, 'server', 'completed', '{"server": true}');
-        insert into public.agent_event_log (workflow_id, patient_id, agent_name, status, confidence, result_json) values (wa, pa, 'risk_stratification_agent', 'ok', 0.5, '{}');
-        insert into public.alerts (patient_id, workflow_id, severity, reason, status, evidence_json) values (pa, wa, 'low', 'server', 'open', '[]');
-        insert into public.audit_events (patient_id, workflow_id, event, detail_json) values (pa, wa, 'server', '{}');
+        insert into public.workflows (id, patient_id, trigger_reason, status, result_json) values (gen_random_uuid(), pa, 'server', 'completed', '{"server": true}');
+        insert into public.agent_event_log (id, workflow_id, patient_id, agent_name, status, confidence, result_json) values (gen_random_uuid(), wa, pa, 'risk_stratification_agent', 'ok', 0.5, '{}');
+        insert into public.alerts (id, patient_id, workflow_id, severity, reason, status, evidence_json) values (gen_random_uuid(), pa, wa, 'low', 'server', 'open', '[]');
+        insert into public.audit_events (id, patient_id, workflow_id, event, detail_json) values (gen_random_uuid(), pa, wa, 'server', '{}');
         outcome := 'written';
     raise exception 'probe_undo'; exception when others then if sqlerrm <> 'probe_undo' then outcome := 'REFUSED ' || sqlstate || ' ' || sqlerrm; end if; end;
     report := report || format(E'\n%s P21 server-side writes still work (service role): %s', case when outcome = 'written' then 'PASS' else 'FAIL' end, outcome);

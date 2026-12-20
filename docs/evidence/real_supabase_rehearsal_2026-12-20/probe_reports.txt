@@ -1,0 +1,15 @@
+Real Supabase test project rtzpezgkjzsrsouihkhf (fictional data only). Probe outputs copied verbatim from the SQL interface.
+
+[0] ORIGINAL probe script, legacy state: 10 passed, 12 failed
+    P01 PASS "refused" and P19 PASS "refused"  <-- FALSE PASSES: refused by NOT NULL on workflows.id (no default here), not by security
+    P21 FAIL REFUSED 23502 null value in column "id" of relation "workflows"
+[1] HARDENED probe, legacy state (before stage 1): 9 passed, 13 failed
+    FAIL P01 P04 P05 P06 P07 P08 P09 P10 P11 P12 P13 P19 (ALLOWED/CHANGED); FAIL P22 function absent
+    PASS P02 P03 P14-P18 P20 P21
+[2] after STAGE 1 (committed, all built-in guards passed): 12 passed, 10 failed
+    FAIL P01 P04 P05 P08 P09 P10 P11 P13 P19 (ALLOWED/CHANGED); P22 SIGNED-IN USERS MAY CALL IT
+    PASS now also P06 P07 P12 (alert/action tampering and role escalation closed); P21 server writes work
+[3] after STAGE 2 (committed, all built-in guards passed): 22 passed, 0 failed
+[4] ROLLBACK 2 attempted: NOT APPLIED (Supabase confirmation prompt unanswered, call timed out).
+    Probe straight after: 22 passed, 0 failed -> database still in the stage-2 state.
+Data check after stage 2: every original row and value identical to backup_export.UNTOUCHED.json (16/16 tables); see after_stage2_compare.txt
