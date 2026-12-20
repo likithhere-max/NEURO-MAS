@@ -49,8 +49,9 @@ Production was not contacted. Nothing was pushed, deployed or rotated. The test 
 `docs/PRODUCTION_BACKUP_RUNBOOK.md` now has: a status line that says what is and is not proven; an exact file-coverage table; a read-only function and extension capture in step 0; what the real CLI run must show; the Storage file backup procedure; required extensions; session and refresh-token handling; a restore validation checklist; fresh-project limits. The evidence archive and checksums from the earlier stage are unchanged.
 
 ## Things to know
-- I printed the four fictional rehearsal passwords into this session's tool output by mistake (a display filter missed the `pw` key). They exist only in the test project, were not written into any report or commit, and no production account uses them. If you want to be tidy, delete the test project when finished.
-- The `fictional_accounts.local.json` file is not in the repo or any archive. The Auth script needs it on your PC; see below.
+- I printed the four fictional rehearsal passwords into this session's tool output by mistake (a display filter missed the `pw` key). They exist only in the test project, were not written into any report or commit. If you want to be tidy, delete the test project when finished.
+- The `fictional_accounts.local.json` file (fictional passwords, test project only) is not in the repo or any archive. I placed a copy on your PC in `neuro-mas-backups\2026-12-20_deploy-prep\`, outside the git repo, for the Auth script to read. Do not commit it.
+- On your PC the `deploy/prep-2026-12-20` branch is now at `eb138ec`. A leftover branch `deploy/prep-2026-12-20-new` (same commit) could not be deleted because deletion in that folder needs approval; it is harmless.
 
 ## What you need to do (when ready)
 1. Install Supabase CLI, Docker Desktop and PostgreSQL 17 client tools if missing; run `run_cli_backup.ps1` and type the test project's session pooler string at the hidden prompt. Send back only `cli_backup_run.log`, `inspection.json`, `SHA256SUMS.txt`.
