@@ -34,6 +34,7 @@ from app.services.symptom_extraction import (
 
 from app.core.actions import shown_status
 from app.core.config import get_settings
+from app.core.server_writes import server_writer
 from app.core.ratelimit import rate_limit_user  # noqa: E402
 
 router = APIRouter(prefix="/workflows", tags=["workflows"])
@@ -79,6 +80,24 @@ async def _deliver_notifications(client, workflow_state, patient: dict) -> None:
         await notification_service.dispatch_workflow_notifications(workflow_state, patient, dispatcher, client)
     except Exception as exc:
         logger.error("notification_stage_failed error_class=%s", type(exc).__name__)
+
+
+class _UnavailableWriter:
+    """Stands in when the server-only database client cannot be built at request time. Every use raises, which the
+    existing paths already handle: an emergency result is still returned (persisted=False), anything else fails visibly."""
+    def __getattr__(self, name):
+        raise RuntimeError("the server-only database client is not available")
+
+
+def _writer(client, patient_id: str):
+    """Client for the protected tables (results, agent log, audit, actions, alerts, symptom assessments)."""
+    try:
+        return server_writer(client, patient_id)
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            raise
+        logger.error("server_writer_unavailable patient_id=%s", patient_id)
+        return _UnavailableWriter()
 
 
 def _emergency_checkpoint(client):
@@ -166,6 +185,7 @@ async def trigger_neurological_assessment(
     if _stored_complete_workflow(client, workflow_id):
         return {"idempotent_replay": True, **_load_workflow(client, workflow_id)}
 
+    writer = _writer(client, patient_id)
     patient_state = build_patient_state(client, patient)
     input_payload = {
         "symptoms": [s.model_dump() for s in payload.observations.symptoms],
@@ -180,7 +200,7 @@ async def trigger_neurological_assessment(
         input_payload=input_payload,
         patient_state=patient_state,
         workflow_id=workflow_id,
-        on_checkpoint=_emergency_checkpoint(client),
+        on_checkpoint=_emergency_checkpoint(writer),
     )
 
     # persist_workflow() must run BEFORE the observations insert below: unlike
@@ -188,7 +208,7 @@ async def trigger_neurological_assessment(
     # dependency within one flush/commit), each Supabase REST call is its own
     # immediate insert -- and observations.workflow_id has a foreign key to
     # workflows.id, so the workflows row has to exist first.
-    persisted = _persist_or_degrade(client, workflow_state)
+    persisted = _persist_or_degrade(writer, workflow_state)
     if not persisted:
         return _serialize_workflow(workflow_state, persisted=False)
 
@@ -211,7 +231,7 @@ async def trigger_neurological_assessment(
         })
     observations_saved = _save_observations(client, observation_rows)
 
-    await _deliver_notifications(client, workflow_state, patient)
+    await _deliver_notifications(writer, workflow_state, patient)
     return {**_serialize_workflow(workflow_state), "observations_saved": observations_saved}
 
 
@@ -280,6 +300,7 @@ async def trigger_symptom_assessment(
     if answers:                      # the emergency rules must see these even if extraction drops them
         symptom_ins.insert(1, SymptomIn.model_construct(name="patient answers to guided questions", free_text=". ".join(answers)))
 
+    writer = _writer(client, patient_id)
     patient_state = build_patient_state(client, patient)
     input_payload = {
         "symptoms": [s.model_dump() for s in symptom_ins],
@@ -294,13 +315,13 @@ async def trigger_symptom_assessment(
         input_payload=input_payload,
         patient_state=patient_state,
         workflow_id=workflow_id,
-        on_checkpoint=_emergency_checkpoint(client),
+        on_checkpoint=_emergency_checkpoint(writer),
     )
 
     # Same ordering requirement as trigger_neurological_assessment above:
     # persist_workflow() must run before the observations insert, since
     # observations.workflow_id has a foreign key to workflows.id.
-    persisted = _persist_or_degrade(client, workflow_state)
+    persisted = _persist_or_degrade(writer, workflow_state)
     if not persisted:
         return {"assessment": None, "extracted": extracted.model_dump(), "workflow": _serialize_workflow(workflow_state, persisted=False)}
 
@@ -322,7 +343,7 @@ async def trigger_symptom_assessment(
         "extracted_json": extracted.model_dump(),
     }
     try:
-        assessment_result = client.table("symptom_assessments").insert(assessment_row).execute()
+        assessment_result = writer.table("symptom_assessments").insert(assessment_row).execute()
         assessment = assessment_result.data[0] if assessment_result.data else None
     except Exception as exc:
         logger.error("symptom_assessment_save_failed emergency=%s error_class=%s",
@@ -331,7 +352,7 @@ async def trigger_symptom_assessment(
             raise HTTPException(500, "could not save the assessment; please retry")
         assessment = None
 
-    await _deliver_notifications(client, workflow_state, patient)
+    await _deliver_notifications(writer, workflow_state, patient)
     return {
         "assessment": assessment,
         "extracted": extracted.model_dump(),

@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.core import privacy
+from app.core.server_writes import server_writer
 from app.core.supabase_client import get_authed_client
 from app.schemas.chat import ChatMessageIn
 from app.services.auth import get_current_user
@@ -77,7 +78,7 @@ async def send_chat_message(
         {"patient_id": patient_id, "role": "user", "content": payload.message},
         {"patient_id": patient_id, "role": "assistant", "content": result["answer"]},
     ]
-    insert_result = client.table("chat_messages").insert(rows_to_insert).execute()
+    insert_result = server_writer(client, patient_id).table("chat_messages").insert(rows_to_insert).execute()
     saved_assistant_message = (
         insert_result.data[1] if insert_result.data and len(insert_result.data) > 1 else None
     )

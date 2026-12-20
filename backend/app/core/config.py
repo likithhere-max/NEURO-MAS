@@ -124,6 +124,22 @@ class Settings(BaseSettings):
     # Exact browser origins only. A host sets CORS_ORIGINS to its real frontend address.
     frontend_url: str = "http://localhost:3000"   # where password-reset links land
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    # Optional pattern for APPROVED preview sites only (e.g. Netlify deploy previews of this one site). Must be anchored
+    # (^...$) and name one host suffix; a bare ".*" or a pattern for all of netlify.app is refused in production.
+    cors_origin_regex: str = ""
+    # --- Server-controlled results (docs/SUPABASE_PRODUCTION_CHECKLIST.md) ---
+    # True  : assessment results, the agent log, audit entries, actions, alerts and assistant chat rows are written with the
+    #         server-only key, after the caller has proven access to the patient with their own login. Needed once
+    #         migration_phase12_server_controlled_results.sql has removed patients' direct write rights.
+    # False : the older behaviour (written with the signed-in user's own login). Local development and the unit tests.
+    # unset : True when ENVIRONMENT=production, otherwise False.
+    server_controlled_results: bool | None = None
+    @property
+    def results_are_server_controlled(self) -> bool:
+        if self.server_controlled_results is not None:
+            return self.server_controlled_results
+        return self.environment.lower() == "production"
+
     @model_validator(mode="after")
     def _refuse_unsafe_combinations(self):
         if self.auto_confirm_email and self.environment.lower() != "development":
@@ -133,7 +149,41 @@ class Settings(BaseSettings):
             raise ValueError("NOTIFICATION_CHANNEL=smtp requires SMTP_HOST and SMTP_FROM")
         if not (0.0 <= self.metric_stable_band < self.metric_adverse_threshold <= 10.0):
             raise ValueError("require 0 <= METRIC_STABLE_BAND < METRIC_ADVERSE_THRESHOLD <= 10")
+        if self.environment.lower() == "production":
+            self._refuse_unsafe_production()
         return self
+
+    def _refuse_unsafe_production(self) -> None:
+        """A production server that starts with a missing or unsafe setting fails at once, naming the VARIABLE (never a
+        value), instead of answering with confusing errors or running open."""
+        missing = [name for name, value in (("SUPABASE_URL", self.supabase_url),
+                                            ("SUPABASE_PUBLISHABLE_KEY", self.supabase_publishable_key),
+                                            ("SUPABASE_SECRET_KEY", self.supabase_secret_key)) if not value.strip()]
+        problems = []
+        if missing:
+            problems.append("missing: " + ", ".join(missing))
+        if self.server_controlled_results is False:
+            problems.append("SERVER_CONTROLLED_RESULTS=false is not allowed in production")
+        if "*" in self.cors_origins:
+            problems.append("CORS_ORIGINS must list exact origins, not \"*\"")
+        bad = [o for o in self.cors_origins if not o.startswith("https://") and not _is_local(o)]
+        if bad:
+            problems.append("CORS_ORIGINS entries must be https:// origins")
+        if self.cors_origin_regex and (not self.cors_origin_regex.startswith("^https://")
+                                       or not self.cors_origin_regex.endswith("$")
+                                       or self.cors_origin_regex.startswith("^https://.*")
+                                       or self.cors_origin_regex.count(".*") > 0):
+            problems.append("CORS_ORIGIN_REGEX must be anchored, start with ^https:// and name a fixed host (no \".*\")")
+        if self.external_processing_mode.lower() == "unredacted":
+            problems.append("EXTERNAL_PROCESSING_MODE=unredacted is not allowed in production")
+        if not self.frontend_url.startswith("https://"):
+            problems.append("FRONTEND_URL must be the https:// address of the site (password-reset links)")
+        if problems:
+            raise ValueError("unsafe production configuration: " + "; ".join(problems))
+
+
+def _is_local(origin: str) -> bool:
+    return origin.startswith(("http://localhost", "http://127.0.0.1"))
 
 
 @lru_cache

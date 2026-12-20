@@ -14,6 +14,13 @@ from app.core.config import get_settings
 from app.core.supabase_client import get_authed_client
 from app.services.auth import get_current_user
 settings = get_settings()
+# Render shows whatever is written to the console. Our log lines carry ids, states and error class names only (never patient
+# text, names, e-mail addresses or keys); LOG_LEVEL=WARNING quietens them further.
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper(), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logging.getLogger("neuromas").info(
+    "startup environment=%s server_controlled_results=%s cors_origins=%d cors_pattern=%s notification_channel=%s",
+    settings.environment, settings.results_are_server_controlled, len(settings.cors_origins),
+    bool(settings.cors_origin_regex), settings.notification_channel)
 app = FastAPI(
     title="NEURO-MAS API",
     description=(
@@ -30,6 +37,7 @@ if _wildcard_cors and settings.environment.lower() != "development":
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
+    allow_origin_regex=settings.cors_origin_regex or None,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -102,6 +110,20 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+@app.get("/ready")
+def ready():
+    """Can this server reach its database service? For a person or the smoke test to call; Render's health check stays
+    on the cheap /health so that a database hiccup does not restart the server. Says yes or no, never why."""
+    try:
+        reply = httpx.get(f"{settings.supabase_url.rstrip('/')}/auth/v1/health",
+                          headers={"apikey": settings.supabase_publishable_key}, timeout=3.0)
+        if reply.status_code == 200:
+            return {"status": "ready"}
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("ready_check_failed error_class=%s", type(exc).__name__)
+    return JSONResponse(status_code=503, content={"status": "not_ready"})
+
+
 @app.get("/version")
 def version():
     """Which code is running, so a deployment can be checked. Render sets RENDER_GIT_COMMIT itself."""

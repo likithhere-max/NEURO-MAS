@@ -17,7 +17,7 @@ from tests.local_db import stack as S  # noqa: E402
 
 stack = S.LocalStack().start()
 os.environ.update(S.app_environment(stack))
-os.environ.update({"ENVIRONMENT": "development", "GEMINI_API_KEY": "", "NOTIFICATION_CHANNEL": "none",
+os.environ.update({"ENVIRONMENT": "development", "GEMINI_API_KEY": "", "NOTIFICATION_CHANNEL": "none", "SERVER_CONTROLLED_RESULTS": "true",
                    "SYNTHETIC_RESEARCH_ENABLED": "true", "AUTH_RATE_LIMIT_PER_MINUTE": "1000",
                    "WORKFLOW_RATE_LIMIT_PER_MINUTE": "1000", "CHAT_RATE_LIMIT_PER_MINUTE": "1000",
                    "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"})

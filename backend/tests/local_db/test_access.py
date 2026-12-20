@@ -221,9 +221,11 @@ def test_the_database_records_who_wrote_each_row(local_stack, world):
     row = rest(local_stack, world, "owner", "POST", "allergies",
                body={"patient_id": world["pid"], "substance": "mine", "created_by": spoof}).json()[0]
     assert row["created_by"] == world["users"]["owner"]
+    # Since phase 12 the audit log is written by the server only: a signed-in user's direct insert is refused
+    # (the server stamps actor_id itself, from the verified sign-in).
     event = rest(local_stack, world, "owner", "POST", "audit_events",
-                 body={"patient_id": world["pid"], "event": "clinician_reviewed", "actor_id": spoof}).json()[0]
-    assert event["actor_id"] == world["users"]["owner"]
+                 body={"patient_id": world["pid"], "event": "clinician_reviewed", "actor_id": spoof})
+    assert event.status_code in (401, 403), event.text[:200]
     # whoever added a row may still remove it (a report save that fails half way relies on this)
     gone = rest(local_stack, world, "owner", "DELETE", "allergies", query=f"?id=eq.{row['id']}")
     assert [g["id"] for g in gone.json()] == [row["id"]]

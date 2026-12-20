@@ -14,7 +14,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ORDER = ["schema_reconstructed.sql", "migration_symptom_assessments_chat_messages.sql", "migration_phase2_privacy.sql",
          "migration_phase2_persistence.sql", "migration_phase2_notifications.sql", "migration_phase7_history.sql",
-         "migration_phase8_caregivers.sql", "migration_phase9_access_hardening.sql", "migration_phase10_performance.sql"]
+         "migration_phase8_caregivers.sql", "migration_phase9_access_hardening.sql", "migration_phase10_performance.sql",
+         "migration_phase12_server_controlled_results.sql"]
 STAND_IN = """create role authenticated nologin; create role anon nologin; create schema auth;
 create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;

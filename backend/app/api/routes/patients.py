@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.core import audit
+from app.core.server_writes import server_writer
 from app.core.actions import shown_status
 from app.core.config import get_settings
 from app.core.ratelimit import rate_limit_user
@@ -148,7 +149,8 @@ def set_ai_consent(patient_id: str, payload: AIConsentIn, user: dict = Depends(g
         raise HTTPException(500, "could not record consent (is the privacy migration applied?)")
     if not res.data:
         raise HTTPException(404, "patient not found")      # also what RLS-filtered rows look like
-    audit.record(client, patient_id, "ai_consent_changed", {"by": user["sub"], "granted": payload.granted})
+    audit.record(server_writer(client, patient_id), patient_id, "ai_consent_changed",
+                 {"by": user["sub"], "granted": payload.granted}, actor_id=user["sub"])
     return {"patient_id": patient_id, "external_ai_consent": payload.granted, "recorded_at": row["external_ai_consent_at"]}
 
 
@@ -264,7 +266,8 @@ def export_record(patient_id: str, user: dict = Depends(get_current_user)):
                 continue
             raise HTTPException(500, "The export could not be completed, so nothing was exported.")
     counts = {t: len(r) for t, r in data.items()}
-    if not audit.record(client, patient_id, "record_exported", {"by": user["sub"], "rows": counts}):
+    if not audit.record(server_writer(client, patient_id), patient_id, "record_exported",
+                        {"by": user["sub"], "rows": counts}, actor_id=user["sub"]):
         raise HTTPException(500, "The export could not be recorded in the audit history, so nothing was exported.")
     body = {
         "exported_at": datetime.now(timezone.utc).isoformat(),

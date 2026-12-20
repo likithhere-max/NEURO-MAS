@@ -98,6 +98,9 @@ def _patch_supabase(monkeypatch):
 
 def _settings(monkeypatch, **kw):
     import app.api.routes.auth as auth
+    if str(kw.get("environment", "")).lower() == "production":      # a production configuration must now be complete
+        kw = {"supabase_url": "https://example.supabase.co", "supabase_publishable_key": "pub", "supabase_secret_key": "sec",
+              "frontend_url": "https://app.example.com", "cors_origins": ["https://app.example.com"], **kw}
     monkeypatch.setattr(auth, "get_settings", lambda: Settings(_env_file=None, **kw))
 
 
@@ -209,9 +212,22 @@ def test_confirmation_flow_cleans_up_when_profile_write_fails(monkeypatch):
     admin.auth.admin.delete_user.assert_called_once_with("uid")
 
 
-def test_project_with_confirmation_disabled_is_reported_not_hidden(monkeypatch):
+def test_project_with_confirmation_disabled_is_refused_in_production(monkeypatch):
+    """Email confirmation must be enforced: if the Supabase project would hand out a session at sign-up, production removes
+    the new account and refuses, instead of carrying on with an unverified account."""
     import app.api.routes.auth as auth
-    _patch_supabase(monkeypatch); _settings(monkeypatch, environment="production")
+    admin = _patch_supabase(monkeypatch); _settings(monkeypatch, environment="production")
+    pub = MagicMock(); pub.auth.sign_up.return_value = MagicMock(user=MagicMock(id="uid"), session=MagicMock(access_token="tok2"))
+    monkeypatch.setattr(auth, "new_public_client", lambda: pub)
+    r = client.post("/api/v1/auth/signup", json={**BODY, "role": "patient"})
+    assert r.status_code == 503 and "tok2" not in r.text and "access_token" not in r.text
+    admin.auth.admin.delete_user.assert_called_once_with("uid")
+    admin.table.return_value.insert.assert_not_called()          # no profile was written for the unverified account
+
+
+def test_project_with_confirmation_disabled_is_reported_in_development(monkeypatch):
+    import app.api.routes.auth as auth
+    _patch_supabase(monkeypatch); _settings(monkeypatch, environment="development")
     pub = MagicMock(); pub.auth.sign_up.return_value = MagicMock(user=MagicMock(id="uid"), session=MagicMock(access_token="tok2"))
     monkeypatch.setattr(auth, "new_public_client", lambda: pub)
     body = client.post("/api/v1/auth/signup", json={**BODY, "role": "patient"}).json()

@@ -20,7 +20,7 @@ collect_ignore_glob: list[str] = []
 def start_api(stack: S.LocalStack, **extra: str):
     port = S.free_port()
     env = {**os.environ, **S.app_environment(stack), "ENVIRONMENT": "development", "GEMINI_API_KEY": "",
-           "NOTIFICATION_CHANNEL": "none", "RATE_LIMIT_REDIS_URL": "", "AUTH_RATE_LIMIT_PER_MINUTE": "10000",
+           "NOTIFICATION_CHANNEL": "none", "SERVER_CONTROLLED_RESULTS": "true", "RATE_LIMIT_REDIS_URL": "", "AUTH_RATE_LIMIT_PER_MINUTE": "10000",
            "WORKFLOW_RATE_LIMIT_PER_MINUTE": "10000", "CHAT_RATE_LIMIT_PER_MINUTE": "10000",
            "HTTP_PROXY": "", "HTTPS_PROXY": "", "ALL_PROXY": "", "NO_PROXY": "127.0.0.1,localhost",
            "http_proxy": "", "https_proxy": "", "all_proxy": "", "no_proxy": "127.0.0.1,localhost", **extra}

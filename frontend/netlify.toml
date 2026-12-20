@@ -1,9 +1,26 @@
+# Netlify settings for the NEURO-MAS web app (Next.js). Set "Base directory" to `frontend` in Netlify; this file sits there.
+# Nothing secret belongs in this file or in any NEXT_PUBLIC_* variable: those are published to every visitor.
+# Variables to set in the Netlify dashboard (Site configuration -> Environment variables): see docs/NETLIFY_DEPLOYMENT.md.
+
 [build]
   command = "npm run build"
   publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+  # next.config.js stops the build if NEXT_PUBLIC_API_BASE_URL is missing, not https, or points at localhost.
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Responses that hold health information are never cached by shared caches; static build assets are fingerprinted.
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

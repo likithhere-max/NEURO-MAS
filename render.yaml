@@ -15,6 +15,10 @@ services:
         value: production
       - key: TRUSTED_PROXY_COUNT
         value: "1"
+      - key: SERVER_CONTROLLED_RESULTS
+        value: "true"       # the server, not the signed-in user, writes results and logs. Needs migration phase 12 (see docs/SUPABASE_PRODUCTION_CHECKLIST.md)
+      - key: LOG_LEVEL
+        value: INFO
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
@@ -29,3 +33,7 @@ services:
         sync: false         # e.g. https://YOUR-SITE.netlify.app (password-reset links)
       - key: CORS_ORIGINS
         sync: false         # e.g. ["https://YOUR-SITE.netlify.app"]
+      # Optional, not set by default: Netlify deploy previews. One anchored https pattern for YOUR site only, e.g.
+      # ^https://deploy-preview-[0-9]+--YOUR-SITE\.netlify\.app$   (the server refuses to start with a loose pattern)
+      # - key: CORS_ORIGIN_REGEX
+      #   sync: false

@@ -30,9 +30,12 @@ def test_hardening_can_be_rerun_rolled_back_and_reapplied(stack):
     pid = str(uuid.uuid4())
     stack.sql(f"insert into patients (id, full_name, user_id) values ('{pid}', 'p', '{user}')")
     token = stack.token(user, "p@local.test")
-    stack.apply("migration_phase9_access_hardening")            # second run
+    stack.apply("migration_phase9_access_hardening")            # second run (this alone re-opens direct writes, see phase 12)
+    stack.apply("migration_phase12_server_controlled_results")  # second run too: it can be repeated safely
     assert forge(stack, pid, token) == 403
+    stack.apply("rollback_phase12_server_controlled_results")
     stack.apply("rollback_phase9_access_hardening")
-    assert forge(stack, pid, token) == 201                      # documents exactly what is open without the migration
+    assert forge(stack, pid, token) == 201                      # documents exactly what is open without the migrations
     stack.apply("migration_phase9_access_hardening")
+    stack.apply("migration_phase12_server_controlled_results")
     assert forge(stack, pid, token) == 403

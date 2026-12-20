@@ -45,7 +45,7 @@ def test_migration_status_per_file(live):
     for section in ("indexes", "constraints", "policies", "functions"):
         for name in phase8["adds"][section]:
             live[section].pop(name, None)
-    status = {f: s for f, s, _, _ in C.migration_status(EXPECTED["stages"], live)}
+    status = {f: s for f, s, _, _ in C.migration_status(EXPECTED["stages"], live, EXPECTED["final"])}
     assert status["schema_reconstructed.sql"] == "applied"
     assert status["migration_phase8_caregivers.sql"] == "not applied"
     assert status["migration_phase7_history.sql"] == "partly applied"
@@ -72,3 +72,16 @@ def test_introspection_is_read_only():
 @pytest.mark.skipif(build_mod.find_bin() is None, reason="needs PostgreSQL server binaries")
 def test_expected_schema_matches_the_sql_files():
     assert build_mod.build() == EXPECTED, "run scripts/build_expected_schema.py after changing SQL"
+
+
+def test_a_database_with_every_migration_reports_all_applied_and_one_without_phase12_does_not():
+    final = EXPECTED["final"]
+    assert all(s == "applied" for _, s, _, _ in C.migration_status(EXPECTED["stages"], json.loads(json.dumps(final)), final))
+    before = json.loads(json.dumps(final))
+    phase12 = next(s for s in EXPECTED["stages"] if s["file"] == "migration_phase12_server_controlled_results.sql")
+    for name in phase12["adds"]["policies"]:
+        before["policies"].pop(name, None)
+    for name in ("workflows:workflows_insert", "actions:actions_insert"):          # the policies phase 12 removes are still there
+        before["policies"][name] = {"command": "INSERT"}
+    status = {f: s for f, s, _, _ in C.migration_status(EXPECTED["stages"], before, final)}
+    assert status["migration_phase12_server_controlled_results.sql"] == "not applied"

@@ -39,6 +39,7 @@
  "GET /api/v1/workflows/symptom-assessment/{patient_id}/history",
  "GET /api/v1/workflows/{workflow_id}",
  "GET /health",
+ "GET /ready",
  "GET /version",
  "PATCH /api/v1/caregiver/links/{link_id}",
  "PATCH /api/v1/patients/{patient_id}/caregivers/{link_id}",

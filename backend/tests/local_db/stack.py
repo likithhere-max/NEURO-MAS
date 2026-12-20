@@ -36,6 +36,7 @@ MIGRATIONS = [
     "migration_symptom_assessments_chat_messages", "migration_phase2_privacy", "migration_phase2_persistence",
     "migration_phase2_notifications", "migration_phase7_history", "migration_phase8_caregivers",
     "migration_phase9_access_hardening", "migration_phase10_performance",
+    "migration_phase12_server_controlled_results",
 ]
 KID = "local-test-key"
 

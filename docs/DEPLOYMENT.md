@@ -1,3 +1,5 @@
+> **2026-12-20 update:** deployment is now described by `DEPLOYMENT_AUDIT.md`, `NETLIFY_DEPLOYMENT.md`, `RENDER_DEPLOYMENT.md`, `SUPABASE_PRODUCTION_CHECKLIST.md`, `PRODUCTION_ENV_TEMPLATE.md`, `DEPLOYMENT_TEST_REPORT.md` and `ROLLBACK_PLAN.md`. Where this older file disagrees (branch names, test counts, the database migration list), the newer files win. Left unchanged below so nothing is lost.
+
 # Deploying NEURO-MAS: Netlify (frontend) + Render (backend) + Supabase + Gemini
 
 **Status: BLOCKED — PRE-DEPLOYMENT ACCEPTANCE NOT YET COMPLETE.** Start with `DEPLOYMENT_CHECKLIST.md`.

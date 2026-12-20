@@ -53,6 +53,8 @@ with sync_playwright() as p:
     pg.set_default_timeout(30000)
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
+    # A page that the browser's Content-Security-Policy blocked something on is a failure (matters when the build has it on).
+    pg.on("console", lambda m: errors.append("CSP: " + m.text[:200]) if ("Content Security Policy" in m.text or m.text.startswith("Refused to")) else None)
     sign_in(pg, "doctor")
 
     def report():

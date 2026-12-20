@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.core import audit
+from app.core.server_writes import server_writer
 from app.core.supabase_client import get_authed_client
 from app.schemas.api import AlertAcknowledgeIn
 from app.services.auth import get_current_user
@@ -33,8 +34,8 @@ def acknowledge_alert(alert_id: str, payload: AlertAcknowledgeIn, user: dict = D
         raise HTTPException(404, "alert not found")
     alert = result.data[0]
     if alert.get("patient_id"):
-        audit.record(client, alert["patient_id"], "alert_acknowledged", {"by": user["sub"], "alert_id": alert["id"]},
-                     alert.get("workflow_id"))
+        audit.record(server_writer(client, alert["patient_id"]), alert["patient_id"], "alert_acknowledged",
+                     {"by": user["sub"], "alert_id": alert["id"]}, alert.get("workflow_id"), actor_id=user["sub"])
     return {"id": alert["id"], "status": alert["status"]}
 
 
@@ -96,7 +97,7 @@ def approve_action(action_id: str, user: dict = Depends(get_current_user)):
         raise HTTPException(404, "no pending action with that id")
     action = result.data[0]
     if action.get("patient_id"):
-        audit.record(client, action["patient_id"], "action_approved",
+        audit.record(server_writer(client, action["patient_id"]), action["patient_id"], "action_approved",
                      {"by": user["sub"], "action_id": action["id"], "action_type": action.get("action_type")},
-                     action.get("workflow_id"))
+                     action.get("workflow_id"), actor_id=user["sub"])
     return {"id": action["id"], "status": action["status"], "approved_by": action["approved_by"]}

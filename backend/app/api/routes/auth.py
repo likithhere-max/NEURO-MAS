@@ -67,6 +67,16 @@ def signup(payload: UserCreate, response: Response):
         logger.warning("signup_failed error=%s", type(exc).__name__)
         raise HTTPException(400, "could not create account (the email may already be registered)")
 
+    if getattr(created, "session", None) is not None and settings.environment.lower() == "production":
+        # The Supabase project is not requiring email confirmation. In production that is a misconfiguration, not something
+        # to carry on with: nobody gets an unverified account. The new account is removed and sign-up is refused.
+        logger.error("signup_refused_email_confirmation_not_enabled_in_supabase_project")
+        try:
+            admin.auth.admin.delete_user(user_id)
+        except Exception as cleanup_exc:  # pragma: no cover
+            logger.error("signup_cleanup_failed user_id=%s error=%s", user_id, type(cleanup_exc).__name__)
+        raise HTTPException(503, "Sign-up is temporarily unavailable. Please try again later.")
+
     try:
         admin.table("profiles").insert({"id": user_id, "full_name": payload.full_name, "role": payload.role}).execute()
     except Exception as exc:

@@ -119,41 +119,17 @@
    "workflows:btree (patient_id, started_at DESC)": "workflows_patient_id_started_at_idx"
   },
   "policies": {
-   "actions:actions_delete": {
-    "check": "",
-    "cmd": "DELETE",
-    "roles": "{public}",
-    "using": "(can_access(patient_id) AND (EXISTS ( SELECT 1\n   FROM workflows w\n  WHERE ((w.id = actions.workflow_id) AND ((w.result_json ->> 'persist_state'::text) <> 'complete'::text)))))"
-   },
-   "actions:actions_insert": {
-    "check": "(can_access(patient_id) AND (approved_by IS NULL) AND\nCASE\n    WHEN requires_human_approval THEN (status = 'pending_approval'::text)\n    ELSE (status = ANY (ARRAY['proposed'::text, 'executed'::text]))\nEND)",
-    "cmd": "INSERT",
-    "roles": "{public}",
-    "using": ""
-   },
    "actions:actions_select": {
     "check": "",
     "cmd": "SELECT",
     "roles": "{public}",
     "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
    },
-   "actions:actions_update": {
-    "check": "(is_treating_clinician(patient_id) OR (can_access(patient_id) AND (NOT requires_human_approval) AND (approved_by IS NULL)))",
+   "actions:actions_update_clinician": {
+    "check": "is_treating_clinician(patient_id)",
     "cmd": "UPDATE",
     "roles": "{public}",
-    "using": "(is_treating_clinician(patient_id) OR (can_access(patient_id) AND (NOT requires_human_approval)))"
-   },
-   "agent_event_log:agent_event_log_delete": {
-    "check": "",
-    "cmd": "DELETE",
-    "roles": "{public}",
-    "using": "(can_access(patient_id) AND (EXISTS ( SELECT 1\n   FROM workflows w\n  WHERE ((w.id = agent_event_log.workflow_id) AND ((w.result_json ->> 'persist_state'::text) <> 'complete'::text)))))"
-   },
-   "agent_event_log:agent_event_log_insert": {
-    "check": "can_access(patient_id)",
-    "cmd": "INSERT",
-    "roles": "{public}",
-    "using": ""
+    "using": "is_treating_clinician(patient_id)"
    },
    "agent_event_log:agent_event_log_select": {
     "check": "",
@@ -161,19 +137,13 @@
     "roles": "{public}",
     "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
    },
-   "alerts:alerts_insert": {
-    "check": "(can_access(patient_id) AND (status = 'open'::text) AND (acknowledged_by IS NULL) AND (acknowledged_at IS NULL))",
-    "cmd": "INSERT",
-    "roles": "{public}",
-    "using": ""
-   },
    "alerts:alerts_select": {
     "check": "",
     "cmd": "SELECT",
     "roles": "{public}",
     "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
    },
-   "alerts:alerts_update": {
+   "alerts:alerts_update_clinician": {
     "check": "is_treating_clinician(patient_id)",
     "cmd": "UPDATE",
     "roles": "{public}",
@@ -196,12 +166,6 @@
     "cmd": "SELECT",
     "roles": "{public}",
     "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
-   },
-   "audit_events:audit_events_insert": {
-    "check": "can_access(patient_id)",
-    "cmd": "INSERT",
-    "roles": "{public}",
-    "using": ""
    },
    "audit_events:audit_events_select": {
     "check": "",
@@ -226,12 +190,6 @@
     "cmd": "UPDATE",
     "roles": "{public}",
     "using": "(owns_patient(patient_id) AND (status <> 'revoked'::text))"
-   },
-   "chat_messages:chat_messages_insert_own": {
-    "check": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = chat_messages.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))",
-    "cmd": "INSERT",
-    "roles": "{public}",
-    "using": ""
    },
    "chat_messages:chat_messages_select_own": {
     "check": "",
@@ -365,35 +323,17 @@
     "roles": "{public}",
     "using": "(id = auth.uid())"
    },
-   "symptom_assessments:symptom_assessments_insert_own": {
-    "check": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = symptom_assessments.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))",
-    "cmd": "INSERT",
-    "roles": "{public}",
-    "using": ""
-   },
    "symptom_assessments:symptom_assessments_select_own": {
     "check": "",
     "cmd": "SELECT",
     "roles": "{public}",
     "using": "(EXISTS ( SELECT 1\n   FROM patients p\n  WHERE ((p.id = symptom_assessments.patient_id) AND ((auth.uid() = p.user_id) OR (auth.uid() = p.clinician_id)))))"
    },
-   "workflows:workflows_insert": {
-    "check": "can_access(patient_id)",
-    "cmd": "INSERT",
-    "roles": "{public}",
-    "using": ""
-   },
    "workflows:workflows_select": {
     "check": "",
     "cmd": "SELECT",
     "roles": "{public}",
     "using": "(patient_id IN ( SELECT p.id\n   FROM patients p\n  WHERE ((( SELECT auth.uid() AS uid) = p.user_id) OR (( SELECT auth.uid() AS uid) = p.clinician_id))))"
-   },
-   "workflows:workflows_update": {
-    "check": "can_access(patient_id)",
-    "cmd": "UPDATE",
-    "roles": "{public}",
-    "using": "can_access(patient_id)"
    }
   },
   "tables": {
@@ -1418,6 +1358,29 @@
     "tables": {}
    },
    "file": "migration_phase10_performance.sql"
+  },
+  {
+   "adds": {
+    "constraints": {},
+    "functions": {},
+    "indexes": {},
+    "policies": {
+     "actions:actions_update_clinician": {
+      "check": "is_treating_clinician(patient_id)",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "using": "is_treating_clinician(patient_id)"
+     },
+     "alerts:alerts_update_clinician": {
+      "check": "is_treating_clinician(patient_id)",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "using": "is_treating_clinician(patient_id)"
+     }
+    },
+    "tables": {}
+   },
+   "file": "migration_phase12_server_controlled_results.sql"
   }
  ]
 }

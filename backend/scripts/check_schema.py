@@ -19,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 EXPECTED = HERE / "expected_schema.json"
 SECTIONS = ("tables", "indexes", "constraints", "policies", "functions")
-DESTRUCTIVE = [r"\bdrop\s+table\b", r"\bdrop\s+column\b", r"\btruncate\s+(table\s+)?(public\.)?\w+",
+DESTRUCTIVE = [r"\bdrop\s+table\b", r"\bdrop\s+column\b", r"\btruncate\s+(?!on\b)(table\s+)?(public\.)?\w+",
                r"\bdrop\s+schema\b", r"\bdelete\s+from\s+(public\.)?\w+\s*;"]
 
 
@@ -60,14 +60,19 @@ def compare(expected: dict, live: dict) -> dict:
     return {k: sorted(v) for k, v in out.items()}
 
 
-def migration_status(stages: list[dict], live: dict) -> list[tuple[str, str, int, int]]:
-    """(file, applied|partly applied|not applied, found, total) judged by the objects each script creates."""
+def migration_status(stages: list[dict], live: dict, final: dict | None = None) -> list[tuple[str, str, int, int]]:
+    """(file, applied|partly applied|not applied, found, total) judged by the objects each script creates.
+    Objects that a LATER script removes on purpose (phase 12 drops the patient write policies that earlier scripts
+    created) are not expected to exist, so they are left out when `final` (the expected end state) is given."""
     out = []
     for stage in stages:
         found = total = 0
         for section in SECTIONS:
             have = _keys(section, live)
+            keep = _keys(section, final) if final is not None else None
             for name, spec in _keys(section, stage["adds"]).items():
+                if keep is not None and name not in keep:
+                    continue
                 if section == "tables" and "columns_only" in spec:
                     for col in spec["columns_only"]:
                         total += 1
@@ -115,7 +120,7 @@ def main(argv=None) -> int:
         print(f"could not read the live schema: {type(exc).__name__}: {exc if isinstance(exc, ValueError) else ''}")
         return 2
     print("Migration scripts:")
-    for name, status, found, total in migration_status(expected["stages"], live):
+    for name, status, found, total in migration_status(expected["stages"], live, expected["final"]):
         print(f"  {status:15} {name}  ({found}/{total})")
     result = compare(expected["final"], live)
     for title in ("missing", "different", "extra"):
