@@ -1,5 +1,6 @@
 "use client";
 
+import { currentSymptoms } from "@/lib/visit";
 import { useState } from "react";
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
@@ -133,7 +134,7 @@ export default function AnalysisPage() {
           <div className="text-sm space-y-2">
             <div>
               <span className="font-medium">Symptom contribution: </span>
-              {(extracted.symptoms || []).map((s: any) => s.name).join(", ") || "none extracted"}
+              {currentSymptoms(extracted.symptoms).map((s: any) => s.name).join(", ") || "none extracted"}
             </div>
             <div>
               <span className="font-medium">Clinical feature contribution: </span>

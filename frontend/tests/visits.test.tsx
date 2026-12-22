@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import ChangesOverTime from "@/components/ChangesOverTime";
 import SavedAssessments from "@/components/SavedAssessments";
-import { isSynthetic, visitTime } from "@/lib/visit";
+import { currentSymptoms, isSynthetic, visitTime } from "@/lib/visit";
 
 const row = (n: number, visit_date: string | null) => ({ id: `a${n}`, workflow_id: `w${n}`, number: n, follow_up: n > 1, visit_date,
   created_at: "2026-12-23T03:00:00Z", reported_text: `text ${n}`, record_origin: visit_date ? "synthetic" : null, risk: { category: "MEDIUM" } });
@@ -16,6 +16,11 @@ describe("earlier visits", () => {
     expect(visitTime(rows[0])).toContain("2026");
     expect(visitTime(rows[0])).not.toMatch(/:/);
     expect(visitTime(row(1, null))).toMatch(/:/);
+  });
+  it("never lists a denied or past symptom as reported", () => {
+    const names = currentSymptoms([{ name: "a", status: "present" }, { name: "b", status: "denied" }, { name: "c", status: "past" }, { name: "d" }, { name: "e", status: "uncertain" }]);
+    expect(names.map((x) => x.name)).toEqual(["a", "d", "e"]);
+    expect(currentSymptoms(null)).toEqual([]);
   });
   it("knows a synthetic record only from the record itself", () => {
     expect(isSynthetic([row(1, null)])).toBe(false);

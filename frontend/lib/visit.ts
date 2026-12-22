@@ -17,3 +17,7 @@ export function visitTime(a: any): string {
 
 /** Invented history: every saved entry of the patient says so itself. */
 export const isSynthetic = (assessments: any[]): boolean => assessments.some((a) => a?.record_origin === "synthetic");
+
+/** Symptoms the patient has now. Denied, past or other people's symptoms are kept in the record but never listed as reported. */
+export const currentSymptoms = (symptoms: any[] | null | undefined) =>
+  (symptoms ?? []).filter((s) => ["present", "uncertain"].includes(String(s?.status ?? "present")));

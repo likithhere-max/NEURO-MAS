@@ -7,7 +7,7 @@ import { usePatient } from "@/components/PatientContext";
 import { loadSession } from "@/lib/api";
 import RiskBadge from "@/components/RiskBadge";
 import ChangesOverTime from "@/components/ChangesOverTime";
-import { visitTime } from "@/lib/visit";
+import { currentSymptoms, visitTime } from "@/lib/visit";
 import ReportSymptomsButton from "@/components/ReportSymptomsButton";
 import SavedAssessments from "@/components/SavedAssessments";
 import { RISK_MEANING, riskOf } from "@/lib/risk";
@@ -77,12 +77,12 @@ export default function PatientDashboard() {
         <div className="card">
           <div className="text-xs text-neuro-muted mb-1">Main symptoms reported</div>
           <div className="flex flex-wrap gap-1">
-            {(extracted.symptoms || []).map((s: any, i: number) => (
+            {currentSymptoms(extracted.symptoms).map((s: any, i: number) => (
               <span key={i} className="badge badge-info">
                 {s.name}
               </span>
             ))}
-            {(extracted.symptoms || []).length === 0 && <span className="text-sm text-neuro-muted">none extracted</span>}
+            {currentSymptoms(extracted.symptoms).length === 0 && <span className="text-sm text-neuro-muted">none extracted</span>}
           </div>
         </div>
         <div className="card">
