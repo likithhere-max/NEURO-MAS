@@ -1,0 +1,22 @@
+{
+  "auth.identities": 9,
+  "auth.users": 9,
+  "public.actions": 57,
+  "public.agent_event_log": 369,
+  "public.alerts": 56,
+  "public.allergies": 3,
+  "public.audit_events": 582,
+  "public.chat_messages": 20,
+  "public.conditions": 3,
+  "public.knowledge_chunks": 16,
+  "public.longitudinal_metrics": 8,
+  "public.medications": 6,
+  "public.metric_readings": 13,
+  "public.observations": 235,
+  "public.patients": 33,
+  "public.profiles": 8,
+  "public.symptom_assessments": 27,
+  "public.workflows": 41,
+  "storage.buckets": 0,
+  "storage.objects": 0
+}

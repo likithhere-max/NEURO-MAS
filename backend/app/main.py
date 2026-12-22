@@ -18,9 +18,10 @@ settings = get_settings()
 # text, names, e-mail addresses or keys); LOG_LEVEL=WARNING quietens them further.
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper(), format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logging.getLogger("neuromas").info(
-    "startup environment=%s server_controlled_results=%s cors_origins=%d cors_pattern=%s notification_channel=%s",
+    "startup environment=%s server_controlled_results=%s cors_origins=%d cors_pattern=%s notification_channel=%s "
+    "unverified_email_signup=%s",
     settings.environment, settings.results_are_server_controlled, len(settings.cors_origins),
-    bool(settings.cors_origin_regex), settings.notification_channel)
+    bool(settings.cors_origin_regex), settings.notification_channel, settings.allow_unverified_email_signup)
 # The interactive API reference (/docs, /redoc, /openapi.json) maps every endpoint for whoever asks. It stays available for
 # local development and tests, and is switched off in production (pre-deployment audit 2026-12-21).
 _api_docs = settings.environment.lower() != "production"

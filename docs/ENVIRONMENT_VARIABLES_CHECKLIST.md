@@ -12,8 +12,9 @@ Names only. Never write a value into Git, a document or chat. Source of truth fo
 | `GEMINI_API_KEY` | Google AI key | **yes** | present |
 | `CLINICIAN_INVITE_CODE` | long random code; share only with real clinicians | **yes** | present |
 | `CORS_ORIGINS` | `["https://nuromass.netlify.app"]`: JSON list, https, no trailing slash (startup refuses otherwise) | no | present (value not readable) |
-| `FRONTEND_URL` | `https://nuromass.netlify.app` (password-reset links; startup refuses if missing) | no | **MISSING** |
-| `SERVER_CONTROLLED_RESULTS` | `true` (needs Stage 2; production default is server-controlled anyway, set it explicitly) | no | **MISSING** |
+| `FRONTEND_URL` | `https://nuromass.netlify.app` (password-reset links; startup refuses if missing) | no | set 2026-12-22 |
+| `SERVER_CONTROLLED_RESULTS` | `true` (needs Stage 2; production default is server-controlled anyway, set it explicitly) | no | set 2026-12-22 |
+| `ALLOW_UNVERIFIED_EMAIL_SIGNUP` | `true`: owner decision 2026-12-22, Supabase "Confirm email" stays OFF; users sign in at once. Default `false` refuses sign-up (503) when Supabase hands out a session | no | set 2026-12-22 |
 | `TRUSTED_PROXY_COUNT` | `1` (Render's proxy; rate limits use the real client address) | no | present |
 | `LOG_LEVEL` | `INFO` | no | optional |
 | `OPENFDA_ENABLED` | `true` (drug-label lookups; leave `false` to stay offline) | no | optional |

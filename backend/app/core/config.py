@@ -106,6 +106,11 @@ class Settings(BaseSettings):
     # Demo/dev convenience ONLY: create accounts pre-confirmed (no email verification). Refused at startup unless
     # ENVIRONMENT=development. Default False: signup goes through Supabase's email-confirmation flow.
     auto_confirm_email: bool = False
+    # Owner's choice for a production site that does NOT require email confirmation (Supabase "Confirm email" OFF).
+    # False (default): if Supabase hands out a session at sign-up, production deletes the new account and refuses (503).
+    # True: the account is kept and the user is signed in at once. Passwords, roles, RLS and data isolation are unchanged;
+    # what is lost is proof that the user owns the address. Clinician sign-up still needs the invite code.
+    allow_unverified_email_signup: bool = False
     auth_rate_limit_per_minute: int = 10
     # --- Change-classification thresholds (app/core/metric_semantics.py). PROVISIONAL conventions, not clinical standards.
     metric_stable_band: float = 0.05

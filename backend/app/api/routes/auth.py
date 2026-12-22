@@ -67,7 +67,8 @@ def signup(payload: UserCreate, response: Response):
         logger.warning("signup_failed error=%s", type(exc).__name__)
         raise HTTPException(400, "could not create account (the email may already be registered)")
 
-    if getattr(created, "session", None) is not None and settings.environment.lower() == "production":
+    if (getattr(created, "session", None) is not None and settings.environment.lower() == "production"
+            and not settings.allow_unverified_email_signup):
         # The Supabase project is not requiring email confirmation. In production that is a misconfiguration, not something
         # to carry on with: nobody gets an unverified account. The new account is removed and sign-up is refused.
         logger.error("signup_refused_email_confirmation_not_enabled_in_supabase_project")
@@ -88,7 +89,10 @@ def signup(payload: UserCreate, response: Response):
         raise HTTPException(500, "account setup failed; please try again")
 
     if getattr(created, "session", None) is not None:
-        logger.error("signup_email_verification_not_enforced_by_supabase_project user_id=%s", user_id)
+        if settings.allow_unverified_email_signup:
+            logger.info("signup_without_email_verification_by_owner_setting user_id=%s", user_id)
+        else:
+            logger.error("signup_email_verification_not_enforced_by_supabase_project user_id=%s", user_id)
         return {"status": "created", "email_verification": "not_enforced_by_project",
                 "access_token": created.session.access_token, "token_type": "bearer", "role": payload.role}
     response.status_code = 202

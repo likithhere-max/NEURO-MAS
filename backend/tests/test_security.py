@@ -225,6 +225,32 @@ def test_project_with_confirmation_disabled_is_refused_in_production(monkeypatch
     admin.table.return_value.insert.assert_not_called()          # no profile was written for the unverified account
 
 
+def test_owner_setting_allows_unverified_signup_in_production(monkeypatch):
+    """ALLOW_UNVERIFIED_EMAIL_SIGNUP=true: the account is kept, a patient profile is written by the server, and a token is
+    returned. Nothing else is relaxed: the role is still validated and clinician sign-up still needs the invite code."""
+    import app.api.routes.auth as auth
+    admin = _patch_supabase(monkeypatch)
+    _settings(monkeypatch, environment="production", allow_unverified_email_signup=True)
+    pub = MagicMock(); pub.auth.sign_up.return_value = MagicMock(user=MagicMock(id="uid"), session=MagicMock(access_token="tok2"))
+    monkeypatch.setattr(auth, "new_public_client", lambda: pub)
+    r = client.post("/api/v1/auth/signup", json={**BODY, "role": "patient"})
+    assert r.status_code == 200 and r.json()["access_token"] == "tok2" and r.json()["role"] == "patient"
+    admin.auth.admin.delete_user.assert_not_called()
+    assert admin.table.return_value.insert.call_args[0][0]["role"] == "patient"
+    assert client.post("/api/v1/auth/signup", json={**BODY, "role": "admin"}).status_code == 400
+
+
+def test_owner_setting_does_not_open_clinician_signup(monkeypatch):
+    import app.api.routes.auth as auth
+    _patch_supabase(monkeypatch)
+    _settings(monkeypatch, environment="production", allow_unverified_email_signup=True, clinician_invite_code="the-code")
+    pub = MagicMock(); pub.auth.sign_up.return_value = MagicMock(user=MagicMock(id="uid"), session=MagicMock(access_token="tok2"))
+    monkeypatch.setattr(auth, "new_public_client", lambda: pub)
+    r = client.post("/api/v1/auth/signup", json={**BODY, "role": "clinician"})
+    assert r.status_code == 403 and "tok2" not in r.text
+    pub.auth.sign_up.assert_not_called()
+
+
 def test_project_with_confirmation_disabled_is_reported_in_development(monkeypatch):
     import app.api.routes.auth as auth
     _patch_supabase(monkeypatch); _settings(monkeypatch, environment="development")

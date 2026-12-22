@@ -19,6 +19,8 @@ services:
         value: "true"       # the server, not the signed-in user, writes results and logs. Needs migration phase 12 (see docs/SUPABASE_PRODUCTION_CHECKLIST.md)
       - key: LOG_LEVEL
         value: INFO
+      - key: ALLOW_UNVERIFIED_EMAIL_SIGNUP
+        value: "true"       # owner's choice (2026-12-22): sign-up without email confirmation; see app/core/config.py
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
