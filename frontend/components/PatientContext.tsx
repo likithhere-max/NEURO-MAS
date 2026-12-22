@@ -43,7 +43,7 @@ const PatientCtx = createContext<Ctx | null>(null);
 // the pre-existing AgentActivityPanel/ConsensusPanel/etc. already consume),
 // so this normalizes the GET shape to match rather than teaching every
 // consumer both shapes.
-function normalizeWorkflowFromGet(wf: any) {
+export function normalizeWorkflowFromGet(wf: any) {
   const agent_results: Record<string, any> = {};
   for (const e of wf.agent_events || []) {
     agent_results[e.agent_name] = { ...e.result, agent_name: e.agent_name, status: e.status, confidence: e.confidence };
@@ -59,6 +59,11 @@ function normalizeWorkflowFromGet(wf: any) {
     consensus: wf.consensus,
     degraded: wf.degraded,
     failed_agents: wf.failed_agents,
+    timed_out_agents: wf.timed_out_agents,
+    deadline_exceeded: wf.deadline_exceeded,
+    // Without these two, the AI review, the final explanation and the risk category vanished when the page was reloaded.
+    verification: wf.verification,
+    risk: wf.risk,
     agent_results,
     proposed_actions: wf.actions || [],
     audit_trail: wf.audit_trail || [],
@@ -156,7 +161,12 @@ export function PatientProvider({ patientId, children }: { patientId: string; ch
     };
     setLatestAssessment(assessmentRecord);
     setLatestWorkflow(result.workflow);
-    setAssessments((prev) => [assessmentRecord, ...prev]);
+    // Its own new entry on top. The server's list (number, risk, follow-up) replaces this as soon as it is read again.
+    setAssessments((prev) => [{ ...assessmentRecord, risk: result.workflow?.risk, is_emergency: result.workflow?.is_emergency,
+      number: prev.length + 1, follow_up: prev.length > 0 }, ...prev]);
+    api.getSymptomAssessmentHistory(patientId)
+      .then((rows: any) => { if (Array.isArray(rows) && rows.length) { setAssessments(rows); } })
+      .catch(() => {});               // the new entry above stays; a reload reads the list again
     await loadSideData();
     return result;
   }
@@ -166,7 +176,7 @@ export function PatientProvider({ patientId, children }: { patientId: string; ch
     setChatHistory((prev) => [...prev, { role: "user", content: message, created_at: new Date().toISOString() }]);
     try {
       const result = await api.sendChat(patientId, message);
-      setChatHistory((prev) => [...prev, { role: "assistant", content: result.answer, created_at: new Date().toISOString(), is_emergency: !!result.is_emergency, citations: result.citations ?? [] } as any]);
+      setChatHistory((prev) => [...prev, { role: "assistant", content: result.answer, created_at: new Date().toISOString(), is_emergency: !!result.is_emergency, answer_source: result.answer_source, citations: result.citations ?? [] } as any]);
     } catch (e: any) {
       setChatHistory((prev) => [
         ...prev,

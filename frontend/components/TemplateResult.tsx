@@ -14,7 +14,7 @@ export default function TemplateResult({ presentation: p }: { presentation: any 
       {p.emergency_message && <p role="alert" className="notice notice-critical font-semibold">{p.emergency_message}</p>}
       <div>
         <h3 className="card-title">{p.headline}</h3>
-        <ul className="notice notice-warn mt-2 space-y-1">
+        <ul className="notice notice-info mt-2 space-y-1">
           <li>{p.ai_verification}</li>
           <li>{p.rule_checks}</li>
           <li>{p.meaning}</li>

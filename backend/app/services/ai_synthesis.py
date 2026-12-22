@@ -109,7 +109,7 @@ def build_items(state, verification: dict) -> tuple[dict[str, str], dict]:
     risk = raw("risk_stratification_agent")
     facts = {
         "is_emergency": bool(state.is_emergency),
-        "risk_level": None if risk.get("insufficient_information") else (str(risk.get("overall_bucket") or "").lower() or None),
+        "risk_level": None if risk.get("insufficient_information") else (str(risk.get("category") or risk.get("overall_bucket") or "").lower() or None),
         "conditions": [c.get("preferred_name") for c in raw("neuro_diagnostic_agent").get("candidate_conditions") or []
                        if c.get("disease_id") not in removed],
         "medications": [str(m.get("name")) for m in state.patient_state.medication_state.active_medications if m.get("name")],
@@ -415,7 +415,7 @@ def _call_model(prompt: str, *, cancel_event=None, timeout_s: float | None = Non
     from app.ai.gemini_service import generate_json_with_meta
     return generate_json_with_meta(prompt, SynthesisOut, system_instruction=SYSTEM_INSTRUCTION, require_redaction=True,
                                    require_consent=True, temperature=0.2, timeout_s=timeout_s, cancel_event=cancel_event,
-                                   transient_retries=1)
+                                   transient_retries=5)
 
 
 def render_prompt(items: dict[str, str]) -> str:

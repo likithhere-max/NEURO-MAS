@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { AGENT_STAGES } from "@/lib/agents";
 import { agentStatusStyle } from "@/lib/labels";
+import { REVIEW_BADGE, reviewState, type ReviewState } from "@/lib/review";
 import { RUN_STAGES, stageStyle, type Step } from "@/lib/progress";
 
 function timeText(ms: number | undefined) {
@@ -12,7 +13,9 @@ function timeText(ms: number | undefined) {
   return ms < 1000 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`;
 }
 
-export default function AgentPipeline({ steps, running, stages }: { steps: Step[]; running: boolean; stages?: Record<string, string> }) {
+export default function AgentPipeline({ steps, running, stages, verification }: {
+  steps: Step[]; running: boolean; stages?: Record<string, string>; verification?: any;
+}) {
   const [shown, setShown] = useState<number | null>(null); // stages revealed while replaying
   const replaying = shown !== null;
   useEffect(() => {
@@ -46,7 +49,11 @@ export default function AgentPipeline({ steps, running, stages }: { steps: Step[
         <ul aria-label="Steps of this run" className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {RUN_STAGES.filter((s) => s.id !== "recovery" || stages.recovery).map((s) => {
             const status = stages[s.id];
-            const style = status ? stageStyle(status) : null;
+            let style = status ? stageStyle(status) : null;
+            if (s.id === "ai_review" && status && status !== "started") {       // the four review states, never a success that did not happen
+              const state: ReviewState = verification ? reviewState(verification) : status === "completed" ? "Completed" : "Not completed";
+              style = { label: state, badge: REVIEW_BADGE[state] };
+            }
             return (
               <li key={s.id} data-stage={s.id} data-status={status ?? "waiting"}
                 className={`rounded-xl border px-3 py-2 ${status === "started" ? "border-neuro-accent bg-neuro-lav" : status ? "border-neuro-border" : "border-dashed border-neuro-border bg-neuro-panel2"}`}>

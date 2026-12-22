@@ -1,6 +1,6 @@
 "use client";
 
-// Sidebar navigation. Records, monitoring and the other clinical sections belong to one patient: inside a patient they
+// Sidebar navigation. Records, results and the other clinical sections belong to one patient: inside a patient they
 // open that patient's page, elsewhere they ask which patient first, so a page is never opened on a guessed patient.
 
 import Link from "next/link";
@@ -9,9 +9,7 @@ import Icon, { type IconName } from "@/components/icons";
 
 export const PATIENT_SECTIONS: Record<string, { label: string; path: string }> = {
   records: { label: "Health records", path: "/reports" },
-  diagnostics: { label: "Diagnostics", path: "/assessment" },
-  monitoring: { label: "Monitoring", path: "/longitudinal" },
-  assessments: { label: "Motor and voice tests", path: "/tests" },
+  diagnostics: { label: "Diagnostics", path: "/analysis" },
   treatments: { label: "Treatments", path: "/medications" },
   assistant: { label: "AI assistant", path: "/chat" },
   caregivers: { label: "Caregivers and access", path: "/profile" },
@@ -19,9 +17,7 @@ export const PATIENT_SECTIONS: Record<string, { label: string; path: string }> =
 
 const PAGES_OF: Record<string, string[]> = {
   records: ["reports", "history"],
-  diagnostics: ["assessment", "analysis", "risk", "evidence", "next-steps"],
-  monitoring: ["longitudinal"],
-  assessments: ["tests"],
+  diagnostics: ["analysis", "risk", "evidence", "next-steps"],
   treatments: ["medications"],
   assistant: ["chat"],
   caregivers: ["profile"],
@@ -37,7 +33,7 @@ export default function NavBar({ role, openAlerts, onNavigate }: {
   const inPatient = root === "patient" && !!patientId;
 
   const section = (key: string, icon: IconName): Item => ({
-    label: PATIENT_SECTIONS[key].label.replace("Motor and voice tests", "Assessments").replace("Caregivers and access", "Caregivers"),
+    label: PATIENT_SECTIONS[key].label.replace("Caregivers and access", "Caregivers"),
     icon,
     href: inPatient ? `/patient/${patientId}${PATIENT_SECTIONS[key].path}` : `/patients?open=${key}`,
     active: inPatient && PAGES_OF[key].includes(page),
@@ -49,11 +45,9 @@ export default function NavBar({ role, openAlerts, onNavigate }: {
     : [
         ["Overview", [
           plain("Dashboard", "/", "dashboard", path === "/"),
-          plain("Patients", "/patients", "patients", path === "/patients" || (inPatient && !page)),
+          plain("Patients", "/patients", "patients", path === "/patients" || (inPatient && (!page || page === "assessment"))),
           section("records", "records"),
           section("diagnostics", "diagnostics"),
-          section("monitoring", "monitoring"),
-          section("assessments", "assessments"),
           section("treatments", "treatments"),
           section("assistant", "assistant"),
         ]],

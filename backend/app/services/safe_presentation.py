@@ -114,12 +114,14 @@ def build(state, verification: dict, synthesis: dict | None = None) -> dict:
                                "sources": (c.get("source_urls") or [])[:1]})
     r = raw("risk_stratification_agent")
     if state.is_emergency:        # "medium" beside an emergency message would play it down
-        risk = "This was flagged as a possible emergency, so no risk level is shown here. Act on the emergency message first."
-    elif not rules_done or not r.get("overall_bucket") or r.get("insufficient_information"):
-        risk = "Risk could not be assessed: there was not enough measured information. This does not mean the risk is low."
+        risk = "This was flagged as a possible emergency. That comes before any risk score. Act on the emergency message first."
+    elif not rules_done or not (r.get("category") or r.get("overall_bucket")) or r.get("insufficient_information"):
+        risk = "Risk could not be assessed: there was not enough information. This does not mean the risk is low."
     else:
-        risk = (f"The rule-based risk level is \"{r['overall_bucket']}\". It is a simple score, not a validated medical measure, "
-                "and a clinician has to judge it.")
+        level = str(r.get("category") or r["overall_bucket"]).lower()
+        why = " ".join(x["text"] for x in ((r.get("classification") or {}).get("reasons") or [])[:3])
+        risk = (f"The rule-based risk level is \"{level}\". {why} It comes from simple rules, not a validated medical measure, "
+                "and a clinician has to judge it.").replace("  ", " ")
     gap = (raw("data_intake_agent").get("narrative_context") or {}).get("gap_recognition") or {}
     not_understood = [str(x) for x in gap.get("unresolved_statements") or []][:5]
     steps = ([EMERGENCY] if state.is_emergency else []) + [

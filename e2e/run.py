@@ -3,11 +3,14 @@
     E2E_DB=<file> python e2e/run.py         with e2e/server_local_db.py (real queries, access rules and sign-in pages)
 Set CHROME_PATH if Playwright's own browser is not installed.
 """
+import base64
+import io
 import json
 import math
 import os
 import pathlib
 import sys
+import wave
 
 from playwright.sync_api import sync_playwright
 
@@ -35,6 +38,19 @@ def sign_in(page, who, password=None):
     page.get_by_label("Password").fill(password or DB["password"])
     page.get_by_role("button", name="Sign in", exact=True).click()
     page.wait_for_url(f"{BASE}/")
+
+
+API = os.environ.get("E2E_API", "http://localhost:8000/api/v1")
+
+
+def call(page, method, path, body=None, wav=None):
+    """Measurements have no screen any more (23 Dec 2026), but their addresses stay: used here with the page's own session."""
+    status = page.evaluate("""async ([method, url, body, wav]) => {
+        const headers = {Authorization: "Bearer " + sessionStorage.getItem("neuromas_token"), "Content-Type": wav ? "audio/wav" : "application/json"};
+        const data = wav ? Uint8Array.from(atob(wav), (c) => c.charCodeAt(0)) : body ? JSON.stringify(body) : undefined;
+        return (await fetch(url, {method, headers, body: data})).status;
+    }""", [method, API + path, body, wav])
+    assert status < 300, f"{method} {path}: {status}"
 
 
 def check(name, fn, page):
@@ -88,7 +104,7 @@ with sync_playwright() as p:
         sign_in(pg, "doctor")
         pg.goto(f"{BASE}/patient/{NEW_PID}/assessment")
         pg.locator("textarea").first.fill("sudden face drooping and I cannot speak")
-        pg.get_by_role("button", name="Update Assessment").click()
+        pg.get_by_role("button", name="Analyze Symptoms").click()
         pg.get_by_role("alert").filter(has_text="sign of an emergency").wait_for(timeout=15000)
         pg.wait_for_selector("text=Assessment complete", timeout=90000)
         pg.wait_for_selector("text=could not be read automatically")
@@ -108,13 +124,18 @@ with sync_playwright() as p:
         pg.wait_for_selector("text=/couldn't reach the language model/")
 
     def monitoring():
+        """No tab and no graph; an old link opens the overview."""
         pg.goto(f"{BASE}/patient/{PID}/longitudinal")
-        pg.wait_for_selector("text=/gait/i")
-        pg.wait_for_selector("svg[role=img]")  # the chart, not a navigation icon
+        pg.wait_for_url(f"{BASE}/patient/{PID}")
+        pg.wait_for_selector("text=Report New Symptoms")
+        assert pg.get_by_role("link", name="Monitoring", exact=True).count() == 0, "Monitoring is still in a menu"
+        call(pg, "GET", f"/patients/{PID}/monitoring")
 
     def motor():
         pg.goto(f"{BASE}/patient/{PID}/tests")
-        pg.wait_for_selector("canvas")
+        pg.wait_for_url(f"{BASE}/patient/{PID}")
+        pg.wait_for_selector("text=Report New Symptoms")
+        assert pg.get_by_role("link", name="Assessments", exact=True).count() == 0, "Assessments is still in a menu"
 
     def cohort():
         pg.goto(f"{BASE}/cohort")
@@ -259,27 +280,20 @@ with sync_playwright() as p:
 
     def motion_upload():
         sign_in(pg, "doctor")
-        pg.goto(f"{BASE}/patient/{PID}/tests")
-        rows = "\n".join(f"{i / 50:.2f},{math.sin(2 * math.pi * 5 * i / 50):.4f},0,9.81" for i in range(600))
-        with pg.expect_response(lambda r: "/signals/tremor" in r.url) as done:
-            pg.locator("input[type=file]").first.set_input_files(
-                files=[{"name": "tremor.csv", "mimeType": "text/csv", "buffer": ("t,x,y,z\n" + rows).encode()}])
-        assert done.value.ok, f"motion not analysed: {done.value.status}"
+        call(pg, "POST", f"/patients/{PID}/signals/tremor", {"save": False, "t": [i / 50 for i in range(600)],
+             "xyz": [[math.sin(2 * math.pi * 5 * i / 50), 0, 9.81] for i in range(600)]})
 
     def voice_recording():
         sign_in(pg, "doctor")
-        pg.goto(f"{BASE}/patient/{PID}/tests")
-        with pg.expect_response(lambda r: "/voice" in r.url and r.request.method == "POST", timeout=40000) as done:
-            pg.get_by_role("button", name="Record").click()
-        assert done.value.ok, f"voice not analysed: {done.value.status}"
+        out = io.BytesIO()
+        with wave.open(out, "wb") as w:
+            w.setnchannels(1), w.setsampwidth(2), w.setframerate(16000)
+            w.writeframes(b"".join(int(12000 * math.sin(2 * math.pi * 140 * i / 16000)).to_bytes(2, "little", signed=True) for i in range(16000 * 4)))
+        call(pg, "POST", f"/patients/{PID}/voice?save=false", wav=base64.b64encode(out.getvalue()).decode())
 
     def medication_response():
         sign_in(pg, "doctor")
-        pg.goto(f"{BASE}/patient/{PID}/longitudinal")
-        pg.get_by_label("Medicine start date").fill("2026-10-01")
-        with pg.expect_response(lambda r: "/medication-response" in r.url) as done:
-            pg.get_by_role("button", name="Compare").click()
-        assert done.value.ok, f"comparison failed: {done.value.status}"
+        call(pg, "GET", f"/patients/{PID}/medication-response?metric=gait_speed_m_s&start_date=2026-10-01")
 
     def ml_lab():
         sign_in(pg, "doctor")
@@ -313,14 +327,12 @@ with sync_playwright() as p:
     def research_panels():
         pg.goto(f"{BASE}/patient/{PID}/analysis")
         pg.wait_for_selector("text=SYNTHETIC · RESEARCH ONLY")
-        pg.goto(f"{BASE}/patient/{PID}/longitudinal")
-        pg.wait_for_selector("text=SYNTHETIC · RESEARCH ONLY")
 
     def phone_layout():
         pg.set_viewport_size({"width": 390, "height": 844})
         try:
             wide = []
-            for path in ("/", "/models", f"/patient/{PID}/analysis", f"/patient/{PID}/longitudinal"):
+            for path in ("/", "/models", f"/patient/{PID}/analysis", f"/patient/{PID}/history", f"/patient/{PID}/assessment"):
                 pg.goto(f"{BASE}{path}")
                 pg.wait_for_load_state("networkidle")
                 pg.screenshot(path=shots / f"phone{path.replace('/', '_')}.png", full_page=True)
@@ -394,31 +406,12 @@ with sync_playwright() as p:
         pg.wait_for_selector("text=/Parkinson|Essential tremor/i")
 
     def readings():
-        pg.goto(f"{BASE}/patient/{PID}/longitudinal")
-        pg.locator("input.w-32").fill("0.8")
-        pg.get_by_role("button", name="Log reading").click()
-        pg.wait_for_selector("text=Logged.")
-        pg.get_by_label("Baseline value").fill("1.2")
-        pg.get_by_label("Current value").fill("0.8")
-        with pg.expect_response(lambda r: r.url.endswith("/longitudinal-metrics") and r.request.method == "POST") as saved:
-            pg.get_by_role("button", name="Set values").click()
-        assert saved.value.ok, f"baseline not saved: {saved.value.status}"
+        call(pg, "POST", f"/patients/{PID}/metric-readings", {"metric": "tremor_amplitude", "value": 0.8})
+        call(pg, "POST", f"/patients/{PID}/longitudinal-metrics", {"metric": "tremor_amplitude", "baseline_value": 1.2, "current_value": 0.8, "window": "30d"})
 
     def spiral():
-        pg.goto(f"{BASE}/patient/{PID}/tests")
-        area = pg.get_by_label("Spiral drawing area")
-        area.scroll_into_view_if_needed()
-        box = area.bounding_box()
-        cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
-        pg.mouse.move(cx, cy)
-        pg.mouse.down()
-        for i in range(1, 181):
-            a, r = i * math.pi / 30, i * box["width"] / 420
-            pg.mouse.move(cx + r * math.cos(a), cy + r * math.sin(a))
-            pg.wait_for_timeout(25)  # a real drawing takes seconds; an instant one is rejected
-        pg.mouse.up()
-        pg.get_by_role("button", name="Analyse").click()
-        pg.wait_for_selector("text=/Saved to this patient|Not saved|Not measured/")
+        points = [[250 + i * 1.1 * math.cos(i * math.pi / 30), 250 + i * 1.1 * math.sin(i * math.pi / 30), i * 0.025] for i in range(181)]
+        call(pg, "POST", f"/patients/{PID}/spiral", {"points": points, "save": False})
 
     def account():
         pg.goto(f"{BASE}/account")

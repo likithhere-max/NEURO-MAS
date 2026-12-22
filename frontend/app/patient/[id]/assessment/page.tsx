@@ -11,8 +11,8 @@ import { PageHeader } from "@/components/ui";
 import { AiStatusNote } from "@/components/AiStatusNote";
 
 const FOLLOW_UPS: [string, string][] = [
-  ["onset", "When did it start / has it changed?"],
-  ["worsening", "Is it getting worse?"],
+  ["onset", "When did it start?"],
+  ["worsening", "How has it changed over time?"],
   ["severity", "How severe is it?"],
   ["frequency", "How often does it occur?"],
   ["location", "Where does it occur?"],
@@ -20,12 +20,21 @@ const FOLLOW_UPS: [string, string][] = [
   ["associated", "Any associated symptoms?"],
 ];
 
+// Yes / No answers to exactly the things the risk rules look for. "Not sure" is not sent: unknown is not "no".
+const QUICK_CHECK: [string, string][] = [
+  ["worse", "Is it getting worse?"],
+  ["shaking", "Any shaking?"],
+  ["walking", "Walking slower, unsteady or falls?"],
+  ["fits", "Fits, blackouts or seizures?"],
+];
+
 export default function SymptomAssessmentPage() {
-  const { patientId, runAssessment, latestAssessment } = usePatient();
+  const { patientId, runAssessment } = usePatient();
   const router = useRouter();
   const demo = useDemo();
   const [freeText, setFreeText] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [quick, setQuick] = useState<Record<string, string>>({});
   const [showStructured, setShowStructured] = useState(false);
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState<any[]>([]);
@@ -33,17 +42,6 @@ export default function SymptomAssessmentPage() {
   const [error, setError] = useState<string | null>(null);
   const [urgent, setUrgent] = useState(false);
   const [result, setResult] = useState<any | null>(null);
-
-  // Section 25 (demo script) step 10: a follow-up symptom typed in after a
-  // prior assessment already exists must be treated as an UPDATE to the same
-  // patient picture, not a brand-new, unrelated case -- otherwise the
-  // diagnostic pipeline loses everything reported earlier. We don't have (or
-  // want) a second "merge" endpoint on the backend; instead we carry the
-  // prior free-text forward and combine it with the new input into one
-  // cumulative narrative, which is exactly the input shape
-  // extract_symptom_profile() already knows how to read.
-  const priorText: string | undefined = latestAssessment?.free_text?.trim() || undefined;
-  const isUpdate = Boolean(priorText);
 
   async function analyze() {
     if (!freeText.trim()) {
@@ -57,19 +55,12 @@ export default function SymptomAssessmentPage() {
     setSteps([]);
     setStages({});
 
-    // IMPORTANT: `priorText` (latestAssessment.free_text) is already the full
-    // cumulative history from every prior update -- it may itself already
-    // contain earlier "Update:" labels. Appending a single new "Update:"
-    // line grows this linearly, one label per turn. Previously this
-    // re-wrapped the whole prior text in ANOTHER "Previously reported:"
-    // label every time, which compounded ("Previously reported: Previously
-    // reported: ...") after just two updates -- fixed here.
-    // The server accepts 20,000 characters. The newest words always go in full; the oldest history is dropped first.
-    const effectiveFreeText = (priorText ? `${priorText}\n\nUpdate: ${freeText.trim()}` : freeText.trim()).slice(-20000);
-
+    // Only what was typed now. Earlier reports stay their own entries; the server compares with them itself.
+    const quick_check = Object.fromEntries(Object.entries(quick).filter(([, v]) => v === "yes" || v === "no"));
     try {
       const res = await runAssessment({
-        free_text: effectiveFreeText,
+        free_text: freeText.trim(),
+        ...(Object.keys(quick_check).length ? { quick_check } : {}),
         onset_answer: answers.onset || undefined,
         worsening_answer: answers.worsening || undefined,
         severity_answer: answers.severity || undefined,
@@ -85,6 +76,7 @@ export default function SymptomAssessmentPage() {
       setResult(res);
       setFreeText("");
       setAnswers({});
+      setQuick({});
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -94,27 +86,19 @@ export default function SymptomAssessmentPage() {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <PageHeader title="Symptom assessment" subtitle="Symptoms in plain words. The result is decision support and needs clinician review." />
+      <PageHeader title="Report new symptoms" subtitle="Each report is saved as its own entry with its own time." />
       <AiStatusNote patientId={patientId} screen="assessment" />
       <div className="card">
-        <h2 className="card-title mb-1">
-          {isUpdate ? "Update your assessment" : "Tell us what you’re experiencing"}
-        </h2>
-        <p className="text-sm text-neuro-muted mb-3">
-          {isUpdate
-            ? "Describe what's new or has changed since your last update — it will be combined with what you already told us, not replace it."
-            : "Describe your symptoms in your own words — there’s no need to name a condition."}
+        <h2 className="card-title mb-1">Tell us what you&apos;re experiencing</h2>
+        <p className="mb-3 text-sm text-neuro-muted">
+          Use everyday words. You do not need to name a condition, and you do not need to repeat earlier reports.
         </p>
-        {isUpdate && (
-          <div className="mb-3 rounded-xl border border-neuro-border bg-neuro-panel2 px-3 py-2 text-xs text-neuro-muted">
-            Previously reported: <span className="text-neuro-text">{priorText}</span>
-          </div>
-        )}
         <textarea
           value={freeText}
           onChange={(e) => setFreeText(e.target.value)}
           rows={5}
-          placeholder={isUpdate ? "What's new or different since last time…" : "Describe your symptoms in your own words…"}
+          placeholder="Describe your symptoms in your own words…"
+          aria-label="Your symptoms"
           className="w-full input"
         />
         {demo && (
@@ -122,7 +106,25 @@ export default function SymptomAssessmentPage() {
             Use the demo example
           </button>
         )}
-        <button onClick={() => setShowStructured((v) => !v)} className="text-xs text-neuro-accent mt-3">
+        <fieldset className="mt-4">
+          <legend className="text-sm font-semibold">Quick check (optional)</legend>
+          <p className="mb-2 text-xs text-neuro-muted">These answers help the risk rules say more than &quot;not enough information&quot;.</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {QUICK_CHECK.map(([key, label]) => (
+              <div key={key} role="group" aria-label={label} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neuro-border px-3 py-2">
+                <span className="text-sm">{label}</span>
+                <span className="flex gap-1">
+                  {([["yes", "Yes"], ["no", "No"], ["", "Not sure"]] as const).map(([value, text]) => (
+                    <button key={text} type="button" aria-pressed={(quick[key] ?? "") === value} disabled={running}
+                      onClick={() => setQuick((q) => ({ ...q, [key]: value }))}
+                      className={`btn btn-sm ${(quick[key] ?? "") === value ? "btn-soft" : "btn-secondary"}`}>{text}</button>
+                  ))}
+                </span>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+        <button onClick={() => setShowStructured((v) => !v)} className="mt-3 block text-xs text-neuro-accent">
           {showStructured ? "Hide" : "Add"} optional details {showStructured ? "▲" : "▼"}
         </button>
         {showStructured && (
@@ -146,7 +148,7 @@ export default function SymptomAssessmentPage() {
           disabled={running}
           className="btn btn-primary mt-4"
         >
-          {running ? "Analyzing…" : isUpdate ? "Update Assessment" : "Analyze Symptoms"}
+          {running ? "Analyzing…" : "Analyze Symptoms"}
         </button>
       </div>
 
@@ -157,12 +159,12 @@ export default function SymptomAssessmentPage() {
         </p>
       )}
       {result?.extraction_available === false && (
-        <p role="status" className="notice notice-warn">
+        <p role="status" className="notice notice-info">
           The description could not be read automatically, so only the safety rules ran on your own words.
         </p>
       )}
 
-      {(running || steps.length > 0 || Object.keys(stages).length > 0) && <AgentPipeline steps={steps} running={running} stages={stages} />}
+      {(running || steps.length > 0 || Object.keys(stages).length > 0) && <AgentPipeline steps={steps} running={running} stages={stages} verification={result?.workflow?.verification} />}
 
       {result?.extraction_method === "built_in_reader" && (
         <p role="status" className="notice notice-info">
@@ -176,13 +178,14 @@ export default function SymptomAssessmentPage() {
       {result && (
         <div className="card">
           <h2 className="font-semibold mb-2">Assessment complete</h2>
+          <p className="mb-2 text-sm text-neuro-muted">Saved as its own entry in the assessment history.</p>
           <p className="text-sm text-neuro-muted mb-3">
             {result.extracted.symptoms.length === 0
               ? "No specific symptom could be read from this description. That does not mean nothing is wrong — try describing what happens, when and how often."
               : `Extracted ${result.extracted.symptoms.length} symptom(s). View the full breakdown:`}
           </p>
           {result.observations_saved === false && (
-            <p role="status" className="notice notice-warn mb-3">
+            <p role="status" className="notice notice-info mb-3">
               The result was saved, but the individual symptom entries could not be stored.
             </p>
           )}
@@ -203,7 +206,7 @@ export default function SymptomAssessmentPage() {
               onClick={() => router.push(`/patient/${patientId}`)}
               className="btn btn-secondary"
             >
-              Back to Dashboard
+              Back to overview
             </button>
           </div>
         </div>

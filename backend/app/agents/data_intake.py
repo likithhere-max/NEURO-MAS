@@ -198,12 +198,9 @@ class DataIntakeAgent(BaseNeuroAgent):
             caregiver_notes = None
             missing.append("caregiver_notes")
 
-        text_blob = []
-        for s_ in symptoms:  # scan EVERY text field (previously free_text hid an alarming name)
-            text_blob += [str(s_.get(f)) for f in ("name", "free_text") if s_.get(f)]
-        if caregiver_notes:
-            text_blob.append(caregiver_notes)
-        _em = detect_emergency_detailed(text_blob)
+        # the same reading as the emergency agent, so the two can never disagree about the same words
+        from app.agents.emergency import collect
+        _em = detect_emergency_detailed(*collect({"symptoms": symptoms, "caregiver_notes": caregiver_notes}))
         is_emergency, matched = _em["is_emergency"], _em["matched"]
 
         # `completeness` = share of expected modalities present. Historically exposed as

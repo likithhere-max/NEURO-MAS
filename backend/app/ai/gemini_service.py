@@ -69,6 +69,19 @@ def _recheck_before_retry(retry_state) -> None:
             raise ExternalProcessingBlockedError(f"external processing blocked before a retry: {d.reason}")
 
 
+def _models_for(chosen: str) -> list[str]:
+    """The chosen model, then the backup models. 22 Dec 2026, live: the main model answered 503 twice in 2-3 s and three AI
+    reviews in a row "did not finish"."""
+    backups = [m.strip() for m in (getattr(get_settings(), "gemini_fallback_models", "") or "").split(",") if m.strip()]
+    return list(dict.fromkeys([chosen, *backups]))
+
+
+def _model_unusable(exc: BaseException) -> bool:
+    """This model name does not work with this key (retired, not enabled): leave it out, do not retry it."""
+    code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    return code in (400, 403, 404)
+
+
 class GeminiServiceError(Exception):
     """Raised when Gemini fails after all retries. Callers must decide their
     own fallback behavior -- this module never silently returns fabricated
@@ -123,7 +136,25 @@ def generate_structured(
 
     started = time.monotonic()
     try:
-        response = _call_gemini(chosen_model, prompt, config)
+        response = None
+        for n, name in enumerate(models := _models_for(chosen_model)):
+            if n:                                # another request to another model: permission is read again first
+                again = privacy.decide("retry")
+                if not again.allowed:
+                    raise ExternalProcessingBlockedError(f"external processing blocked before a backup model: {again.reason}")
+                logger.info("gemini_backup_model model=%s", name)
+            try:
+                # the main model keeps its three tries; each backup gets one
+                response, chosen_model = (_call_gemini if n == 0 else _call_gemini_once)(name, prompt, config), name
+                break
+            except ExternalProcessingBlockedError:
+                raise
+            except Exception as exc:
+                first = exc if n == 0 else first
+                if n == 0 and not is_transient_error(exc):
+                    raise                        # a wrong key or a wrong request fails the same way everywhere
+                if n + 1 == len(models):
+                    raise first
     except ExternalProcessingBlockedError:
         raise
     except Exception as exc:
@@ -249,8 +280,8 @@ def generate_json_with_meta(
       3. redaction (refused unless the policy redacts, when `require_redaction`);
       4. cancellation check again, then the single HTTP request with a per-request timeout of `timeout_s`.
     `transient_retries` (22 Dec 2026: production logs show quick 503 answers): a further request only after a transient
-    error, only while at least half of `timeout_s` is left, never after cancellation, and only after the permission has been
-    read again. So no request can start after the caller's deadline.
+    error, going round the backup models (GEMINI_FALLBACK_MODELS), only while enough of `timeout_s` is left, never after
+    cancellation, and only after the permission has been read again. So no request can start after the caller's deadline.
     Never logs prompt or response content."""
     settings = get_settings()
     chosen_model = model or settings.gemini_default_model
@@ -277,19 +308,32 @@ def generate_json_with_meta(
     if cancel_event is not None and cancel_event.is_set():
         raise CallCancelledError("caller stopped waiting before the request")
     started, attempts = time.monotonic(), 0
+    models, turn, first_error = _models_for(chosen_model), 0, None
+    main_model = chosen_model
     try:
         while True:
             attempts += 1
+            chosen_model = models[turn % len(models)]
             try:
                 response = _call_gemini_once(chosen_model, prompt, config)
                 break
             except Exception as exc:
-                used = time.monotonic() - started
-                if attempts > transient_retries or not is_transient_error(exc) or (timeout_s and used > timeout_s / 2):
-                    raise
-                time.sleep(0.4)
+                first_error = first_error or exc
+                backup_failed = chosen_model != main_model and _model_unusable(exc)
+                if not (is_transient_error(exc) or backup_failed) or attempts > transient_retries:
+                    raise first_error
+                left = (timeout_s - (time.monotonic() - started)) if timeout_s else None
+                if left is not None and left < min(4.0, timeout_s / 2):
+                    raise first_error            # too late to finish another request before the caller stops waiting
+                if backup_failed:
+                    models.remove(chosen_model)  # `turn` now points at the next one
+                else:
+                    turn += 1
+                # another model is asked almost at once; the same one again only after a growing pause
+                rounds = turn // max(1, len(models))
+                time.sleep(0.4 if rounds == 0 or transient_retries == 1 else min(4.0, 1.0 * 2 ** (rounds - 1)))
                 if cancel_event is not None and cancel_event.is_set():
-                    raise
+                    raise first_error
                 again = privacy.decide("retry", require_consent=require_consent)
                 if not again.allowed:
                     raise ExternalProcessingBlockedError(f"external processing blocked before a retry: {again.reason}") from exc

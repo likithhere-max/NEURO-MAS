@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     # --- Gemini ---
     gemini_api_key: str = ""
     gemini_default_model: str = "gemini-3.5-flash-lite"
+    # Used only when the main model answers "overloaded" (503/429) or cannot be reached; stable models from Google's model
+    # list, in this order. Empty = no backup model.
+    gemini_fallback_models: str = "gemini-3.1-flash-lite,gemini-3.6-flash"
+    display_timezone: str = "Asia/Kolkata"      # "yesterday" in the chat means yesterday here
     gemini_embedding_model: str = "gemini-embedding-2"
     gemini_embedding_dimensions: int = 768
     # NOTE (Roadmap item 7 housekeeping): the old local-JWT "--- Auth ---"

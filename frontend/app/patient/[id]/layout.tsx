@@ -7,6 +7,7 @@ import { loadSession } from "@/lib/api";
 import { PatientProvider, usePatient } from "@/components/PatientContext";
 import TabNav from "@/components/TabNav";
 import RiskBadge from "@/components/RiskBadge";
+import { riskOf } from "@/lib/risk";
 import { Avatar, ErrorState, Loading } from "@/components/ui";
 
 // These pages would read "no assessment yet" (or restart the case) if the history failed to load.
@@ -16,7 +17,6 @@ function PatientFrame({ patientId, children }: { patientId: string; children: Re
   const { patient, latestWorkflow, patientError, assessmentError, refreshAll } = usePatient();
   const pathname = usePathname() ?? "";
   const page = pathname.split("/")[3] ?? "";
-  const bucket = latestWorkflow?.agent_results?.risk_stratification_agent?.raw_payload?.overall_bucket;
 
   if (patientError && !patient) {
     return (
@@ -47,10 +47,8 @@ function PatientFrame({ patientId, children }: { patientId: string; children: Re
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {latestWorkflow?.is_emergency && <span className="badge badge-critical">⚠ Emergency flagged</span>}
-          {bucket && (
-            <span className="flex items-center gap-2 text-xs text-neuro-muted">Rule-based risk <RiskBadge bucket={bucket}
-              insufficient={latestWorkflow?.agent_results?.risk_stratification_agent?.raw_payload?.insufficient_information} /></span>
+          {latestWorkflow && (
+            <span className="flex items-center gap-2 text-xs text-neuro-muted">Latest risk <RiskBadge risk={riskOf(latestWorkflow)} /></span>
           )}
         </div>
       </div>

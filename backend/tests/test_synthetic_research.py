@@ -138,7 +138,7 @@ def test_research_models_change_nothing_and_are_never_stored(system, monkeypatch
     monkeypatch.setattr(get_settings(), "synthetic_research_enabled", False)
     off = _care(_assess(client), db, mail)
 
-    for table in ("actions", "alerts", "notifications", "workflows", "observations", "agent_event_log"):
+    for table in ("actions", "alerts", "notifications", "workflows", "observations", "agent_event_log", "symptom_assessments"):   # both runs start without a history
         db.pop(table, None)
     mail.clear()
     monkeypatch.setattr(get_settings(), "synthetic_research_enabled", True)

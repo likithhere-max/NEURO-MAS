@@ -59,7 +59,8 @@ describe("summary applies the checks", () => {
     }} />);
     expect(screen.queryByText("Made-up")).toBeNull();
     expect(screen.getByText("Essential tremor")).toBeTruthy();
-    expect(screen.queryByText(/Risk level: low/)).toBeNull();
+    expect(screen.queryByText("LOW")).toBeNull();
+    expect(screen.getByText("NOT ENOUGH INFORMATION")).toBeTruthy();
     expect(screen.getByText(/does not mean the risk is low/)).toBeTruthy();
   });
 });
@@ -86,7 +87,7 @@ describe("fixed template", () => {
     for (const s of ["AI verification was not completed: no consent.", "right, complete or safe", "my hand shakes", "(not certain)", "Parkinson disease",
       "They are not a diagnosis.", "Risk could not be assessed.", "zings at dusk", "A clinician needs to review"]) expect(text()).toContain(s);
     expect(text()).not.toContain("Unsupported match");
-    expect(text()).not.toContain("Risk level: low");
+    expect(screen.queryByText("LOW")).toBeNull();
   });
   it("puts the emergency message first, once, as an alert", () => {
     render(<TemplateResult presentation={presentation} />);

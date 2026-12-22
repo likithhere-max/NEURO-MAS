@@ -48,7 +48,16 @@ SYSTEM_INSTRUCTION = (
     "(6) Fill laterality (left, right, bilateral) and progression (worsening, improving, stable) only when the "
     "patient's words state it for that symptom; otherwise leave them null. "
     "(7) Include symptoms the patient denies, had only in the past, or mentions hypothetically, with status "
-    "denied, past or hypothetical; status present only for what the patient has now."
+    "denied, past or hypothetical; status present only for what the patient has now. "
+    "(8) Patients use everyday English, not medical words. Read what they mean: trouble with daily activities, tasks, "
+    "money, recipes, words, names, places, moods or sleep is a symptom too. Give it a short plain name that keeps their "
+    "meaning ('I sometimes struggle to follow familiar recipes' -> name 'difficulty following familiar tasks', frequency "
+    "'sometimes', context 'familiar recipes'). Never replace their words with a disease or a stronger medical claim. "
+    "(9) For each symptom fill onset, frequency, severity, progression, triggers (in context) and location only from the words "
+    "about THAT symptom, copied as the patient said them (for example 'sometimes', 'for 18 months'). Do not copy a time or a "
+    "course from one symptom to another. "
+    "(10) 'Right' or 'left' is a side of the body only: 'the right words' and 'left the stove on' state no side. "
+    "(11) If you are not sure what a statement means, use status uncertain and say why in missing_information."
 )
 
 
@@ -125,8 +134,12 @@ def ground_profile(profile: ExtractedSymptomProfile, source_text: str, source: s
     text = source_text or ""
     clause_list = clinical_text.clauses(text)
     for sym in profile.symptoms:
-        sym.source = sym.source or source
+        sym.source = source                                # set here, never by the model (it wrote "patient" or "text" itself)
         quote = (sym.evidence_quote or "").strip() or None
+        if quote and not clinical_text.quote_in_text(quote, text):
+            # a shortened or tidied quote is replaced by the patient's exact sentence; one that matches nothing is dropped
+            quote = clinical_text.locate_quote(quote, clause_list)
+            sym.evidence_quote = quote
         sym.evidence_in_text = clinical_text.quote_in_text(quote, text) if quote else False
         status = (sym.status or "present").strip().lower()
         status = status if status in _STATUSES else "uncertain"
@@ -148,6 +161,10 @@ def ground_profile(profile: ExtractedSymptomProfile, source_text: str, source: s
         said_course = clinical_text.progression(basis)
         course = (sym.progression or "").strip().lower() or None
         sym.progression = course if (course and said_course) else (said_course if sym.evidence_in_text else None)
+        if sym.evidence_in_text and not (sym.frequency or "").strip():
+            sym.frequency = clinical_text.stated_frequency(quote, clause_list)
+        if sym.severity and not clinical_text.severity_stated(sym.severity, quote if sym.evidence_in_text else text):
+            sym.severity = None                          # a severity the words do not state is a judgement, not a report
         name_words = {w for w in re.findall(r"[a-z]+", sym.name.lower()) if len(w) > 3}
         grounded = sym.evidence_in_text or bool(name_words & set(re.findall(r"[a-z]+", text.lower())))
         sym.origin = "reported" if grounded else "inferred"
@@ -201,6 +218,12 @@ def extracted_profile_to_symptom_ins(
             free_text=raw_free_text.strip(),
         )
     ]
+    # 23 Dec 2026: the profile's overall duration and course used to be copied onto EVERY symptom without its own ("hand
+    # weakness, worsening, 18 months" for something that happened today). They now stay at profile level (narrative_context)
+    # unless there is only one symptom they can belong to.
+    only_one = sum(1 for s in profile.symptoms if s.status not in NOT_CURRENT) == 1
+    shared_onset = profile.duration if only_one else None
+    shared_course = profile.progression if only_one else None
     for s in profile.symptoms:
         if s.status in NOT_CURRENT:          # kept in narrative_context(); never sent to the agents as a symptom
             continue
@@ -209,12 +232,12 @@ def extracted_profile_to_symptom_ins(
             SymptomIn(
                 name=s.name[:300],            # model output: clip rather than fail the whole assessment
                 severity=s.severity[:50] if s.severity else None,
-                onset=(s.onset or profile.duration or "")[:100] or None,
+                onset=(s.onset or shared_onset or "")[:100] or None,
                 free_text=(f"{s.name}" + (f" ({'; '.join(detail_bits)})" if detail_bits else ""))[:5000],
                 laterality=s.laterality, location=(s.location or None) and s.location[:200],
                 frequency=(s.frequency or None) and s.frequency[:200],
-                progression=(s.progression or (profile.progression if s.status in (None, "present") else None) or None)
-                and str(s.progression or profile.progression)[:50],
+                progression=(s.progression or (shared_course if s.status in (None, "present") else None) or None)
+                and str(s.progression or shared_course)[:50],
                 status=s.status or "present", evidence=(s.evidence_quote or None) and s.evidence_quote[:1000],
                 evidence_in_text=s.evidence_in_text, origin=s.origin, source=s.source or "extraction",
             )
@@ -225,7 +248,7 @@ def extracted_profile_to_symptom_ins(
             SymptomIn(
                 name=feature[:300],
                 severity=None,
-                onset=(profile.duration or "")[:100] or None,
+                onset=None,
                 free_text=feature[:5000],
                 status="present", evidence=feature[:1000] if grounded else None, evidence_in_text=grounded,
                 origin="reported" if grounded else "inferred", source="extraction",
@@ -242,7 +265,8 @@ BUILT_IN_READER_NOTE = ("read by the built-in phrase reader, not a language mode
 READABLE_SYMPTOMS = {
     "rest_tremor": "resting tremor", "action_tremor": "tremor during movement", "unspecified_tremor": "tremor",
     "balance_problem": "balance problems", "blurred_vision": "blurred vision",
-    "coordination_change": "coordination problems", "dizziness": "dizziness", "falls": "falls", "fatigue": "fatigue",
+    "coordination_change": "coordination problems", "daily_task_difficulty": "difficulty following familiar tasks",
+    "getting_lost": "getting lost", "dizziness": "dizziness", "falls": "falls", "fatigue": "fatigue",
     "handwriting_change": "handwriting change", "headache": "headache", "light_sensitivity": "light sensitivity",
     "low_mood": "low mood", "memory_complaint": "memory loss", "nausea": "nausea", "neck_pain": "neck pain",
     "numbness": "numbness or tingling", "palpitations": "palpitations", "sleep_problem": "sleep problems",

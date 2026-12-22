@@ -67,9 +67,10 @@ def test_rate_limit_is_retried_then_succeeds(fake, consented):
     assert g.generate_structured("p", _Out).ok == "y" and len(models.calls) == 3
 
 
-@pytest.mark.parametrize("code,attempts", [(429, 3), (400, 1), (401, 1), (403, 1)])
+# 23 Dec 2026: after its three tries the main model hands over to the two backup models, one try each
+@pytest.mark.parametrize("code,attempts", [(429, 3 + 2), (400, 1), (401, 1), (403, 1)])
 def test_retry_limit(fake, consented, code, attempts):
-    models = fake(*[_ApiError(code)] * 4)
+    models = fake(*[_ApiError(code)] * 9)
     with pytest.raises(g.GeminiServiceError):
         g.generate_structured("p", _Out)
     assert len(models.calls) == attempts

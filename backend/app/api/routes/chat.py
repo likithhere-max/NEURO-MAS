@@ -9,6 +9,7 @@ from app.core.server_writes import server_writer
 from app.core.supabase_client import get_authed_client
 from app.schemas.chat import ChatMessageIn
 from app.services.auth import get_current_user
+from app.services import patient_context
 from app.services.chat_assistant import answer_patient_question
 from app.services.repository import build_case_context, consent_probe
 
@@ -59,7 +60,7 @@ async def send_chat_message(
             raise HTTPException(404, "patient not found")
         history = (client.table("chat_messages").select("*").eq("patient_id", patient_id)
                    .order("created_at").execute().data or [])
-        return client, rows[0], history, build_case_context(client, patient_id, patient=rows[0])
+        return client, rows[0], history, patient_context.build(client, rows[0], payload.message, history)
 
     client, patient, history, context = await asyncio.to_thread(load)
 

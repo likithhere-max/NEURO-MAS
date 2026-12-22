@@ -39,7 +39,10 @@ _FIRST_PERSON = re.compile(r"\b(?:I|I'm|I've|me|myself)\b|\bmy (?:own|hand|arm|l
 _NOT_HAPPENING = re.compile(r"^\s*(?:and |but )?(?:my|the)\s+(?:\w+\s+){1,3}(?:isn['\u2019]?t|is not|aren['\u2019]?t|are not|does(?:n['\u2019]?t| not)|do(?:n['\u2019]?t| not))\s+"
                             r"(?:droop|shak|shake|twitch|swell|hurt|ach|ache|burn|tingl|tingle|throb|bleed|jerk|slurr|slur|spin)(?:ing|en)?\b", re.IGNORECASE)
 LATERALITY = re.compile(r"\b(?P<both>both (?:sides|hands|arms|legs|feet|eyes)|bilateral(?:ly)?|on both sides)\b|"
-                        r"\b(?P<left>left)\b|\b(?P<right>right)(?! now| away| after| before| then)\b|"
+                        r"\b(?P<left>left)\b(?!\s+(?:the|a|an|it|on|off|open|out|behind|over|home|work|my (?!(?:hand|arm|leg|foot|eye|side|face)\b)\w+|running|alone|with|untreated)\b)|"
+                        # "the right words", "the right way": correct, not a side (seen live on 22 Dec 2026)
+                        r"\b(?P<right>right)(?!\s+(?:now|away|after|before|then|words?|way|ways|thing|things|time|times|place|places|answer|answers|"
+                        r"name|names|order|direction|order|steps?|one|ones|person|word|decision|medicines?|dose|doctor)\b)\b|"
                         r"\b(?P<one>one side|one-sided|on one side|half of my (?:face|body))\b", re.IGNORECASE)
 BODY_PART = re.compile(r"\b(?:face|eye|eyes|eyelid|eyelids|mouth|lip|jaw|cheek|tongue|throat|neck|head|forehead|temple|"
                        r"shoulder|arm|arms|elbow|wrist|hand|hands|finger|fingers|thumb|chest|back|hip|leg|legs|knee|"
@@ -56,10 +59,13 @@ FREQUENCY = re.compile(r"\b(?:every (?:day|night|morning|evening|week|month|few 
                        r"(?:once|twice|\d+|several|many|a few) times? (?:a|an|per|each) (?:day|week|month|hour)|"
                        r"sometimes|often|occasionally|constantly|all the time|on and off|now and then|keeps?|"
                        r"(?:comes|come) and goes?|episodes?|attacks?|bouts?)\b", re.IGNORECASE)
-PROGRESSION = re.compile(r"\b(?P<worse>getting (?:worse|weaker|slower|bigger|more)|worse(?:ning)?|becoming (?:weaker|worse|"
-                         r"more|slower)|progressive(?:ly)?|spreading|more and more|increasing(?:ly)?|deteriorat\w*)\b|"
-                         r"\b(?P<better>getting better|improv\w*|less (?:often|frequent|severe))\b|"
-                         r"\b(?P<stable>(?:no|not) (?:changed|change|worse)|stable|same as before)\b", re.IGNORECASE)
+PROGRESSION = re.compile(r"\b(?P<stable>(?:no|not|isn't|is not|aren't|hasn't|has not|haven't|have not|never) (?:(?!sudden)\w+ )?(?:got(?:ten)? |getting |become |becoming |been )?"
+                         r"(?:any )?(?:changed|change|changing|worse|worsening|worsened)|stayed the same|staying the same|(?:about|much) the same|unchanged|stable|"
+                         r"same as before|similar to (?:before|my earlier|my previous|last time))\b|"
+                         r"\b(?P<worse>getting (?:worse|weaker|slower|bigger|harder|more)|worse(?:ning|ned)?|(?:become|became|becoming|got|gotten|grown) (?:\w+ )?(?:weaker|worse|"
+                         r"more|slower|harder)|(?:happening|happen|happens|occurring) (?:much |even )?more (?:often|frequently)|more (?:frequent|noticeable)|"
+                         r"progressive(?:ly)?|spreading|more and more|increasing(?:ly)?|deteriorat\w*)\b|"
+                         r"\b(?P<better>getting better|improv\w*|less (?:often|frequent|severe))\b", re.IGNORECASE)
 
 
 @dataclass
@@ -165,3 +171,48 @@ def quote_in_text(quote: str | None, text: str) -> bool:
     norm = lambda s: re.sub(r"\s+", " ", s.translate(plain)).strip().casefold().strip(" .,;:!?\"'")
     q = norm(quote)
     return bool(q) and q in norm(text)
+
+
+_STEM = lambda s: [w[:5] for w in re.findall(r"[a-z']+", (s or "").lower()) if len(w) > 2]
+
+
+def locate_quote(quote: str, clause_list: list[Clause]) -> str | None:
+    """The patient's own clause that a non-verbatim quote was taken from, or None. Every content word of the quote (by stem)
+    must be in that clause: a quote with a word the patient did not write is not repaired."""
+    want = set(_STEM(quote))
+    if len(want) < 2:
+        return None
+    for c in clause_list:
+        if want <= set(_STEM(c.text)):
+            return c.text
+    return None
+
+
+def stated_frequency(quote: str, clause_list: list[Clause]) -> str | None:
+    """How often, from the quote or from the same part of its sentence ("I SOMETIMES struggle to follow familiar recipes and
+    find it difficult ...": the word belongs to the first half only)."""
+    rate = lambda t: next((m.group(0) for m in FREQUENCY.finditer(t or "") if not m.group(0).lower().startswith("keep")), None)
+    found = rate(quote)
+    if found:
+        return found
+    for c in clause_list:
+        if quote_in_text(quote, c.text):
+            for part in re.split(r"\s*(?:,|\band\b)\s*", c.text):
+                if quote_in_text(quote, part) or quote_in_text(part, quote):
+                    return rate(part)
+    return None
+
+
+_SEVERITY_WORDS = {
+    "severe": r"severe\w*|terribl\w*|unbearabl\w*|excruciating\w*|worst|awful\w*|agoni\w*|intense\w*|extreme\w*|very (?:bad|strong|painful)|"
+              r"really bad|(?:[89]|10)\s*(?:/|out of)\s*10",
+    "moderate": r"moderate\w*|medium|quite|fairly|[4-7]\s*(?:/|out of)\s*10",
+    "mild": r"mild\w*|slight\w*|a little|a bit|minor|light|[1-3]\s*(?:/|out of)\s*10",
+}
+
+
+def severity_stated(severity: str, text: str) -> bool:
+    """A level (mild/moderate/severe/high) needs words that say so; any other text must itself be the patient's words."""
+    level = {"high": "severe", "low": "mild", "medium": "moderate"}.get(severity.strip().lower(), severity.strip().lower())
+    rx = _SEVERITY_WORDS.get(level)
+    return bool(re.search(r"\b(?:" + rx + r")", text or "", re.IGNORECASE)) if rx else quote_in_text(severity, text)

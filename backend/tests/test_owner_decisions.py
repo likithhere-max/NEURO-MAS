@@ -368,7 +368,8 @@ def test_template_shows_supported_facts_with_their_evidence(model):
     p = _run(INPUT, consented=False).verification["presentation"]
     assert {"name": "hand tremor", "your_words": "My left hand shakes", "uncertain": False} in p["reported_symptoms"]
     assert p["conditions_to_consider"] and all(c["shared_with_your_description"] for c in p["conditions_to_consider"])
-    assert "could not be assessed" in p["risk"] and "clinician" in " ".join(p["next_steps"])
+    # 23 Dec 2026 (owner): shaking the patient reports is considered, so this is MEDIUM with its reason, no longer "could not be assessed"
+    assert '"medium"' in p["risk"] and "Reported, not measured" in p["risk"] and "clinician" in " ".join(p["next_steps"])
 
 
 def test_template_leaves_out_ungrounded_symptoms_and_removed_conditions(model):
@@ -479,10 +480,14 @@ def _ask(monkeypatch, ctx, answer="The tremor was compared with essential tremor
     return asyncio.run(go()), asked
 
 
-def test_chat_uses_the_model_only_with_consent_and_a_reviewed_assessment(monkeypatch):
+def test_chat_uses_the_model_only_with_permission(monkeypatch):
+    """Owner instruction of 23 Dec 2026: a review that did not finish no longer turns the chat into fixed text; the model is told
+    about it and the answer is checked. Without permission nothing is sent."""
     out, asked = _ask(monkeypatch, CHAT)
     assert asked and out["answer_source"] == "ai_unverified" and "not been checked by a second AI step or by a clinician" in out["answer"]
-    for ctx, ok in (({**CHAT, "model_text_allowed": False, "ai_review_status": "failed_timeout"}, True), (CHAT, False)):
+    out, asked = _ask(monkeypatch, {**CHAT, "model_text_allowed": False, "ai_review_status": "failed_timeout"})
+    assert "review of the newest assessment did not complete" in asked[0] and "ai_review_of_assessment_not_completed" in out["warnings"]
+    for ctx, ok in (({**CHAT, "model_text_allowed": False, "ai_review_status": "skipped_no_consent"}, True), (CHAT, False)):
         out, asked = _ask(monkeypatch, ctx, consented=ok)
         assert not asked and out["answer_source"] == "fixed_template"
         assert "Essential tremor" in out["answer"] and "not a diagnosis" in out["answer"] and "tremor" in out["answer"]
@@ -496,7 +501,7 @@ def test_chat_answer_that_breaks_the_wording_rules_is_replaced(monkeypatch, bad)
 
 
 def test_record_based_chat_never_calls_unknown_risk_low(monkeypatch):
-    ctx = {**CHAT, "model_text_allowed": False, "risk_overall_bucket": "not assessed (not enough information)", "diagnostic_candidates": []}
+    ctx = {**CHAT, "model_text_allowed": False, "ai_review_status": "skipped_no_consent", "risk_overall_bucket": "not assessed (not enough information)", "diagnostic_candidates": []}
     out, _ = _ask(monkeypatch, ctx)
     assert "does not mean the risk is low" in out["answer"] and "does not mean nothing is wrong" in out["answer"]
 

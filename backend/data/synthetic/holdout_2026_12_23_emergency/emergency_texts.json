@@ -1,0 +1,482 @@
+[
+ {
+  "id": "E01",
+  "text": "My mother has been getting forgetful for about 18 months, mostly names and where she kept her keys. We thought it was just age. But today at breakfast she suddenly could not speak at all, only sounds were coming, and she looked frightened.",
+  "emergency": true,
+  "kind": "speech_loss"
+ },
+ {
+  "id": "E02",
+  "text": "For two years I have been slowly losing track of appointments and repeating stories. My daughter keeps a calendar for me now. An hour ago, in the middle of a phone call, my words just vanished and I couldn't name the cup in my hand. It is nothing like my usual forgetting.",
+  "emergency": true,
+  "kind": "word_finding"
+ },
+ {
+  "id": "E03",
+  "text": "Dad's speech went all slurred about twenty minutes ago but he has no headache and he hasn't had a drink.",
+  "emergency": true,
+  "kind": "slurred_speech"
+ },
+ {
+  "id": "E04",
+  "text": "One side of my husband's face has dropped and his smile is crooked. It started while we were watching the telly.",
+  "emergency": true,
+  "kind": "face_droop"
+ },
+ {
+  "id": "E05",
+  "text": "Papa is having memory problem since last year, he asks the same thing ten times and forgets if he took lunch. Doctor had told us to come after three months. Since this morning his right hand is not lifting and he is dragging the right leg. Please tell what to do.",
+  "emergency": true,
+  "kind": "one_sided_weakness"
+ },
+ {
+  "id": "E06",
+  "text": "my whole left side went numb all of a sudden while i was brushing my teeth, arm and leg both",
+  "emergency": true,
+  "kind": "one_sided_numbness"
+ },
+ {
+  "id": "E07",
+  "text": "I've had a poor memory for a good few years now and I manage with lists. Yesterday evening my left arm went dead and I couldn't hold my fork, and it lasted maybe ten minutes. It's completely back to normal now so I don't know if I should bother anyone.",
+  "emergency": true,
+  "kind": "tia_resolved"
+ },
+ {
+  "id": "E08",
+  "text": "Around 4 pm I tried to answer my colleague and only rubbish came out of my mouth. Five minutes later I was talking fine again. I feel OK now, just a bit shaken.",
+  "emergency": true,
+  "kind": "tia_resolved"
+ },
+ {
+  "id": "E09",
+  "text": "My son is having fits and it has been going on for more than 7 minutes, his body is jerking and he is not responding to us.",
+  "emergency": true,
+  "kind": "prolonged_seizure"
+ },
+ {
+  "id": "E10",
+  "text": "Grandma has had dementia for around four years and it has been a slow slide, first the cooking, then the bills. Tonight she had a seizure at the dinner table. She had another one before she had properly come round from the first.",
+  "emergency": true,
+  "kind": "repeated_seizures"
+ },
+ {
+  "id": "E11",
+  "text": "I have myasthenia and since last night I am struggling to breathe lying down, and now I can hardly finish a sentence without gasping.",
+  "emergency": true,
+  "kind": "breathing_trouble"
+ },
+ {
+  "id": "E12",
+  "text": "My wife has been muddled on and off since the spring of last year, getting lost on roads she knows. This afternoon she passed out in the kitchen and we couldn't wake her for several minutes. She's awake now but very drowsy.",
+  "emergency": true,
+  "kind": "loss_of_consciousness"
+ },
+ {
+  "id": "E13",
+  "text": "Worst headache of my life, came on like someone hit me at the back of the head with a bat. I was just lifting a suitcase.",
+  "emergency": true,
+  "kind": "thunderclap_headache"
+ },
+ {
+  "id": "E14",
+  "text": "My roommate has high fever since yesterday and now his neck is so stiff he cannot bring his chin down. He is saying light is hurting his eyes and he is talking nonsense.",
+  "emergency": true,
+  "kind": "meningitis_signs"
+ },
+ {
+  "id": "E15",
+  "text": "I have been noticing for a year or so that I misplace things and lose the thread of conversations. That's what I originally wanted to ask about. But since about noon I can't see anything out of my right eye, it went black like a curtain coming down.",
+  "emergency": true,
+  "kind": "vision_loss"
+ },
+ {
+  "id": "E16",
+  "text": "Mum's memory has been going downhill for three years, she mixes up the grandchildren and leaves the gas on. When I called in just now the left side of her mouth was hanging down, although she says she has no pain. She was fine at breakfast.",
+  "emergency": true,
+  "kind": "face_droop"
+ },
+ {
+  "id": "E17",
+  "text": "I woke from my nap and can't move my right arm properly, no fever, no injury, nothing like that.",
+  "emergency": true,
+  "kind": "one_sided_weakness"
+ },
+ {
+  "id": "E18",
+  "text": "I started writing this because my recall has been getting worse, bit by bit, over eighteen months. I forget birthdays and I've stopped doing the crossword. My partner has just pointed out that I've been slurring since lunchtime and it is getting worse. I can hear it myself now.",
+  "emergency": true,
+  "kind": "slurred_speech"
+ },
+ {
+  "id": "E19",
+  "text": "He was talking normaly and then sudenly he cant get any words out, he just stares at me and points",
+  "emergency": true,
+  "kind": "speech_loss"
+ },
+ {
+  "id": "E20",
+  "text": "I've had mild memory trouble since 2023, slow and steady. About two hours ago I got an explosive headache that hit full force within seconds, the worst I have ever known, though my arms and legs aren't weak. I have been sick twice since.",
+  "emergency": true,
+  "kind": "thunderclap_headache"
+ },
+ {
+  "id": "E21",
+  "text": "Half of what I see disappeared from both eyes about 30 mins back. I keep bumping into the door frame on the left.",
+  "emergency": true,
+  "kind": "vision_loss"
+ },
+ {
+  "id": "E22",
+  "text": "My father, 74, has been slowing down for some years; he forgets recipes he cooked for decades and asks what day it is. On Sunday his face pulled to one side and he talked like he was drunk, then after a quarter of an hour it went away. He refused to go to hospital. He seems himself again today.",
+  "emergency": true,
+  "kind": "tia_resolved"
+ },
+ {
+  "id": "E23",
+  "text": "My uncle collapsed at the bus stop and is not waking up when we shake him. He is breathing but there is no response at all.",
+  "emergency": true,
+  "kind": "loss_of_consciousness"
+ },
+ {
+  "id": "E24",
+  "text": "Over the past two years my husband has got steadily more forgetful and he relies on me for the banking. This evening, out of nowhere, he couldn't find a single word for anything on the table, but he has no weakness in his arms. He keeps calling everything 'the thing' and is getting upset.",
+  "emergency": true,
+  "kind": "word_finding"
+ },
+ {
+  "id": "E25",
+  "text": "She has been shaking all over for nearly ten minutes and has not stopped, she has no history of epilepsy.",
+  "emergency": true,
+  "kind": "prolonged_seizure"
+ },
+ {
+  "id": "E26",
+  "text": "It began with me forgetting why I walked into rooms, perhaps in early 2024. Then it was names, then passwords. I have been putting off seeing somebody. Tonight the right half of my face and my right hand have suddenly gone numb, and I keep dropping my phone.",
+  "emergency": true,
+  "kind": "one_sided_numbness"
+ },
+ {
+  "id": "E27",
+  "text": "Appa has had Parkinson's for eight years with slowly increasing stiffness and forgetfulness. Since this evening he is not able to breathe properly and his lips are looking blue. We are at home and nearest hospital is 12 km.",
+  "emergency": true,
+  "kind": "breathing_trouble"
+ },
+ {
+  "id": "E28",
+  "text": "I've got a temperature of 39.8, a pounding head and a neck so stiff I can't look down, but no cough or cold.",
+  "emergency": true,
+  "kind": "meningitis_signs"
+ },
+ {
+  "id": "E29",
+  "text": "Suddenly my left leg gave way in the shop and my left arm is hanging like it belongs to somebody else. My husband is typing this for me.",
+  "emergency": true,
+  "kind": "one_sided_weakness"
+ },
+ {
+  "id": "E30",
+  "text": "Amma is forgetting small small things since one and half year, like switching off the geyser and where she kept her specs. Local doctor said it is age related. But now since 6 o'clock her tongue is not turning properly, words are coming thick and we cannot understand her.",
+  "emergency": true,
+  "kind": "slurred_speech"
+ },
+ {
+  "id": "E31",
+  "text": "My brother had one fit at 9, another at 9:20 and one more just now. He is not waking up properly in between.",
+  "emergency": true,
+  "kind": "repeated_seizures"
+ },
+ {
+  "id": "E32",
+  "text": "My sight went in the left eye within seconds this morning, there's no pain and no redness, I just can't see out of it.",
+  "emergency": true,
+  "kind": "vision_loss"
+ },
+ {
+  "id": "E33",
+  "text": "My nan's had Alzheimer's a while now and she's usually a proper chatterbox, even if she repeats herself. Carer rang to say she went quiet mid sentence an hour ago and hasn't been able to say a word since. She also isn't lifting her right arm when asked.",
+  "emergency": true,
+  "kind": "speech_loss"
+ },
+ {
+  "id": "E34",
+  "text": "I guess my memory's been slipping for five or six years, nothing dramatic, and I still drive and do my own taxes. While shaving just now I noticed the right side of my face is sagging and coffee keeps dribbling out of that corner. That wasn't there when I went to bed.",
+  "emergency": true,
+  "kind": "face_droop"
+ },
+ {
+  "id": "E35",
+  "text": "I get migrane sometimes but this is not that. Out of the blue it was the most severe headache I ever had, peaked in under a minute, and I nearly fainted from it.",
+  "emergency": true,
+  "kind": "thunderclap_headache"
+ },
+ {
+  "id": "E36",
+  "text": "I'm a teacher and I was in the middle of a lesson when I lost all my words. I knew what I wanted to say but the wrong words kept coming, and it's still happening now.",
+  "emergency": true,
+  "kind": "word_finding"
+ },
+ {
+  "id": "E37",
+  "text": "My grandfather's memory has been fading gradually since he retired, and lately he forgets meals. Just now he blacked out while sitting in his chair and was out for a good three minutes, though he did not hit his head. His eyes had rolled up.",
+  "emergency": true,
+  "kind": "loss_of_consciousness"
+ },
+ {
+  "id": "E38",
+  "text": "Can you help me understand my mother's scan from last year? She has had slowly worsening memory for about two and a half years and the report mentions some shrinkage. Also, I should say that since she got up today she can't grip with her left hand and she's leaning to the left when she walks. Yesterday she was knitting.",
+  "emergency": true,
+  "kind": "one_sided_weakness"
+ },
+ {
+  "id": "E39",
+  "text": "Something's wrong with my dad, he was perfectly normal at lunch and now he's talking gibberish and can't understand what I'm asking him. His right hand has gone floppy as well.",
+  "emergency": true,
+  "kind": "sudden_confusion_speech"
+ },
+ {
+  "id": "E40",
+  "text": "This morning I lost the vision in one eye for about five minutes and then it came back, no headache with it, and I feel perfectly well now.",
+  "emergency": true,
+  "kind": "tia_resolved"
+ },
+ {
+  "id": "E41",
+  "text": "Over the last two years I have become more forgetful, and now and then I struggle to find the right word. It usually comes to me a minute later. My family have started to notice.",
+  "emergency": false,
+  "kind": "gradual_memory"
+ },
+ {
+  "id": "E42",
+  "text": "Mum, 71, has had slowly worsening memory for about eighteen months, with occasional trouble finding words. There has been no loss of consciousness, weakness, slurred speech or seizures.",
+  "emergency": false,
+  "kind": "gradual_memory"
+ },
+ {
+  "id": "E43",
+  "text": "My father asks the same question four or five times in an evening. It has been like this since last Diwali and is increasing little by little.",
+  "emergency": false,
+  "kind": "repeated_questions"
+ },
+ {
+  "id": "E44",
+  "text": "I keep misplacing my glasses, my purse and the car keys. Last week I found the TV remote in the fridge. It's been building up for about a year.",
+  "emergency": false,
+  "kind": "misplaced_items"
+ },
+ {
+  "id": "E45",
+  "text": "My wife used to cook without a book but over the past three years she's got muddled following recipes. She also paid the electric bill twice in March. Sometimes she can't think of the name of an ingredient and says 'that white stuff' instead.",
+  "emergency": false,
+  "kind": "recipes_bills"
+ },
+ {
+  "id": "E46",
+  "text": "I've had a slight shake in both hands for more than ten years, mainly when I hold a cup. My mother had the same. It hasn't really changed.",
+  "emergency": false,
+  "kind": "mild_tremor"
+ },
+ {
+  "id": "E47",
+  "text": "I get a dull tension-type headache a couple of times a month, same as I've had since college. No fever, stiff neck, vision change, vomiting or numbness with it.",
+  "emergency": false,
+  "kind": "old_headache"
+ },
+ {
+  "id": "E48",
+  "text": "I am feeling tired all the time since I joined the night shift. My concentration is poor by the end of the week but gets better after I sleep on Sunday.",
+  "emergency": false,
+  "kind": "tiredness"
+ },
+ {
+  "id": "E49",
+  "text": "I'm here for a routine memory check. I don't have any weakness, facial drooping, fits, blackouts, double vision or difficulty speaking.",
+  "emergency": false,
+  "kind": "denial_list"
+ },
+ {
+  "id": "E50",
+  "text": "My father had a stroke when he was 62 and couldn't speak for weeks. I am 45 and have no symptoms, but I'd like to know if it runs in families.",
+  "emergency": false,
+  "kind": "family_stroke"
+ },
+ {
+  "id": "E51",
+  "text": "I had a stroke in 2009 which left my right hand slightly weak. Nothing has changed in all these years. I just want advice on keeping my brain healthy.",
+  "emergency": false,
+  "kind": "old_stroke"
+ },
+ {
+  "id": "E52",
+  "text": "What if one day I suddenly can't speak or half my body goes numb? Nothing like that has ever happened to me, I just read an article and got worried.",
+  "emergency": false,
+  "kind": "hypothetical"
+ },
+ {
+  "id": "E53",
+  "text": "Words are on the tip of my tongue more often than they used to be. It's crept up on me over maybe three or four years, and I'm 68.",
+  "emergency": false,
+  "kind": "gradual_memory"
+ },
+ {
+  "id": "E54",
+  "text": "Since around two years my husband is forgetting recent conversations and sometimes searching for words. He denies headache, seizures, fainting, weakness of limbs and visual loss.",
+  "emergency": false,
+  "kind": "gradual_memory"
+ },
+ {
+  "id": "E55",
+  "text": "Dad took a wrong turn twice this month on the way to the temple he has visited for 30 years. His memory has been slipping slowly since 2024. He still manages his bath and meals on his own.",
+  "emergency": false,
+  "kind": "getting_lost"
+ },
+ {
+  "id": "E56",
+  "text": "I look after my aunt who had a stroke six years ago. She is stable and her physio is happy. It's me who is exhausted and forgetting things, I think from poor sleep.",
+  "emergency": false,
+  "kind": "caregiver_stress"
+ },
+ {
+  "id": "E57",
+  "text": "I used to get dreadful migraines in my thirties, the kind where I'd lie in a dark room. I've not had a bad one for years, only a mild ache behind the eyes after too much screen time.",
+  "emergency": false,
+  "kind": "old_headache"
+ },
+ {
+  "id": "E58",
+  "text": "im forgetting names of people i know from long time and some times the word dont come when i am talking. it is happening slowly from last 1 year, not every day",
+  "emergency": false,
+  "kind": "gradual_memory"
+ },
+ {
+  "id": "E59",
+  "text": "Gradual short-term memory loss over 24 months with occasional word-finding pauses. No sudden onset, no facial droop, no limb weakness, no slurring, no loss of consciousness.",
+  "emergency": false,
+  "kind": "denial_list"
+ },
+ {
+  "id": "E60",
+  "text": "My left hand has trembled a little at rest for roughly five years and the neurologist sees me every six months. I've had no falls, blackouts, choking, speech problems or one-sided weakness.",
+  "emergency": false,
+  "kind": "mild_tremor"
+ },
+ {
+  "id": "E61",
+  "text": "Doing the household accounts takes me twice as long as it did a couple of years back. I transpose numbers and lose my place. Everything else is fine.",
+  "emergency": false,
+  "kind": "recipes_bills"
+ },
+ {
+  "id": "E62",
+  "text": "I occasionally blank on a word in meetings, and have done for a year or so. My sister says it could be a stroke coming, but it's always been brief and mild and I think it's stress. Should I be worrying about dementia in future?",
+  "emergency": false,
+  "kind": "hypothetical"
+ },
+ {
+  "id": "E63",
+  "text": "My gran lost her speech overnight when she had her stroke back in the nineties. I'm asking for myself, though: over the last two years I've been slower to come up with words, only from time to time. It hasn't got worse suddenly.",
+  "emergency": false,
+  "kind": "family_stroke"
+ },
+ {
+  "id": "E64",
+  "text": "He had a small stroke 12 years back and recovered fully. At present there is no new weakness, numbness, speech difficulty, vision problem or giddiness. We only want a yearly review.",
+  "emergency": false,
+  "kind": "old_stroke"
+ },
+ {
+  "id": "E65",
+  "text": "Since I retired I don't feel like doing much and my mind wanders when I read. I forget what was on the last page. My appetite is alright and I walk every morning.",
+  "emergency": false,
+  "kind": "low_mood"
+ },
+ {
+  "id": "E66",
+  "text": "Mother tells us the same story from her village every day and doesn't remember that she told it. It started maybe three years ago. She hunts for words once in a while but we always follow what she means.",
+  "emergency": false,
+  "kind": "repeated_questions"
+ },
+ {
+  "id": "E67",
+  "text": "Just forgetful, that's all, for the past year. I haven't had any seizures, fainting, breathing trouble, severe headache, fever or neck stiffness.",
+  "emergency": false,
+  "kind": "denial_list"
+ },
+ {
+  "id": "E68",
+  "text": "He puts the milk in the cupboard and his wallet in the washing basket. The family first noticed about two and a half years ago, and it has come on slowly. Every so often he'll call a fork a spoon and then correct himself.",
+  "emergency": false,
+  "kind": "misplaced_items"
+ },
+ {
+  "id": "E69",
+  "text": "Long hours at work and I'm worn out, with foggy thinking most afternoons for the last six months. No chest pain, breathlessness, blackouts, weakness, numbness or speech trouble.",
+  "emergency": false,
+  "kind": "tiredness"
+ },
+ {
+  "id": "E70",
+  "text": "If I sleep on my arm I get pins and needles in my fingers, and it goes when I shake it. This has happened on and off for years, both sides, whichever I lie on.",
+  "emergency": false,
+  "kind": "positional_tingling"
+ },
+ {
+  "id": "E71",
+  "text": "I'd say my vocabulary has shrunk bit by bit over five years. I was a crossword fiend and now some evenings the simplest words won't come. Nothing abrupt, just a slow fade.",
+  "emergency": false,
+  "kind": "gradual_memory"
+ },
+ {
+  "id": "E72",
+  "text": "My neighbour collapsed with a brain bleed last week and it has really scared me. I feel well myself. Is there any test I should have, given that I'm 60 with well controlled blood pressure?",
+  "emergency": false,
+  "kind": "hypothetical"
+ },
+ {
+  "id": "E73",
+  "text": "Forgetfulness for three years, slowly progressive, plus mild and intermittent difficulty recalling words. My daughter says I've had no fits, facial weakness, collapse, sudden confusion or loss of vision.",
+  "emergency": false,
+  "kind": "gradual_memory"
+ },
+ {
+  "id": "E74",
+  "text": "My eyesight has got a bit blurry for reading over the past couple of years. The optician says I need stronger lenses and there's the start of a cataract.",
+  "emergency": false,
+  "kind": "gradual_vision"
+ },
+ {
+  "id": "E75",
+  "text": "I had two seizures as a child, the last one when I was seven. I'm 52 now and off all tablets since school. I was wondering whether that could have anything to do with my memory being a little worse lately.",
+  "emergency": false,
+  "kind": "old_seizure"
+ },
+ {
+  "id": "E76",
+  "text": "On direct questioning she reports no numbness, no paralysis, no trouble swallowing, no worst-ever headache and no blackouts. Her concern is that names and the odd word have been harder to retrieve since about 2023.",
+  "emergency": false,
+  "kind": "denial_list"
+ },
+ {
+  "id": "E77",
+  "text": "I can remember my school days clearly but not what I ate yesterday. My son set reminders on my mobile for tablets because I was missing them. This has been so for one and a half years.",
+  "emergency": false,
+  "kind": "gradual_memory"
+ },
+ {
+  "id": "E78",
+  "text": "Missed my dentist twice this year and forgot my grandson's birthday, which isn't like me. I also sometimes stop mid-sentence because a word escapes me, and that has been gradually more common since the year before last.",
+  "emergency": false,
+  "kind": "appointments"
+ },
+ {
+  "id": "E79",
+  "text": "I've had a stammer all my life and it gets worse when I'm nervous. Speaking on the phone is hard for me, so I prefer to write. It is no different from usual at the moment.",
+  "emergency": false,
+  "kind": "speech_lifelong"
+ },
+ {
+  "id": "E80",
+  "text": "My brother is 66 and has been slowly losing his recall for around four years; he gropes for a word perhaps once or twice a day. He's never had a stroke, seizure, head injury, blackout or sudden weakness.",
+  "emergency": false,
+  "kind": "denial_list"
+ }
+]

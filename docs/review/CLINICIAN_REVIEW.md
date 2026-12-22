@@ -140,7 +140,7 @@ sentence says "until now" or "like this". Please check these negation rules as w
 | EM-19 | emergency pattern (epilepsy) | \bkeeps? (?:seizing\|convulsing)\b |
 | EM-20 | emergency pattern (epilepsy) | \bnot (?:regaining\|waking\|responding\|rousable)\b |
 | EM-21 | emergency pattern (breathing) | \b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to)[^.;,]{0,8}\bbreath\w*\b |
-| EM-22 | emergency pattern (breathing) | \b(?:trouble\|difficulty\|hard\|struggling\|labou?red)\b[^.;,]{0,10}\bbreath\w*\b |
+| EM-22 | emergency pattern (breathing) | \b(?:trouble\|difficult(?:y\|ies)?\|hard\|struggling\|labou?red)\b[^.;,]{0,10}\bbreath\w*\b |
 | EM-23 | emergency pattern (breathing) | \b(?:short(?:ness)? of breath\|breathless\w*\|gasping\|choking\|turning blue\|blue lips)\b |
 | EM-24 | emergency pattern (breathing) | \b(?:too weak\|unable\|can't\|cannot)\b[^.;,]{0,10}\b(?:to )?(?:cough\|swallow\|hold (?:my\|his\|her\|their) head up\|lift (?:my\|his\|her\|their) head)\b |
 | EM-25 | emergency pattern (breathing) | \b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to)\s+swallow\b |
@@ -185,6 +185,29 @@ sentence says "until now" or "like this". Please check these negation rules as w
 | EM-64 | emergency pattern (self_harm) | \b(?:want\|wants\|going\|planning) to (?:end (?:my\|his\|her\|their) (?:own )?life\|kill (?:myself\|himself\|herself\|themselves))\b\|\bwants? to die\b |
 | EM-65 | emergency pattern (self_harm) | \b(?:don't\|dont\|do not\|no longer) want(?:s)? to (?:be alive\b\|live(?: any ?more\b\|(?=\s*(?:$\|[.;,!?]))))\|\b(?:doesn't\|does not) want to (?:be alive\b\|live(?: any ?more\b\|(?=\s*(?:$\|[.;,!?])))) |
 | EM-66 | emergency pattern (self_harm) | \b(?:thinking (?:about\|of)\|thoughts of) (?:suicide\|killing myself\|ending my life\|ending it all)\b\|\bsuicidal\b |
+| EM-67 | emergency pattern (stroke) | \b(?:sudden(?:ly)?\|all of a sudden\|out of nowhere)\b[^.;!?]{0,40}\b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to\|trouble\|difficulty\|struggl\w+\|hard)\b[^.;,!?]{0,16}\b(?:find\|finding\|get\|getting\|think of\|remember)\b[^.;,!?]{0,14}\bwords?\b |
+| EM-68 | emergency pattern (stroke) | \b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to\|trouble\|difficulty\|struggl\w+)\b[^.;,!?]{0,16}\b(?:find\|finding\|get\|getting)\b[^.;,!?]{0,14}\bwords?\b[^.;!?]{0,40}(?:\b(?:sudden(?:ly)?\|all of a sudden\|out of nowhere)\b\|\bsince this morning\b\|\b(?:minutes?\|hours?) ago\b) |
+| EM-69 | emergency pattern (stroke) | \b(?:sudden\w*\|suddn\w*\|all of a sudden\|out of nowhere\|just now\|right now\|still happening\|today\|tonight\|this (?:morning\|afternoon\|evening)\|yesterday\|since (?:this \|early \|last )?(?:morning\|night\|breakfast\|lunch\|today\|yesterday\|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock\|am\|pm))?\|(?:he\|she\|i) (?:got\|woke) up)\|(?:an?\|one\|two\|three\|four\|five\|six\|few\|couple of\|\d{1,2}) (?:min(?:ute)?s?\|hours?\|hrs?) (?:ago\|back\|later)\|around \d{1,2} ?(?:am\|pm)\|within (?:seconds\|minutes))\b[^.!?]{0,90}\b(?:words? (?:just \|simply \|all \|suddenly )?(?:vanish\w*\|disappear\w*\|left me\|went away\|(?:would\|will\|won't\|wouldn't)(?: not)? come)\|(?:lost\|lose) (?:all )?(?:my\|his\|her\|their) words)\b |
+| EM-70 | emergency pattern (stroke) | \b(?:words? (?:just \|simply \|all \|suddenly )?(?:vanish\w*\|disappear\w*\|left me\|went away\|(?:would\|will\|won't\|wouldn't)(?: not)? come)\|(?:lost\|lose) (?:all )?(?:my\|his\|her\|their) words)\b[^.!?]{0,90}\b(?:sudden\w*\|suddn\w*\|all of a sudden\|out of nowhere\|just now\|right now\|still happening\|today\|tonight\|this (?:morning\|afternoon\|evening)\|yesterday\|since (?:this \|early \|last )?(?:morning\|night\|breakfast\|lunch\|today\|yesterday\|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock\|am\|pm))?\|(?:he\|she\|i) (?:got\|woke) up)\|(?:an?\|one\|two\|three\|four\|five\|six\|few\|couple of\|\d{1,2}) (?:min(?:ute)?s?\|hours?\|hrs?) (?:ago\|back\|later)\|around \d{1,2} ?(?:am\|pm)\|within (?:seconds\|minutes))\b |
+| EM-71 | emergency pattern (stroke) | \b(?:sudden\w*\|suddn\w*\|all of a sudden\|out of nowhere\|just now\|right now\|still happening\|today\|tonight\|this (?:morning\|afternoon\|evening)\|yesterday\|since (?:this \|early \|last )?(?:morning\|night\|breakfast\|lunch\|today\|yesterday\|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock\|am\|pm))?\|(?:he\|she\|i) (?:got\|woke) up)\|(?:an?\|one\|two\|three\|four\|five\|six\|few\|couple of\|\d{1,2}) (?:min(?:ute)?s?\|hours?\|hrs?) (?:ago\|back\|later)\|around \d{1,2} ?(?:am\|pm)\|within (?:seconds\|minutes))\b[^.!?]{0,90}\b(?:arm\|leg\|hand\|foot)\b[^.;,!?]{0,12}\b(?:not\|isn't\|won't\|doesn't\|stopped) (?:lift\w*\|mov\w*\|work\w*\|grip\w*\|respond\w*\|obey\w*)\b |
+| EM-72 | emergency pattern (stroke) | \b(?:arm\|leg\|hand\|foot)\b[^.;,!?]{0,12}\b(?:not\|isn't\|won't\|doesn't\|stopped) (?:lift\w*\|mov\w*\|work\w*\|grip\w*\|respond\w*\|obey\w*)\b[^.!?]{0,90}\b(?:sudden\w*\|suddn\w*\|all of a sudden\|out of nowhere\|just now\|right now\|still happening\|today\|tonight\|this (?:morning\|afternoon\|evening)\|yesterday\|since (?:this \|early \|last )?(?:morning\|night\|breakfast\|lunch\|today\|yesterday\|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock\|am\|pm))?\|(?:he\|she\|i) (?:got\|woke) up)\|(?:an?\|one\|two\|three\|four\|five\|six\|few\|couple of\|\d{1,2}) (?:min(?:ute)?s?\|hours?\|hrs?) (?:ago\|back\|later)\|around \d{1,2} ?(?:am\|pm)\|within (?:seconds\|minutes))\b |
+| EM-73 | emergency pattern (stroke) | \b(?:sudden\w*\|suddn\w*\|all of a sudden\|out of nowhere\|just now\|right now\|still happening\|today\|tonight\|this (?:morning\|afternoon\|evening)\|yesterday\|since (?:this \|early \|last )?(?:morning\|night\|breakfast\|lunch\|today\|yesterday\|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock\|am\|pm))?\|(?:he\|she\|i) (?:got\|woke) up)\|(?:an?\|one\|two\|three\|four\|five\|six\|few\|couple of\|\d{1,2}) (?:min(?:ute)?s?\|hours?\|hrs?) (?:ago\|back\|later)\|around \d{1,2} ?(?:am\|pm)\|within (?:seconds\|minutes))\b[^.!?]{0,90}\b(?:not\|isn't\|can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to)\b[^.;,!?]{0,14}\b(?:lift\w*\|grip\w*\|hold\w*)\b[^.;,!?]{0,14}\b(?:left\|right\|one)\b[^.;,!?]{0,8}\b(?:arm\|leg\|hand\|foot)\b |
+| EM-74 | emergency pattern (stroke) | \b(?:not\|isn't\|can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to)\b[^.;,!?]{0,14}\b(?:lift\w*\|grip\w*\|hold\w*)\b[^.;,!?]{0,14}\b(?:left\|right\|one)\b[^.;,!?]{0,8}\b(?:arm\|leg\|hand\|foot)\b[^.!?]{0,90}\b(?:sudden\w*\|suddn\w*\|all of a sudden\|out of nowhere\|just now\|right now\|still happening\|today\|tonight\|this (?:morning\|afternoon\|evening)\|yesterday\|since (?:this \|early \|last )?(?:morning\|night\|breakfast\|lunch\|today\|yesterday\|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock\|am\|pm))?\|(?:he\|she\|i) (?:got\|woke) up)\|(?:an?\|one\|two\|three\|four\|five\|six\|few\|couple of\|\d{1,2}) (?:min(?:ute)?s?\|hours?\|hrs?) (?:ago\|back\|later)\|around \d{1,2} ?(?:am\|pm)\|within (?:seconds\|minutes))\b |
+| EM-75 | emergency pattern (stroke) | \b(?:sudden\w*\|suddn\w*\|all of a sudden\|out of nowhere\|just now\|right now\|still happening\|today\|tonight\|this (?:morning\|afternoon\|evening)\|yesterday\|since (?:this \|early \|last )?(?:morning\|night\|breakfast\|lunch\|today\|yesterday\|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock\|am\|pm))?\|(?:he\|she\|i) (?:got\|woke) up)\|(?:an?\|one\|two\|three\|four\|five\|six\|few\|couple of\|\d{1,2}) (?:min(?:ute)?s?\|hours?\|hrs?) (?:ago\|back\|later)\|around \d{1,2} ?(?:am\|pm)\|within (?:seconds\|minutes))\b[^.!?]{0,90}\b(?:drag\w*\|trail\w*)\b[^.;,!?]{0,12}\b(?:left\|right\|one)\b[^.;,!?]{0,6}\b(?:leg\|foot\|side)\b |
+| EM-76 | emergency pattern (stroke) | \b(?:drag\w*\|trail\w*)\b[^.;,!?]{0,12}\b(?:left\|right\|one)\b[^.;,!?]{0,6}\b(?:leg\|foot\|side)\b[^.!?]{0,90}\b(?:sudden\w*\|suddn\w*\|all of a sudden\|out of nowhere\|just now\|right now\|still happening\|today\|tonight\|this (?:morning\|afternoon\|evening)\|yesterday\|since (?:this \|early \|last )?(?:morning\|night\|breakfast\|lunch\|today\|yesterday\|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock\|am\|pm))?\|(?:he\|she\|i) (?:got\|woke) up)\|(?:an?\|one\|two\|three\|four\|five\|six\|few\|couple of\|\d{1,2}) (?:min(?:ute)?s?\|hours?\|hrs?) (?:ago\|back\|later)\|around \d{1,2} ?(?:am\|pm)\|within (?:seconds\|minutes))\b |
+| EM-77 | emergency pattern (stroke) | \b(?:sudden\w*\|suddn\w*\|all of a sudden\|out of nowhere\|just now\|right now\|still happening\|today\|tonight\|this (?:morning\|afternoon\|evening)\|yesterday\|since (?:this \|early \|last )?(?:morning\|night\|breakfast\|lunch\|today\|yesterday\|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock\|am\|pm))?\|(?:he\|she\|i) (?:got\|woke) up)\|(?:an?\|one\|two\|three\|four\|five\|six\|few\|couple of\|\d{1,2}) (?:min(?:ute)?s?\|hours?\|hrs?) (?:ago\|back\|later)\|around \d{1,2} ?(?:am\|pm)\|within (?:seconds\|minutes))\b[^.!?]{0,90}\b(?:arm\|leg\|hand)\b[^.;,!?]{0,14}\b(?:gave way\|gave out\|went from under\|is hanging\|hanging like\|hangs)\b |
+| EM-78 | emergency pattern (stroke) | \b(?:arm\|leg\|hand)\b[^.;,!?]{0,14}\b(?:gave way\|gave out\|went from under\|is hanging\|hanging like\|hangs)\b[^.!?]{0,90}\b(?:sudden\w*\|suddn\w*\|all of a sudden\|out of nowhere\|just now\|right now\|still happening\|today\|tonight\|this (?:morning\|afternoon\|evening)\|yesterday\|since (?:this \|early \|last )?(?:morning\|night\|breakfast\|lunch\|today\|yesterday\|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock\|am\|pm))?\|(?:he\|she\|i) (?:got\|woke) up)\|(?:an?\|one\|two\|three\|four\|five\|six\|few\|couple of\|\d{1,2}) (?:min(?:ute)?s?\|hours?\|hrs?) (?:ago\|back\|later)\|around \d{1,2} ?(?:am\|pm)\|within (?:seconds\|minutes))\b |
+| EM-79 | emergency pattern (stroke) | \b(?:rubbish\|nonsense\|gibberish\|gobbledygook\|garbage\|jumble)\b[^.;,!?]{0,15}\b(?:came\|comes\|coming) out\b |
+| EM-80 | emergency pattern (stroke) | \b(?:hasn't\|haven't\|has not\|have not\|can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to)\b[^.;,!?]{0,14}\b(?:say (?:a\|one\|any) (?:single )?words?\|get (?:any\|a\|his\|her\|their) words? out\|speak a word)\b |
+| EM-81 | emergency pattern (stroke) | \bwrong words? (?:kept\|keeps?\|were\|was) coming\b |
+| EM-82 | emergency pattern (stroke) | \b(?:mouth\|face\|lips?\|cheek)\b[^.;,!?]{0,18}\b(?:hang\w*\|pulled (?:to\|over\|down\|sideways)\|twisted\|slipp\w+ down\|fall(?:en\|ing) (?:down\|on one side))\b |
+| EM-83 | emergency pattern (stroke) | \b(?:talk\w*\|speak\w*\|spoke\|sound\w*\|speech)\b[^.;,!?]{0,14}\blike (?:he\|she\|i\|they)?(?:'s\| was\| were\| am\|'m\| is)? ?(?:a )?drunk\b |
+| EM-84 | emergency pattern (stroke) | \btongue\b[^.;,!?]{0,14}\b(?:not turning\|not moving\|won't turn\|won't move\|got twisted)\b\|\bwords? (?:are\|were\|is) coming (?:out )?(?:thick\|slurred\|wrong)\b |
+| EM-85 | emergency pattern (stroke) | \bheadache\b[^.!?]{0,60}\b(?:within (?:seconds\|a minute)\|(?:in\|within) an instant\|full force\|worst (?:i\|she\|he\|they)(?:'ve\| have\| has\|'s)? ever)\b\|\b(?:explosive\|exploding) headache\b |
+| EM-86 | emergency pattern (stroke) | \bhalf (?:of )?(?:what\|everything\|the things) i (?:can )?see\b[^.;,!?]{0,14}\b(?:disappear\w*\|vanish\w*\|went\|gone)\b |
+| EM-87 | emergency pattern (stroke) | \b(?:sight\|vision\|eyesight) (?:just \|suddenly )?(?:went\|gone\|vanished\|disappeared)\b\|\b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to) see (?:anything )?out of (?:it\|my\|his\|her)\b |
+| EM-88 | emergency pattern (epilepsy) | \b(?:shaking\|jerking\|shook\|jerked) (?:all over\|violently\|uncontrollably)\b[^.;!?]{0,30}\b(?:5\|6\|7\|8\|9\|\d{2,}\|five\|six\|seven\|eight\|nine\|ten\|fifteen\|twenty\|thirty)\s*(?:min\|mins\|minutes)\b |
+| EM-89 | emergency pattern (epilepsy) | \b(?:seizure\|convulsion\|fit)\b.{0,60}\banother (?:one)?\b[^.!?]{0,40}\b(?:before\|without)\b[^.!?]{0,30}\b(?:come round\|come to\|woken\|waking\|recover\w*\|regain\w*\|awake)\b |
 | EK-01 | emergency phrases (epilepsy) | status epilepticus; seizure not stopping; seizure over 5 minutes; repeated seizures; seizure cluster; not regaining consciousness |
 | EK-02 | emergency phrases (stroke) | face drooping; facial droop; face is drooping; arm weakness; leg weakness; slurred speech; difficulty speaking; trouble speaking; cannot speak; can't speak; cant speak; sudden vision loss; trouble seeing; sudden trouble seeing; worst headache of my life; sudden confusion; one sided weakness; one-sided weakness; weakness on one side; weakness on the left side; weakness on the right side; left side weakness; right side weakness; left-sided weakness; right-sided weakness; sudden weakness; sudden numbness; numbness on one side |
 | EK-03 | emergency phrases (myasthenia_gravis) | trouble breathing; difficulty breathing; myasthenic crisis; can't swallow; cannot swallow |
@@ -194,12 +217,12 @@ sentence says "until now" or "like this". Please check these negation rules as w
 ## Versions this package describes
 | Source file | SHA-256 (first 16) |
 |---|---|
-| `app/services/clinical_rules.py` | `4701ad1394d7dc64` |
+| `app/services/clinical_rules.py` | `00dd0b14730e285a` |
 | `app/services/report_intake.py` | `4f70624c31a319b1` |
-| `app/agents/data_intake.py` | `3de867c528390c5f` |
-| `app/agents/risk.py` | `83e3952acf0cde83` |
-| `app/agents/signal_analysis.py` | `b87399268d072846` |
-| `app/agents/longitudinal.py` | `0368920f4995ab1e` |
+| `app/agents/data_intake.py` | `21c19d41f23cfbef` |
+| `app/agents/risk.py` | `04f3f72afbd1be44` |
+| `app/agents/signal_analysis.py` | `390076667be1b01b` |
+| `app/agents/longitudinal.py` | `a8730696be914766` |
 | `app/agents/diagnostic.py` | `30ba87455026ba30` |
 | `app/agents/personalization.py` | `d77d1f8dddd42a73` |
 | `app/ml/monitoring.py` | `97abde04ec7bf408` |
@@ -207,15 +230,15 @@ sentence says "until now" or "like this". Please check these negation rules as w
 | `data/diseases_curated.json` | `6ea3b1f4aa669ee5` |
 | `app/rag/knowledge_retriever.py` | `bd616c467d576a06` |
 | `app/core/consensus.py` | `60f84bc57bedae0e` |
-| `app/services/output_verification.py` | `0fbefd950096bf4f` |
-| `app/services/gap_recognition.py` | `b59dfcf98ad057be` |
-| `app/services/clinical_text.py` | `8bf34de7e38a0f24` |
+| `app/services/output_verification.py` | `564d1c8f3d4d7aac` |
+| `app/services/gap_recognition.py` | `d0b77fb75c17aeb7` |
+| `app/services/clinical_text.py` | `741e4a5884841cd5` |
 | `app/services/lay_terms.py` | `60f53f3d683213a7` |
-| `app/services/ai_output_verification.py` | `05fc293cb679b6ae` |
-| `app/services/safe_presentation.py` | `930ae30ee280a751` |
+| `app/services/ai_output_verification.py` | `3614a449a12cb5fd` |
+| `app/services/safe_presentation.py` | `4de8c0e495eac055` |
 | `app/core/consent.py` | `098bd49ac2009f2d` |
-| `app/services/ai_recovery.py` | `045da7f7cba6b2d2` |
-| `app/services/ai_synthesis.py` | `802ce0600bcad8d8` |
+| `app/services/ai_recovery.py` | `afb13bdcc60e6cc5` |
+| `app/services/ai_synthesis.py` | `8675987074c654f2` |
 
 ## Sign-off (to be completed by the reviewer, not by software)
 Name: ______  Registration no.: ______  Speciality: ______  Date: ______  Signature: ______

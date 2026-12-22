@@ -3,6 +3,9 @@
 import { readableText } from "@/lib/format";
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
+import ReportSymptomsButton from "@/components/ReportSymptomsButton";
+import RiskBadge from "@/components/RiskBadge";
+import { riskOf } from "@/lib/risk";
 import { EmptyState, PageHeader } from "@/components/ui";
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
@@ -25,7 +28,7 @@ export default function NextStepsPage() {
         <PageHeader title="Next steps" />
         <div className="card">
           <EmptyState icon="diagnostics" title="No assessment yet"
-            action={<Link href={`/patient/${patientId}/assessment`} className="btn btn-primary">Start Symptom Assessment</Link>}>
+            action={<ReportSymptomsButton patientId={patientId} />}>
             Describe the symptoms in the patient&apos;s own words to get candidate conditions, rule-based risk, evidence and next steps.
           </EmptyState>
         </div>
@@ -33,29 +36,30 @@ export default function NextStepsPage() {
     );
   }
 
-  const risk = latestWorkflow.agent_results?.risk_stratification_agent?.raw_payload || {};
+  const risk = riskOf(latestWorkflow);
   const diagnostic = latestWorkflow.agent_results?.neuro_diagnostic_agent?.raw_payload || {};
   const personalization = latestWorkflow.agent_results?.personalization_agent?.raw_payload || {};
   const topCandidate = diagnostic.candidate_conditions?.[0];
-  const bucket = risk.overall_bucket;
 
   return (
     <div className="max-w-3xl space-y-6">
-      <PageHeader title="Next steps" subtitle="General guidance from the last assessment. Not a treatment plan." />
+      <PageHeader title="Next steps" subtitle="General guidance from the last assessment. Not a treatment plan." actions={<RiskBadge risk={risk} />} />
       {latestWorkflow.is_emergency && (
         <div className="rounded-lg border border-neuro-critical bg-neuro-critical/10 px-4 py-4 text-sm text-neuro-critical font-medium">
-          ⚠ This assessment was flagged by the deterministic emergency detector. Seek immediate emergency medical
+          The emergency rules matched what was described. Seek immediate emergency medical
           care now rather than relying on this guidance.
         </div>
       )}
 
       {latestWorkflow.degraded && (
-        <p role="status" className="notice notice-warn">The last analysis was incomplete, so this guidance rests on partial results.</p>
+        <p role="status" className="notice notice-info">The last analysis was incomplete, so this guidance rests on partial results.</p>
       )}
 
       <Section n={1} title="Immediate attention">
-        {latestWorkflow.is_emergency || bucket === "critical"
-          ? "Current findings indicate this warrants urgent evaluation — seek emergency or urgent care."
+        {risk.category === "EMERGENCY"
+          ? "Get emergency care now."
+          : risk.category === "HIGH"
+          ? "The rules put this at HIGH. See a clinician soon, and seek urgent care if any warning sign below appears."
           : "The safety rules did not flag an emergency in the last assessment. That does not rule one out: seek urgent care if any warning sign below appears."}
       </Section>
 

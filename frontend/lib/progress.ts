@@ -13,26 +13,26 @@ export const RUN_STAGES: { id: string; name: string; does: string }[] = [
 const STAGE_TEXT: Record<string, { label: string; badge: string }> = {
   completed: { label: "done", badge: "badge-ok" },
   recovered_terms: { label: "found more", badge: "badge-info" },
-  nothing_found: { label: "nothing found", badge: "badge-warn" },
-  fixed_text: { label: "fixed text used", badge: "badge-warn" },
-  built_in_reader: { label: "built-in reader used", badge: "badge-warn" },
-  skipped_ai_off: { label: "AI is off", badge: "badge-warn" },
-  skipped_opted_out: { label: "AI is off for this patient", badge: "badge-warn" },
-  skipped_no_consent: { label: "no consent, not run", badge: "badge-warn" },
-  skipped_disabled: { label: "switched off", badge: "badge-warn" },
-  skipped_emergency: { label: "fixed text, emergency first", badge: "badge-warn" },
-  skipped_urgent: { label: "skipped, emergency first", badge: "badge-warn" },
-  rejected_unsafe: { label: "refused by the checks", badge: "badge-critical" },
-  rejected_incomplete: { label: "refused by the checks", badge: "badge-critical" },
-  failed_timeout: { label: "timed out", badge: "badge-critical" },
-  unavailable_not_configured: { label: "AI not available", badge: "badge-warn" },
-  not_configured: { label: "AI not available", badge: "badge-warn" },
+  nothing_found: { label: "nothing found", badge: "badge-info" },
+  fixed_text: { label: "fixed text used", badge: "badge-info" },
+  built_in_reader: { label: "built-in reader used", badge: "badge-info" },
+  skipped_ai_off: { label: "AI is off", badge: "badge-info" },
+  skipped_opted_out: { label: "AI is off for this patient", badge: "badge-info" },
+  skipped_no_consent: { label: "no consent, not run", badge: "badge-info" },
+  skipped_disabled: { label: "switched off", badge: "badge-info" },
+  skipped_emergency: { label: "fixed text, emergency first", badge: "badge-info" },
+  skipped_urgent: { label: "skipped, emergency first", badge: "badge-info" },
+  rejected_unsafe: { label: "refused by the checks", badge: "badge-info" },
+  rejected_incomplete: { label: "refused by the checks", badge: "badge-info" },
+  failed_timeout: { label: "not completed", badge: "badge-info" },
+  unavailable_not_configured: { label: "AI not available", badge: "badge-info" },
+  not_configured: { label: "AI not available", badge: "badge-info" },
 };
 
 export function stageStyle(status: string): { label: string; badge: string } {
   if (status === "started") return { label: "working", badge: "badge-info" };
   return STAGE_TEXT[status] ?? (status.startsWith("skipped") || status === "not_permitted"
-    ? { label: "not run", badge: "badge-warn" } : { label: "did not finish", badge: "badge-critical" });
+    ? { label: "not run", badge: "badge-info" } : { label: "not completed", badge: "badge-info" });
 }
 
 export function applyStage(rows: Record<string, string>, e: { event: string; agent?: string; status?: string }): Record<string, string> {

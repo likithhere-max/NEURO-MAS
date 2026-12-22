@@ -46,7 +46,7 @@ from app.services import ai_recovery, clinical_text, output_verification as ov, 
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "ai-verifier-2026-12-22.2"
+PROMPT_VERSION = "ai-verifier-2026-12-23.1"
 CATEGORIES = (
     "missing_symptom", "missing_laterality", "missing_duration", "missing_frequency", "missing_severity",
     "missing_progression", "wrong_current_vs_past", "denied_shown_as_present", "hypothetical_or_family_shown_as_current",
@@ -145,6 +145,8 @@ def build_context(state, deterministic: dict) -> tuple[dict[str, str], dict]:
     """Returns (refs: id -> exact text the model may cite, info about truncation)."""
     refs: dict[str, str] = {}
     info = {"truncated_patient_text": False}
+    # so that an agent whose part is missing is named, and the reviewer knows it was given all of them
+    refs["AGENTS"] = "; ".join(f"{n}: {getattr(r.status, 'value', r.status)}" for n, r in state.agent_results.items())
     text = ov.patient_statements(state)
     if len(text) > MAX_PATIENT_CHARS:
         text, info["truncated_patient_text"] = text[:MAX_PATIENT_CHARS], True
@@ -201,7 +203,11 @@ def build_context(state, deterministic: dict) -> tuple[dict[str, str], dict]:
     risk = state.agent_results.get("risk_stratification_agent")
     rp = (risk.raw_payload if risk else {}) or {}
     if risk:
-        refs["R"] = (f"overall_bucket={rp.get('overall_bucket')}; insufficient_information={rp.get('insufficient_information')}; "
+        shown = getattr(state, "risk", None) or {}
+        refs["R"] = ((f"shown category={shown.get('category')} (without the emergency: {shown.get('rule_category')}; UNASSESSABLE means not enough "
+                      f"information, never low risk); because: {[r.get('text') for r in shown.get('reasons') or []][:5]}; still unknown: "
+                      f"{[m.get('text') for m in shown.get('missing') or []]}; " if shown else "")
+                     + f"overall_bucket={rp.get('overall_bucket')} (band of the measured score alone); insufficient_information={rp.get('insufficient_information')}; "
                      f"heuristic_scores={rp.get('heuristic_scores')}; reported_worsening={rp.get('reported_worsening')}")
     if state.consensus:
         refs["K"] = (f"top={state.consensus.top_hypothesis}; disagreement={state.consensus.disagreement}; "
@@ -327,7 +333,7 @@ def _call_model(prompt: str, *, cancel_event=None, timeout_s: float | None = Non
     s = get_settings()
     return generate_json_with_meta(prompt, ModelVerification, model=s.ai_verifier_model or None,
                                    system_instruction=SYSTEM_INSTRUCTION, require_redaction=True, require_consent=True,
-                                   timeout_s=timeout_s, cancel_event=cancel_event, transient_retries=1)
+                                   timeout_s=timeout_s, cancel_event=cancel_event, transient_retries=5)
 
 
 def _layer(status: str, **kw) -> dict:

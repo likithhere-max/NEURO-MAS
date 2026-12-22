@@ -4,23 +4,25 @@
 // processing is on and allowed for this patient). Each says what actually happened. Nothing here is green unless the checks passed, and the AI
 // line never says "checked by AI" unless the model ran and its answer passed validation.
 
+import { REVIEW_BADGE, reviewState } from "@/lib/review";
+
 const AI_TEXT: Record<string, string> = {
   completed: "AI review completed. Its findings were checked against the patient's words.",
-  skipped_no_consent: "AI review not run: this patient has not consented to external AI processing.",
-  skipped_consent_revoked: "AI review not run: consent was withdrawn during the assessment, so nothing was sent.",
+  skipped_no_consent: "This patient has not consented to external AI processing, so nothing was sent.",
+  skipped_consent_revoked: "Consent was withdrawn during the assessment, so nothing was sent.",
   skipped_disabled: "AI review is switched off.",
-  skipped_ai_off: "AI review not run: AI processing is switched off on this server.",
-  skipped_opted_out: "AI review not run: AI processing is turned off for this patient.",
-  unavailable_not_configured: "AI review unavailable: no model is configured.",
-  failed_timeout: "AI review did not finish (timed out).",
-  failed_malformed: "AI review did not finish (its answer failed validation).",
-  failed_model_error: "AI review did not finish (the model service failed).",
-  failed_privacy: "AI review not run: the privacy check failed, so nothing was sent.",
-  blocked_by_policy: "AI review not run: blocked by the privacy policy.",
+  skipped_ai_off: "AI processing is switched off on this server.",
+  skipped_opted_out: "AI processing is turned off for this patient.",
+  unavailable_not_configured: "No AI service is set up on this server.",
+  failed_timeout: "The AI service timed out.",
+  failed_malformed: "The AI service gave an answer that could not be used.",
+  failed_model_error: "The AI service was busy or failed.",
+  failed_privacy: "The privacy check failed, so nothing was sent.",
+  blocked_by_policy: "The privacy rules did not allow it, so nothing was sent.",
 };
 
 export function aiStatusText(status?: string): string {
-  return (status && AI_TEXT[status]) || "AI review: no record.";
+  return (status && AI_TEXT[status]) || "There is no record of an AI review.";
 }
 
 export default function VerificationNotice({ verification }: { verification: any }) {
@@ -32,7 +34,8 @@ export default function VerificationNotice({ verification }: { verification: any
   const aiFindings: any[] = ai?.findings ?? [];
   const corrections: any[] = verification?.proposed_corrections ?? [];
 
-  const tone = outcome === "PASS" && aiStatus === "completed" ? "" : outcome === "BLOCKED" ? "notice-critical" : "notice-warn";
+  const tone = outcome === "PASS" && aiStatus === "completed" ? "" : outcome === "BLOCKED" ? "notice-critical" : "notice-info";
+  const state = reviewState(verification);
   const headline =
     outcome === "NOT_RUN" ? "This result has not been checked by the automated rules."
     : outcome === "NOT_COMPLETED" ? "Verification is incomplete. A clinician must review this result before anything is acted on."
@@ -47,8 +50,8 @@ export default function VerificationNotice({ verification }: { verification: any
     <div className={tone ? `notice ${tone}` : "text-xs text-neuro-muted"} role={outcome === "BLOCKED" || outcome === "NOT_COMPLETED" ? "alert" : "status"}>
       <p className="font-medium">{headline}</p>
       <ul className="mt-1 text-xs space-y-0.5">
-        <li>Rule checks: {det === "NOT_RUN" ? "not run" : det === "NOT_COMPLETED" ? "did not finish" : `completed (${det.replace(/_/g, " ").toLowerCase()})`}</li>
-        <li>{aiStatusText(aiStatus)}</li>
+        <li>Rule checks: {det === "NOT_RUN" ? "not run" : det === "NOT_COMPLETED" ? "not completed" : `completed (${det.replace(/_/g, " ").toLowerCase()})`}</li>
+        <li>Independent AI review: <span className={`badge ${REVIEW_BADGE[state]}`}>{state}</span> {aiStatusText(aiStatus)}</li>
       </ul>
       {checks.length > 0 && (
         <ul className="mt-1 list-disc pl-5 text-xs">

@@ -157,7 +157,7 @@ def test_failed_review_withholds_text_in_the_answer_and_in_the_database(w, verif
     w.g.reset(verifier)
     b = assess(w)
     wid, v = b["workflow"]["workflow_id"], b["workflow"]["verification"]
-    assert w.g.kinds().count("verifier") <= (2 if verifier == "error" else 1) and "explanation" not in w.g.kinds() and "summary" in w.g.kinds()       # summaries were written; one review request
+    assert w.g.kinds().count("verifier") <= (6 if verifier == "error" else 1) and "explanation" not in w.g.kinds() and "summary" in w.g.kinds()       # summaries were written; an overloaded service is asked again (also the backup models) inside the time limit, nothing else is
     assert v["ai"]["status"] == status and v["presentation"]["kind"] == "fixed_template" and v["model_text_withheld"]
     assert MARK not in json.dumps(b) and MARK not in stored(w, wid)
     assert MARK not in w.api.get(f"/workflows/{wid}", headers=w.h["doc"]).text

@@ -12,7 +12,7 @@ itself is completely unmodified by this feature.
 """
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -60,8 +60,18 @@ class ExtractedSymptomProfile(BaseModel):
     )
 
 
+class QuickCheck(BaseModel):
+    """Optional yes/no answers about the four things the risk rules look for. Left out = not sure (never read as "no")."""
+    worse: Optional[Literal["yes", "no"]] = None
+    shaking: Optional[Literal["yes", "no"]] = None
+    walking: Optional[Literal["yes", "no"]] = None
+    fits: Optional[Literal["yes", "no"]] = None
+
+
 class SymptomAssessmentIn(BaseModel):
+    # Only what is reported NOW. Earlier reports are separate records; the server reads them itself.
     free_text: str = Field(max_length=20_000)
+    quick_check: Optional[QuickCheck] = None
     # Optional structured follow-up answers from the guided questions in the
     # UI (section 18 of the brief) -- merged into the extraction prompt as
     # additional, explicitly-labeled patient-provided context, never treated

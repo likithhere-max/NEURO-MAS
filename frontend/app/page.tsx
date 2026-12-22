@@ -7,8 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, loadSession } from "@/lib/api";
 import { friendlyMessage } from "@/lib/errors";
-import { metricLabel, shortNumber, readableText } from "@/lib/format";
-import { Chart } from "@/components/MonitoringPanel";
+import { readableText } from "@/lib/format";
+import SavedAssessments from "@/components/SavedAssessments";
 import BrainIllustration from "@/components/BrainIllustration";
 import Icon, { type IconName } from "@/components/icons";
 import { CardHeader, EmptyState, ErrorState, Loading, PageHeader, Stat } from "@/components/ui";
@@ -19,14 +19,14 @@ function PatientFocus({ patients, alerts, isPatient }: { patients: any[]; alerts
   const [id, setId] = useState("");
   const selected = patients.find((p) => p.id === id)
     ?? patients.find((p) => alerts?.some((a) => a.patient_id === p.id)) ?? patients[0];
-  const [monitoring, setMonitoring] = useState<Load<any>>({});
+  const [history, setHistory] = useState<Load<any[]>>({});
   const [reports, setReports] = useState<Load<any[]>>({});
 
   const load = useCallback((pid: string, live: () => boolean) => {
-    setMonitoring({});
+    setHistory({});
     setReports({});
-    api.getMonitoring(pid).then((d: any) => live() && setMonitoring({ data: d }))
-      .catch((e: any) => live() && setMonitoring({ error: friendlyMessage(e.message) }));
+    api.getSymptomAssessmentHistory(pid).then((d: any) => live() && setHistory({ data: Array.isArray(d) ? d : [] }))
+      .catch((e: any) => live() && setHistory({ error: friendlyMessage(e.message) }));
     api.listReports(pid).then((d: any) => live() && setReports({ data: Array.isArray(d) ? d : [] }))
       .catch((e: any) => live() && setReports({ error: friendlyMessage(e.message) }));
   }, []);
@@ -37,11 +37,10 @@ function PatientFocus({ patients, alerts, isPatient }: { patients: any[]; alerts
     return () => { live = false; };
   }, [selected.id, load]);
 
-  const series = monitoring.data?.series?.[0];
   const actions: [string, string, IconName][] = [
     ...(isPatient ? [] : [["Add patient", "/patients?new=1", "plus"] as [string, string, IconName]]),
     ["Upload report", `/patient/${selected.id}/reports`, "upload"],
-    ["Assess symptoms", `/patient/${selected.id}/assessment`, "diagnostics"],
+    ["Report new symptoms", `/patient/${selected.id}/assessment`, "diagnostics"],
     ["Review alerts", "/notifications", "bell"],
     ["Open AI chat", `/patient/${selected.id}/chat`, "assistant"],
   ];
@@ -57,22 +56,13 @@ function PatientFocus({ patients, alerts, isPatient }: { patients: any[]; alerts
       </div>
 
       <div className="space-y-4">
-        <section className="card" aria-label="Longitudinal observations">
-          <CardHeader title="Longitudinal observations" sub={series ? `${metricLabel(series.metric)} · ${series.points.length} readings` : selected.full_name}
-            action={<Link href={`/patient/${selected.id}/longitudinal`} className="link text-xs">All trends</Link>} />
-          {monitoring.error ? <ErrorState message={`Monitoring could not be loaded. ${monitoring.error}`} />
-            : !monitoring.data ? <Loading />
-            : !series ? <EmptyState icon="monitoring" title="No readings yet">Add a reading or a motor test to start a trend.</EmptyState>
-            : (
-              <>
-                <Chart s={series} />
-                <p className="mt-2 text-xs text-neuro-muted">
-                  Purple: readings. Dotted: own baseline. Amber: straight-line trend. Red dot: a change was detected.{" "}
-                  Latest {shortNumber(series.points[series.points.length - 1].value)} on {String(series.points[series.points.length - 1].at).slice(0, 10)}.
-                  {series.recency?.overdue && <span className="text-neuro-warn"> No new reading for {series.recency.days_since_last} days.</span>}
-                </p>
-              </>
-            )}
+        <section className="card" aria-label="Latest assessments">
+          <CardHeader title="Latest assessments" sub={selected.full_name}
+            action={<Link href={`/patient/${selected.id}/history`} className="link text-xs">All saved</Link>} />
+          {history.error ? <ErrorState message={`Assessments could not be loaded. ${history.error}`} />
+            : !history.data ? <Loading />
+            : !history.data.length ? <EmptyState icon="diagnostics" title="No assessments yet">Report symptoms to get the first result.</EmptyState>
+            : <SavedAssessments patientId={selected.id} assessments={history.data} limit={3} />}
         </section>
 
         <section className="card" aria-label="Saved reports">
@@ -163,7 +153,7 @@ export default function DashboardPage() {
               <div className="card">
                 <EmptyState icon="patients" title="No patients yet"
                   action={<Link href="/patients?new=1" className="btn btn-primary">Add patient</Link>}>
-                  Add a patient to start recording symptoms, reports and readings.
+                  Add a patient to start recording symptoms and reports.
                 </EmptyState>
               </div>
             ) : <PatientFocus patients={patients.data} alerts={alerts.data} isPatient={isPatient} />}

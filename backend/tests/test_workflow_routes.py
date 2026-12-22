@@ -26,6 +26,7 @@ class FakeQuery:
     def delete(self): self.op = "delete"; return self
     def limit(self, *a, **k): return self
     def eq(self, c, v): self.filters.append((c, v)); return self
+    def in_(self, c, values): self.any_of = [*getattr(self, "any_of", []), (c, list(values))]; return self
     def order(self, *a, **k): return self
     def execute(self):
         if self.op == "insert":
@@ -35,7 +36,8 @@ class FakeQuery:
             stored = [{"id": r.get("id", f"{self.name}-{len(self.db.setdefault(self.name, []))+i}"), **copy.deepcopy(r)} for i, r in enumerate(rows)]
             self.db.setdefault(self.name, []).extend(stored)
             return _Res(stored)
-        rows = [r for r in self.db.get(self.name, []) if all(r.get(c) == v for c, v in self.filters)]
+        rows = [r for r in self.db.get(self.name, []) if all(r.get(c) == v for c, v in self.filters)
+                and all(r.get(c) in values for c, values in getattr(self, "any_of", []))]
         if self.op == "update":
             if self.name in self.fail:
                 raise RuntimeError(f"simulated DB failure on {self.name}")

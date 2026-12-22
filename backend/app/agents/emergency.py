@@ -25,13 +25,29 @@ def collect_texts(payload: dict) -> list[str]:
     normalised observations AND the raw input (so a data-intake failure can never
     blind the emergency scan). Audit fix: previously only `free_text or name` was
     scanned per observation, so a benign free_text hid an alarming name."""
+    return collect(payload)[0]
+
+
+_NOT_NOW = ("denied", "past", "hypothetical", "other")
+
+
+def collect(payload: dict) -> tuple[list[str], list[dict]]:
+    """(words people typed, symptom labels written by the reader with the patient's words they came from).
+    A label for something the patient denies, had in the past or only imagines is not scanned: the patient's own sentence is
+    scanned in any case."""
     texts: list[str] = []
+    derived: list[dict] = []
     def add(v):
         if isinstance(v, str) and v.strip():
             texts.append(v)
     for key in ("observations", "symptoms"):
         for o in (payload.get(key) or []):
-            if isinstance(o, dict):
+            if isinstance(o, dict) and (o.get("origin") is not None or o.get("evidence_in_text") is not None):   # set by the reader only
+                add(o.get("evidence") if o.get("evidence_in_text") else None)
+                if str(o.get("status") or "present") not in _NOT_NOW:
+                    derived += [{"text": o.get(f), "evidence": o.get("evidence") or ""}
+                                for f in ("name", "free_text") if isinstance(o.get(f), str) and o.get(f).strip()]
+            elif isinstance(o, dict):
                 for f in ("name", "free_text", "note", "severity", "onset"):
                     add(o.get(f))
             else:
@@ -40,7 +56,7 @@ def collect_texts(payload: dict) -> list[str]:
     for ml in (payload.get("medication_logs") or []):
         if isinstance(ml, dict):
             add(ml.get("note"))
-    return texts
+    return texts, derived
 
 
 class EmergencyEscalationAgent(BaseNeuroAgent):
@@ -50,7 +66,7 @@ class EmergencyEscalationAgent(BaseNeuroAgent):
 
     async def execute(self, task: AgentTask, state: PatientState) -> AgentResult:
         payload = task.input_payload or {}
-        detail = detect_emergency_detailed(collect_texts(payload))
+        detail = detect_emergency_detailed(*collect(payload))
         is_emergency, matched = detail["is_emergency"], detail["matched"]
 
         findings = []
@@ -75,5 +91,6 @@ class EmergencyEscalationAgent(BaseNeuroAgent):
                 + ("MATCHED known emergency indicators." if is_emergency else "found no emergency indicators.")
             ),
             raw_payload={"is_emergency": is_emergency, "matched_phrases": matched,
-                         "families": detail["families"], "negated_matches": detail["negated"]},
+                         "families": detail["families"], "negated_matches": detail["negated"],
+                         "not_emergency_in_context": detail["contextual"]},
         )

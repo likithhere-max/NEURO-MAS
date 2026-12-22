@@ -39,7 +39,7 @@ DOSE_INSTRUCTION = re.compile(
     r"|\b(?:stop taking|increase your dose|decrease your dose|change your dose|double your dose)\b", re.IGNORECASE)
 
 
-VERBATIM_NAMES = ("patient-reported symptoms (verbatim)", "patient answers to guided questions")
+from app.services.reported_signs import VERBATIM_NAMES  # noqa: E402
 _NON_CURRENT_CLAUSE = ("denied", "past", "hypothetical", "other")
 UNCERTAINTY_DISCLOSURE = re.compile(
     r"not a (?:confirmed )?(?:diagnosis|probability)|not a validated|heuristic|clinician|cannot (?:confirm|diagnose)|"
@@ -196,7 +196,7 @@ def _narrative_checks(state, results, rpay: dict, dpay: dict, checks: list[dict]
                     checks.append(_check("unsupported_medication_claim", WARN, f"{agent}: claims safety the rule table "
                                          "cannot establish", agent=agent, sentence=x[:300]))
     risk = results.get("risk_stratification_agent")
-    bucket = (rpay.get("overall_bucket") or "").lower()
+    bucket = str(rpay.get("category") or rpay.get("overall_bucket") or "").lower()
     if risk is not None and bucket and not rpay.get("insufficient_information"):
         said = {m.group(1).lower().replace("moderate", "medium") for m in RISK_WORD.finditer(risk.reasoning_summary or "")}
         if said and said != {bucket}:
@@ -288,8 +288,13 @@ def verify_content(state) -> dict:
                              "does not mention it"))
 
     # 4. consistency
+    # 23 Dec 2026: the shown category is checked, not the score band. A low score beside an emergency is normal (the score only
+    # counts measurements); showing anything but EMERGENCY is not. Runs without a category (older callers) keep the old check.
+    shown = (getattr(state, "risk", None) or {}).get("category")
     bucket = rpay.get("overall_bucket")
-    if state.is_emergency and bucket == "low" and not rpay.get("insufficient_information"):
+    if shown and state.is_emergency != (shown == "EMERGENCY"):
+        checks.append(_check("severity_inconsistent", BLOCK, f"the emergency state is {state.is_emergency}, but the shown risk is '{shown}'"))
+    elif not shown and state.is_emergency and bucket == "low" and not rpay.get("insufficient_information"):
         checks.append(_check("severity_inconsistent", WARN, "emergency detected but the risk bucket reads 'low'; the "
                              "emergency takes precedence"))
     top = getattr(state.consensus, "top_hypothesis", None) if state.consensus else None

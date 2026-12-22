@@ -15,7 +15,7 @@ const router = { push: vi.fn(), replace: vi.fn() };
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
   usePathname: () => pathname,
-  useSearchParams: () => new URLSearchParams("open=monitoring"),
+  useSearchParams: () => new URLSearchParams("open=records"),
 }));
 
 const down = new Error("503 Service Unavailable: {}");
@@ -73,13 +73,13 @@ describe("expired session", () => {
 describe("navigation", () => {
   it("asks which patient before opening a patient section", () => {
     render(<NavBar role="clinician" />);
-    expect(screen.getByRole("link", { name: "Monitoring" })).toHaveAttribute("href", "/patients?open=monitoring");
+    expect(screen.getByRole("link", { name: "Diagnostics" })).toHaveAttribute("href", "/patients?open=diagnostics");
   });
   it("stays with the open patient and marks the current section", () => {
-    pathname = "/patient/p9/longitudinal";
+    pathname = "/patient/p9/risk";
     render(<NavBar role="clinician" />);
-    const link = screen.getByRole("link", { name: "Monitoring" });
-    expect(link).toHaveAttribute("href", "/patient/p9/longitudinal");
+    const link = screen.getByRole("link", { name: "Diagnostics" });
+    expect(link).toHaveAttribute("href", "/patient/p9/analysis");
     expect(link).toHaveAttribute("aria-current", "page");
   });
   it("offers patient groups to clinicians only, matching the server rule", () => {
@@ -113,7 +113,7 @@ describe("patient directory", () => {
     const create = vi.spyOn(api, "createPatient").mockResolvedValue({ id: "p2" });
     vi.spyOn(api, "addCondition").mockRejectedValue(down);
     render(<PatientsPage />);
-    expect(await screen.findByRole("link", { name: "Open Test Person A" })).toHaveAttribute("href", "/patient/p1/longitudinal");
+    expect(await screen.findByRole("link", { name: "Open Test Person A" })).toHaveAttribute("href", "/patient/p1/reports");
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "New Person" } });
     fireEvent.change(screen.getByLabelText("Known condition (optional)"), { target: { value: "d1" } });
     const button = screen.getByRole("button", { name: "Create patient" });

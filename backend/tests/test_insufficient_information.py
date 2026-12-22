@@ -15,8 +15,13 @@ def _run(text):
         patient_state=PatientState(patient_id="p")))
 
 
-@pytest.mark.parametrize("text", ["asdf qwerty zzz", "things have been a bit off with dad lately",
-                                  "my cup keeps rattling on the saucer"])
+def test_an_odd_way_to_say_shaking_is_considered():
+    """Until 23 Dec 2026 the rules ignored it ("not enough information"); now the reported shaking is its reason."""
+    st = _run("my cup keeps rattling on the saucer")
+    assert st.risk["category"] == "MEDIUM" and "shaking" in st.risk["reasons"][0]["text"]
+
+
+@pytest.mark.parametrize("text", ["asdf qwerty zzz", "things have been a bit off with dad lately"])
 def test_unreadable_text_is_not_reported_as_low_risk(text):
     risk = _run(text).agent_results["risk_stratification_agent"]
     assert risk.raw_payload["insufficient_information"] is True

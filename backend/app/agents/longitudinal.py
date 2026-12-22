@@ -26,7 +26,7 @@ import asyncio
 from pydantic import BaseModel
 
 from app.agents.base import BaseNeuroAgent
-from app.services import synthetic_research
+from app.services import symptom_history, synthetic_research
 from app.core.config import get_settings
 from app.ai.gemini_service import GeminiServiceError, generate_structured
 from app.core.metric_semantics import classify_change
@@ -126,8 +126,36 @@ class LongitudinalAgent(BaseNeuroAgent):
         baseline and trend rules below do not see it. None when the channel is off."""
         return synthetic_research.signal("series", series=state.metric_series)
 
+    @staticmethod
+    def _history_findings(history: dict | None) -> list[AgentFinding]:
+        if not history or not history["comparable"]:
+            return []
+        out = [AgentFinding(label="compared_with_last_report", detail=symptom_history.summary(history), severity="info")]
+        if history["earlier_emergency_at"]:
+            out.append(AgentFinding(label="earlier_report_was_an_emergency", severity="medium",
+                                    detail=f"An earlier report ({str(history['earlier_emergency_at'])[:16].replace('T', ' ')} UTC) was flagged as "
+                                           "a possible emergency. This report does not cancel it."))
+        return out
+
     async def execute(self, task: AgentTask, state: PatientState) -> AgentResult:
         trends = state.longitudinal_trends or []
+        # The saved symptom descriptions are compared first: no hand-entered number is needed for that.
+        payload = task.input_payload or {}
+        history = symptom_history.compare([o for o in payload.get("observations") or [] if isinstance(o, dict)],
+                                          payload.get("previous_assessments") or [])
+        history_findings = self._history_findings(history)
+        if not trends and history:
+            text = symptom_history.summary(history)
+            return AgentResult(
+                agent_name=self.name, task_id=task.task_id,
+                status=AgentStatus.COMPLETED if history["comparable"] else AgentStatus.INSUFFICIENT_DATA,
+                findings=history_findings, confidence=0.0,
+                warnings=["no_measured_readings_so_no_trend_was_calculated"], reasoning_summary=text
+                + " No measured readings exist, so no trend was calculated.",
+                requires_human_review=bool(history["earlier_emergency_at"]),
+                recommended_next_agents=["risk_stratification_agent", "personalization_agent"],
+                raw_payload={"trend_summary": [], "symptom_history": history, "narrative_source": "template_fallback",
+                             "template_summary": text})
         if not trends:
             return AgentResult(
                 agent_name=self.name,
@@ -140,7 +168,7 @@ class LongitudinalAgent(BaseNeuroAgent):
                 raw_payload={"trend_summary": []},
             )
 
-        findings = []
+        findings = list(history_findings)
         deteriorating, improving, stable, unclassified = [], [], [], []
         personal_anomalies = []
         insufficient: list[str] = []
@@ -216,7 +244,7 @@ class LongitudinalAgent(BaseNeuroAgent):
 
         # Not a probability: share of tracked metrics that could be evaluated (coverage).
         evaluable = sum(1 for t in trends if (t.baseline_value is not None and t.current_value is not None) or t.is_personal_anomaly or t.anomaly_method == 'z_score')
-        confidence = round(evaluable / len(trends), 2) if findings else 0.0
+        confidence = round(evaluable / len(trends), 2) if len(findings) > len(history_findings) else 0.0
         names = lambda xs: ", ".join(xs) or "none"       # the screens replace metric keys with display names
         template_summary = (
             f"Compared {len(trends)} tracked metric(s) to patient baseline. "
@@ -225,6 +253,9 @@ class LongitudinalAgent(BaseNeuroAgent):
             + (f" Changed but not classifiable (unregistered metric polarity or zero baseline; clinician review needed): {names(unclassified)}." if unclassified else "")
             + (f" Personal statistical anomalies detected in: {names(personal_anomalies)}." if personal_anomalies else "")
         )
+
+        if history:
+            template_summary += " " + symptom_history.summary(history)
 
         warnings = ["confidence_is_metric_coverage_not_probability"]
         if insufficient:
@@ -262,5 +293,6 @@ class LongitudinalAgent(BaseNeuroAgent):
                 "insufficient_history_metrics": insufficient,
                 "anomaly_reports": {t.metric: t.anomaly_report for t in trends if t.anomaly_report},
                 "narrative_source": narrative_source, "template_summary": template_summary,
+                "symptom_history": history,
             },
         )

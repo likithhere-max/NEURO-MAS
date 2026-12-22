@@ -27,7 +27,7 @@ from app.core import privacy
 from app.core.actions import ProposedAction, build_action
 from app.core.config import get_settings
 from app.core.consensus import ConsensusOutcome, compute_evidence_consensus
-from app.services import ai_output_verification, ai_recovery, ai_synthesis, output_verification, safe_presentation
+from app.services import ai_output_verification, ai_recovery, ai_synthesis, output_verification, risk_classification, safe_presentation
 from app.core.messaging import AgentMessage, MessageType, Priority
 from app.schemas.agent import CONFIDENCE_KIND, AgentResult, AgentStatus, AgentTask
 from app.schemas.patient_state import PatientState
@@ -56,6 +56,7 @@ class WorkflowState:
     degraded: bool = False
     deadline_exceeded: bool = False
     emergency_screen: dict[str, Any] = field(default_factory=dict)
+    risk: dict[str, Any] = field(default_factory=dict)             # the one category every screen shows (risk_classification)
     verification: dict[str, Any] = field(default_factory=dict)     # output_verification (research 2026-12-22)
 
 
@@ -217,9 +218,9 @@ async def _run_workflow(
     # before any agent/LLM call and does not depend on data_intake or the
     # emergency agent succeeding. Fail-CLOSED: if the scan itself errors we
     # treat the case as a possible emergency (over-triage beats a missed stroke).
-    from app.agents.emergency import collect_texts
+    from app.agents.emergency import collect
     try:
-        prescan = detect_emergency_detailed(collect_texts(input_payload or {}))
+        prescan = detect_emergency_detailed(*collect(input_payload or {}))
         state.emergency_screen = {"source": "prescan", **prescan}
         if prescan["is_emergency"]:
             state.is_emergency = True
@@ -254,6 +255,12 @@ async def _run_workflow(
                 requires_response=True,
             ))
             _log(state, "emergency_detected", emergency_result.raw_payload)
+
+    # --- One risk category for every screen: the emergency first, then the rules. No score is changed here. ---------------
+    risk_result = state.agent_results.get("risk_stratification_agent")
+    state.risk = risk_classification.classify(state.is_emergency, risk_result.raw_payload if risk_result else None,
+                                              bool(risk_result) and str(getattr(risk_result.status, "value", risk_result.status)) == "completed")
+    _log(state, "risk_classified", {"category": state.risk["category"], "rule_category": state.risk["rule_category"]})
 
     # --- Consensus over TYPED, hypothesis-specific evidence ---------------------------------------
     # Only agents that attach HypothesisEvidence take part; patient-level agents (signal, longitudinal, risk,

@@ -4,7 +4,6 @@
 // Nothing is stored by the "read" step.
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
 import { api } from "@/lib/api";
 import { parseApiError, friendlyMessage } from "@/lib/errors";
@@ -111,7 +110,7 @@ export default function ReportsPage() {
         {error && <p role="alert" className="text-sm text-neuro-critical mt-2">{error}</p>}
         {done && (
           <p className="text-sm text-neuro-ok mt-2">
-            {done} <Link className="underline" href={`/patient/${patientId}/longitudinal`}>See trends</Link>
+            {done}
           </p>
         )}
       </div>

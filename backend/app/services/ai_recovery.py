@@ -76,7 +76,7 @@ def _call_model(clauses: list[str], terms: list[str], *, cancel_event=None, time
     prompt = ("<data>\npatient sentences:\n" + "\n".join("- " + esc(c) for c in clauses[:20]) + "\nsymptom terms:\n"
               + "\n".join("- " + esc(t) for t in terms) + "\n</data>")
     return generate_json_with_meta(prompt, RecoveryOut, system_instruction=SYSTEM_INSTRUCTION, require_redaction=True,
-                                   require_consent=True, timeout_s=timeout_s, cancel_event=cancel_event, transient_retries=1)
+                                   require_consent=True, timeout_s=timeout_s, cancel_event=cancel_event, transient_retries=4)
 
 
 async def recover_retrieval(text: str, *, urgent: bool) -> dict:

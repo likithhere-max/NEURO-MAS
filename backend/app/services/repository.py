@@ -16,7 +16,7 @@ from app.core import consent
 from app.core.metric_semantics import classify_change
 from app.ml.longitudinal import analyze_series
 from app.orchestrator.orchestrator import WorkflowState
-from app.services import safe_presentation
+from app.services import risk_classification, safe_presentation
 from app.schemas.patient_state import (
     AdherenceState,
     BehavioralState,
@@ -185,6 +185,7 @@ def build_persist_payload(state: WorkflowState) -> dict:
             "deadline_exceeded": getattr(state, "deadline_exceeded", False),
             "emergency_screen": getattr(state, "emergency_screen", {}),
             "verification": getattr(state, "verification", {}),
+            "risk": getattr(state, "risk", None) or None,
         },
     }
     events = [
@@ -387,8 +388,9 @@ def build_case_context(client: Client, patient_id: str, patient: dict | None = N
         "diagnostic_red_flags": diagnostic.get("red_flags", []),
         "diagnostic_missing_information": diagnostic.get("missing_information", []),
         "risk_scores": risk.get("heuristic_scores", {}),
-        "risk_overall_bucket": "not assessed (not enough information)" if risk.get("insufficient_information")
-                               else risk.get("overall_bucket"),
+        "risk": (classified := risk_classification.stored(wf, risk)),
+        "risk_overall_bucket": "not assessed (not enough information)" if classified["category"] == "UNASSESSABLE"
+                               else classified["category"].lower(),
         "evidence_citations": [
             {"condition": c.get("disease"), "source_url": c.get("source_url")}
             for c in knowledge.get("citations", [])
@@ -414,3 +416,61 @@ def consent_probe(client, patient_id: str):
         rows = client.table("patients").select(consent.CONSENT_COLUMNS).eq("id", patient_id).limit(1).execute().data or []
         return bool(rows) and consent.processing_allowed(rows[0])
     return probe
+
+
+
+def risk_of(workflows: list[dict], client: Client) -> dict[str, dict]:
+    """workflow id -> the one risk category (stored with the run, or worked out from what an older run stored)."""
+    out = {w["id"]: risk_classification.stored(w, None) for w in workflows if ((w.get("result_json") or {}).get("risk") or {}).get("category")}
+    old = [w for w in workflows if w["id"] not in out]
+    if old:
+        rows = client.table("agent_event_log").select("workflow_id,status,result_json").eq(
+            "agent_name", "risk_stratification_agent").in_("workflow_id", [w["id"] for w in old]).execute().data or []
+        by_id = {r["workflow_id"]: r for r in rows}
+        for w in old:
+            r = by_id.get(w["id"]) or {}
+            out[w["id"]] = risk_classification.stored(w, (r.get("result_json") or {}).get("raw_payload"), r.get("status") or "completed")
+    return out
+
+
+_JOIN = "\n\nUpdate: "
+
+
+def reported_text(row: dict, older: list[dict]) -> str:
+    """Only what was typed in that entry. Until 23 Dec 2026 the screen sent every earlier description again in front of the new
+    one; the stored text is left exactly as it is, and the repeated part is only left out when shown."""
+    text = str(row.get("free_text") or "")
+    for prev in older:                               # newest first
+        before = str(prev.get("free_text") or "")
+        if before and text.startswith(before + _JOIN):
+            return text[len(before) + len(_JOIN):].strip()
+    return text
+
+
+def assessment_history(client: Client, patient_id: str, limit: int | None = None) -> list[dict]:
+    """Every saved assessment as its own record, newest first, with its own time, text, symptoms, risk and check result."""
+    q = client.table("symptom_assessments").select("*").eq("patient_id", patient_id).order("created_at", desc=True)
+    rows = q.execute().data or []
+    ids = [r["workflow_id"] for r in rows if r.get("workflow_id")]
+    workflows = client.table("workflows").select("*").in_("id", ids).execute().data or [] if ids else []
+    by_id = {w["id"]: w for w in workflows}
+    risk = risk_of(workflows, client) if workflows else {}
+    out = []
+    for i, r in enumerate(rows):
+        w = by_id.get(r.get("workflow_id")) or {}
+        check = (w.get("result_json") or {}).get("verification") or {}
+        out.append({**r, "number": len(rows) - i, "follow_up": i < len(rows) - 1,
+                    "reported_text": reported_text(r, rows[i + 1:]),
+                    "is_emergency": w.get("is_emergency"), "risk": risk.get(r.get("workflow_id")),
+                    "verification_outcome": check.get("outcome") or "NOT_RUN",
+                    "ai_review_status": (check.get("ai") or {}).get("status")})
+    return out[:limit] if limit else out
+
+
+def previous_assessments(client: Client, patient_id: str, limit: int = 5) -> list[dict]:
+    """What the Monitoring Agent compares a new report with (symptom names and times only, no free text)."""
+    return [{"assessed_at": r.get("created_at"), "is_emergency": r.get("is_emergency"),
+             "category": (r.get("risk") or {}).get("category"),
+             "symptoms": [{k: s.get(k) for k in ("name", "status", "frequency", "progression", "severity")}
+                          for s in ((r.get("extracted_json") or {}).get("symptoms") or [])]}
+            for r in assessment_history(client, patient_id, limit)]

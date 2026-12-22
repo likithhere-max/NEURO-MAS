@@ -66,13 +66,15 @@ describe("assessment summary", () => {
         medication_safety_agent: { status: "completed", findings: [{ label: "interaction:a+b", severity: "medium", detail: "A reduces B." }] },
         risk_stratification_agent: { status: "completed", raw_payload: { overall_bucket: "high" } },
       },
+      risk: { category: "HIGH", rule_category: "HIGH", scores: { fall_risk: 0.65 }, statement: "The rules found strong warning points." },
       proposed_actions: [{ action_id: "1", action_type: "monitoring_request", status: "pending_approval" }],
     }} />);
     // a result stored before 22 Dec 2026 carries only the older scaled score, shown under its own name
     expect(screen.getByText("older match score 0.31")).toBeTruthy();
     expect(screen.getByText(/already on this record/)).toBeTruthy();
     expect(screen.getByText("A reduces B.")).toBeTruthy();
-    expect(screen.getByText("Risk level: high")).toBeTruthy();
+    expect(screen.getByText("HIGH")).toBeTruthy();
+    expect(screen.getByText("The rules found strong warning points.")).toBeTruthy();
     expect(screen.getByText("awaiting clinician approval")).toBeTruthy();
     expect(document.body.textContent).not.toContain("%");
   });

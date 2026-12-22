@@ -1,6 +1,7 @@
 "use client";
 
-// Patient sections, grouped so twelve pages do not sit in one long row.
+// Patient sections, grouped so the pages do not sit in one long row. The symptom form has no tab: it is opened with the
+// "Report New Symptoms" button and belongs to the overview.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,9 +9,7 @@ import { usePathname } from "next/navigation";
 export const GROUPS: { label: string; pages: [string, string][] }[] = [
   { label: "Overview", pages: [["", "Summary"], ["/profile", "Profile and access"]] },
   { label: "Records", pages: [["/history", "History"], ["/reports", "Reports"]] },
-  { label: "Assess", pages: [["/assessment", "Symptoms"], ["/tests", "Motor and voice"]] },
   { label: "Results", pages: [["/analysis", "Analysis"], ["/risk", "Risk"], ["/evidence", "Evidence"], ["/next-steps", "Next steps"]] },
-  { label: "Monitoring", pages: [["/longitudinal", "Trends"]] },
   { label: "Medications", pages: [["/medications", "Medications"]] },
   { label: "AI assistant", pages: [["/chat", "Chat"]] },
 ];

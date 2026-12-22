@@ -26,6 +26,7 @@ from app.schemas.api import (
 )
 from app.services import safe_presentation
 from app.services.auth import get_current_user
+from app.services.repository import risk_of
 
 router = APIRouter(prefix="/patients", tags=["patients"])
 
@@ -473,7 +474,10 @@ def get_risk(patient_id: str, user: dict = Depends(get_current_user)):
     )
     if not result.data:
         return {"message": "no risk assessment yet for this patient"}
-    return result.data[0]["result_json"].get("raw_payload", {})
+    row = result.data[0]
+    wf = client.table("workflows").select("*").eq("id", row["workflow_id"]).execute().data if row.get("workflow_id") else []
+    raw = row["result_json"].get("raw_payload", {})
+    return {**raw, "risk": risk_of(wf, client)[wf[0]["id"]] if wf else None}
 
 
 @router.get("/{patient_id}/agent-events")

@@ -47,7 +47,7 @@ AGENT_DEPENDENCIES: dict[str, list[str]] = {
     "medication_safety_agent": ["data_intake_agent"],
     "knowledge_agent": ["neuro_diagnostic_agent"],
     "risk_stratification_agent": ["data_intake_agent", "neuro_diagnostic_agent", "signal_analysis_agent",
-                                  "longitudinal_agent", "emergency_escalation_agent"],
+                                  "longitudinal_agent", "emergency_escalation_agent", "medication_safety_agent"],
     "personalization_agent": ["risk_stratification_agent", "longitudinal_agent", "medication_safety_agent"],
 }
 

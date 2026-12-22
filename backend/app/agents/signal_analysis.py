@@ -111,6 +111,7 @@ class SignalAnalysisAgent(BaseNeuroAgent):
             return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else None
 
         compared = 0
+        compared_metrics: list[str] = []
         evaluated: list[str] = []
         tremor_raw = wearable.get("tremor_amplitude")
         if tremor_raw is not None:
@@ -122,6 +123,7 @@ class SignalAnalysisAgent(BaseNeuroAgent):
                 evaluated.append("tremor_amplitude")
                 if baseline is not None and baseline > 0:
                     compared += 1
+                    compared_metrics.append("tremor_amplitude")
                     if tremor > baseline * 1.5:
                         findings.append(AgentFinding(
                             label="tremor_increase",
@@ -144,6 +146,7 @@ class SignalAnalysisAgent(BaseNeuroAgent):
                 evaluated.append("gait_speed_m_s")
                 if baseline_gait is not None and baseline_gait > 0:
                     compared += 1
+                    compared_metrics.append("gait_speed_m_s")
                     if gait < baseline_gait * 0.8:
                         findings.append(AgentFinding(
                             label="gait_slowing",
@@ -211,5 +214,5 @@ class SignalAnalysisAgent(BaseNeuroAgent):
             requires_human_review=any(f.severity in {"high", "critical"} for f in findings),
             reasoning_summary=reasoning_summary,
             raw_payload={"model_not_available": model_not_available, "narrative_source": narrative_source, "template_summary": template_summary,
-                         "evaluated_metrics": evaluated, "recorded_only_metrics": recorded_only, "metrics_with_baseline": compared},
+                         "evaluated_metrics": evaluated, "recorded_only_metrics": recorded_only, "metrics_with_baseline": compared, "compared_metrics": compared_metrics},
         )

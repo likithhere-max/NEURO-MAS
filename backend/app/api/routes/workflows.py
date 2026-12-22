@@ -20,7 +20,10 @@ from app.schemas.symptom_assessment import SymptomAssessmentIn, ExtractedSymptom
 from app.services.auth import get_current_user
 from app.services import notification_service, safe_presentation
 from app.services.repository import (
+    assessment_history,
     consent_probe,
+    previous_assessments,
+    risk_of,
     build_patient_state,
     consensus_to_dict,
     persist_workflow,
@@ -156,6 +159,15 @@ def _can_read_patient(user: dict, patient_id: str) -> bool:
     except Exception as exc:  # noqa: BLE001 -- the assessment itself reports the failure
         logger.warning("urgent_precheck_failed error_class=%s", type(exc).__name__)
         return False
+
+
+def _previous(client, patient_id: str) -> list[dict]:
+    """Earlier reports for the Monitoring Agent. The new report is assessed even if they cannot be read (logged)."""
+    try:
+        return previous_assessments(client, patient_id)
+    except Exception as exc:  # noqa: BLE001
+        logger.error("previous_assessments_failed error_class=%s", type(exc).__name__)
+        return []
 
 
 def _follow_up_answers(payload: SymptomAssessmentIn) -> list[str]:
@@ -327,7 +339,10 @@ async def trigger_symptom_assessment(
 
     writer = await asyncio.to_thread(_writer, client, patient_id)
     patient_state = await asyncio.to_thread(build_patient_state, client, patient)
+    quick_check = payload.quick_check.model_dump(exclude_none=True) if payload.quick_check else {}
     input_payload = {
+        "previous_assessments": await asyncio.to_thread(_previous, client, patient_id),
+        "quick_check": quick_check,
         "symptoms": [s.model_dump() for s in symptom_ins],
         "medication_logs": [],
         "wearable": {},
@@ -368,7 +383,7 @@ async def trigger_symptom_assessment(
         "patient_id": patient_id,
         "workflow_id": workflow_state.workflow_id,
         "free_text": payload.free_text,
-        "extracted_json": extracted.model_dump(),
+        "extracted_json": {**extracted.model_dump(), **({"quick_check": quick_check} if quick_check else {})},
     }
     try:
         assessment_result = await asyncio.to_thread(lambda: writer.table("symptom_assessments").insert(assessment_row).execute())
@@ -437,15 +452,7 @@ async def stream_symptom_assessment(
 
 @router.get("/symptom-assessment/{patient_id}/history")
 def list_symptom_assessments(patient_id: str, user: dict = Depends(get_current_user)):
-    client = get_authed_client(user["_access_token"])
-    result = (
-        client.table("symptom_assessments")
-        .select("*")
-        .eq("patient_id", patient_id)
-        .order("created_at", desc=True)
-        .execute()
-    )
-    return result.data
+    return assessment_history(get_authed_client(user["_access_token"]), patient_id)
 
 
 @router.get("/{workflow_id}")
@@ -469,6 +476,7 @@ def _load_workflow(client, workflow_id: str) -> dict:
         "patient_id": wf["patient_id"],
         "status": wf["status"],
         "is_emergency": wf["is_emergency"],
+        "risk": risk_of([wf], client)[wf["id"]],
         "trigger_reason": wf["trigger_reason"],
         "started_at": wf["started_at"],
         "completed_at": wf["completed_at"],
@@ -504,6 +512,7 @@ def _serialize_workflow(state, persisted: bool = True) -> dict:
         "patient_id": state.patient_id,
         "status": state.status,
         "is_emergency": state.is_emergency,
+        "risk": getattr(state, "risk", None) or None,
         "trigger_reason": state.trigger_reason,
         "started_at": state.started_at,
         "completed_at": state.completed_at,

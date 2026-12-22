@@ -103,7 +103,7 @@ EMERGENCY_PATTERNS: list[tuple[str, str]] = [
     ("epilepsy", r"\bnot (?:regaining|waking|responding|rousable)\b"),
     # --- breathing / neuromuscular crisis (MG, GBS, bulbar) ---
     ("breathing", r"\b" + _CANT + r"[^.;,]{0,8}\bbreath\w*\b"),
-    ("breathing", r"\b(?:trouble|difficulty|hard|struggling|labou?red)\b[^.;,]{0,10}\bbreath\w*\b"),
+    ("breathing", r"\b(?:trouble|difficult(?:y|ies)?|hard|struggling|labou?red)\b[^.;,]{0,10}\bbreath\w*\b"),
     ("breathing", r"\b(?:short(?:ness)? of breath|breathless\w*|gasping|choking|turning blue|blue lips)\b"),
     ("breathing", r"\b(?:too weak|unable|can't|cannot)\b[^.;,]{0,10}\b(?:to )?(?:cough|swallow|hold (?:my|his|her|their) head up|lift (?:my|his|her|their) head)\b"),
     ("breathing", r"\b" + _CANT + r"\s+swallow\b"),
@@ -180,6 +180,39 @@ EMERGENCY_PATTERNS += [
     ("self_harm", r"\b(?:don't|dont|do not|no longer) want(?:s)? to (?:be alive\b|live(?: any ?more\b|(?=\s*(?:$|[.;,!?]))))|\b(?:doesn't|does not) want to (?:be alive\b|live(?: any ?more\b|(?=\s*(?:$|[.;,!?]))))"),
     ("self_harm", r"\b(?:thinking (?:about|of)|thoughts of) (?:suicide|killing myself|ending my life|ending it all)\b|\bsuicidal\b"),
 ]
+# 23 Dec 2026: sudden word-finding trouble in any everyday wording ("suddenly I could not find the right words"). Only ADDS alerts.
+EMERGENCY_PATTERNS += [
+    ("stroke", _SUDDEN + r"[^.;!?]{0,40}\b(?:" + _CANT[3:-1] + r"|trouble|difficulty|struggl\w+|hard)\b[^.;,!?]{0,16}\b(?:find|finding|get|getting|think of|remember)\b"
+               r"[^.;,!?]{0,14}\bwords?\b"),
+    ("stroke", r"\b(?:" + _CANT[3:-1] + r"|trouble|difficulty|struggl\w+)\b[^.;,!?]{0,16}\b(?:find|finding|get|getting)\b[^.;,!?]{0,14}\bwords?\b"
+               r"[^.;!?]{0,40}(?:" + _SUDDEN + r"|\bsince this morning\b|\b(?:minutes?|hours?) ago\b)"),
+]
+# 23 Dec 2026, from 80 texts written by an author who had not seen the rules: 24 of 40 emergencies were found, most misses sat
+# inside a long memory story. Only ADDS alerts. Where the same words are also common in slow illness, they need a time cue.
+_NOW = (r"\b(?:sudden\w*|suddn\w*|all of a sudden|out of nowhere|just now|right now|still happening|today|tonight|this (?:morning|afternoon|evening)|yesterday|"
+        r"since (?:this |early |last )?(?:morning|night|breakfast|lunch|today|yesterday|\d{1,2}(?::\d\d)?(?: ?(?:o'?clock|am|pm))?|(?:he|she|i) (?:got|woke) up)|"
+        r"(?:an?|one|two|three|four|five|six|few|couple of|\d{1,2}) (?:min(?:ute)?s?|hours?|hrs?) (?:ago|back|later)|around \d{1,2} ?(?:am|pm)|within (?:seconds|minutes))\b")
+_BOTH_WAYS = lambda a, n=90: [("stroke", _NOW + r"[^.!?]{0,%d}" % n + a), ("stroke", a + r"[^.!?]{0,%d}" % n + _NOW)]
+_WORDS_GONE = (r"\b(?:words? (?:just |simply |all |suddenly )?(?:vanish\w*|disappear\w*|left me|went away|(?:would|will|won't|wouldn't)(?: not)? come)|"
+               r"(?:lost|lose) (?:all )?(?:my|his|her|their) words)\b")
+_LIMB_FAILS = (r"\b(?:arm|leg|hand|foot)\b[^.;,!?]{0,12}\b(?:not|isn't|won't|doesn't|stopped) (?:lift\w*|mov\w*|work\w*|grip\w*|respond\w*|obey\w*)\b")
+_LIMB_FAILS_2 = r"\b(?:not|isn't|" + _CANT[3:-1] + r")\b[^.;,!?]{0,14}\b(?:lift\w*|grip\w*|hold\w*)\b[^.;,!?]{0,14}\b(?:left|right|one)\b[^.;,!?]{0,8}\b(?:arm|leg|hand|foot)\b"
+_DRAGS = r"\b(?:drag\w*|trail\w*)\b[^.;,!?]{0,12}\b(?:left|right|one)\b[^.;,!?]{0,6}\b(?:leg|foot|side)\b"
+_GAVE_WAY = r"\b(?:arm|leg|hand)\b[^.;,!?]{0,14}\b(?:gave way|gave out|went from under|is hanging|hanging like|hangs)\b"
+EMERGENCY_PATTERNS += [
+    *_BOTH_WAYS(_WORDS_GONE), *_BOTH_WAYS(_LIMB_FAILS), *_BOTH_WAYS(_LIMB_FAILS_2), *_BOTH_WAYS(_DRAGS), *_BOTH_WAYS(_GAVE_WAY),
+    ("stroke", r"\b(?:rubbish|nonsense|gibberish|gobbledygook|garbage|jumble)\b[^.;,!?]{0,15}\b(?:came|comes|coming) out\b"),
+    ("stroke", r"\b(?:hasn't|haven't|has not|have not|" + _CANT[3:-1] + r")\b[^.;,!?]{0,14}\b(?:say (?:a|one|any) (?:single )?words?|get (?:any|a|his|her|their) words? out|speak a word)\b"),
+    ("stroke", r"\bwrong words? (?:kept|keeps?|were|was) coming\b"),
+    ("stroke", r"\b(?:mouth|face|lips?|cheek)\b[^.;,!?]{0,18}\b(?:hang\w*|pulled (?:to|over|down|sideways)|twisted|slipp\w+ down|fall(?:en|ing) (?:down|on one side))\b"),
+    ("stroke", r"\b(?:talk\w*|speak\w*|spoke|sound\w*|speech)\b[^.;,!?]{0,14}\blike (?:he|she|i|they)?(?:'s| was| were| am|'m| is)? ?(?:a )?drunk\b"),
+    ("stroke", r"\btongue\b[^.;,!?]{0,14}\b(?:not turning|not moving|won't turn|won't move|got twisted)\b|\bwords? (?:are|were|is) coming (?:out )?(?:thick|slurred|wrong)\b"),
+    ("stroke", r"\bheadache\b[^.!?]{0,60}\b(?:within (?:seconds|a minute)|(?:in|within) an instant|full force|worst (?:i|she|he|they)(?:'ve| have| has|'s)? ever)\b|\b(?:explosive|exploding) headache\b"),
+    ("stroke", r"\bhalf (?:of )?(?:what|everything|the things) i (?:can )?see\b[^.;,!?]{0,14}\b(?:disappear\w*|vanish\w*|went|gone)\b"),
+    ("stroke", r"\b(?:sight|vision|eyesight) (?:just |suddenly )?(?:went|gone|vanished|disappeared)\b|\b" + _CANT + r" see (?:anything )?out of (?:it|my|his|her)\b"),
+    ("epilepsy", r"\b(?:shaking|jerking|shook|jerked) (?:all over|violently|uncontrollably)\b[^.;!?]{0,30}\b" + _NUM_MIN + r"\s*(?:min|mins|minutes)\b"),
+    ("epilepsy", r"\b(?:seizure|convulsion|fit)\b.{0,60}\banother (?:one)?\b[^.!?]{0,40}\b(?:before|without)\b[^.!?]{0,30}\b(?:come round|come to|woken|waking|recover\w*|regain\w*|awake)\b"),
+]
 _COMPILED_PATTERNS = [(fam, re.compile(pat)) for fam, pat in EMERGENCY_PATTERNS]
 
 # Narrow, explicit negation cues that must appear shortly BEFORE the match in
@@ -196,9 +229,86 @@ _CLAUSE_SPLIT = re.compile(r"[.;,\n!?]|\bbut\b|\bhowever\b|\balthough\b|\byet\b|
                            r"|\band\b(?=\s+(?:now|then|suddenly|i|i'm|my|his|her|he|she|they)\b)")
 # Words that contain "no", "not" or "without" and deny nothing about the symptom that follows.
 _NOT_A_DENIAL = re.compile(r"\b(?:no idea|no clue|not sure|not certain|no (?:apparent |obvious )?reason|nobody|no[- ]?one\b(?![- ]sided)"
-                           r"|(?:without (?:any )?|with no )warning\b(?! signs?)|not a joke|no joke|not only)\b")
+                           r"|(?:without (?:any )?|with no |had no |was no )warning\b(?! signs?)|not a joke|no joke|not only)\b")
 # "never ... until now", "never ... like this": it is happening for the first time.
 _FIRST_TIME = re.compile(r"\b(?:until (?:now|today|this)|before (?:now|today)|like this)\b")
+
+
+# 23 Dec 2026 (seen live): "There has been no sudden change, loss of consciousness, new weakness or sudden speech difficulty"
+# raised an alert for "loss of consciousness", because the "no" was read as ending at the first comma. A denied LIST is now
+# read as one denial, only when it is closed by "or"/"nor" and nothing in it starts a new statement.
+_SENTENCE_SPLIT = re.compile(r"[.;\n!?]|\bbut\b|\bhowever\b|\balthough\b|\byet\b|\bbecause\b|\bthough\b|\bexcept\b")
+_LIST_DENIAL = re.compile(r"\b(?:no|without|denies|denied|deny|never had|not had(?: any)?|haven't had(?: any)?|hasn't had(?: any)?|"
+                          r"don't have(?: any)?|doesn't have(?: any)?|didn't have(?: any)?|not have(?: any)?)\b(?!\s*,)")
+_NEW_STATEMENT = re.compile(r"\b(?:i|i'm|i've|i'd|my|he|he's|she|she's|they|we|it|it's|his|her|their|is|are|was|were|has|have|had|am|"
+                            r"can't|cannot|couldn't|could|started|starts|began|begins|now|then|today|suddenly|woke|came|comes|got|"
+                            r"feels?|felt|went|gone|with)\b")
+
+
+def _in_denied_list(text: str, start: int, end: int) -> bool:
+    """True for an item of "no A, B or C" / "without A, B or C" (commas inside the list, closed by or/nor)."""
+    left = max((m.end() for m in _SENTENCE_SPLIT.finditer(text[:start])), default=0)
+    right = _SENTENCE_SPLIT.search(text, end)
+    before, after = text[left:start], text[end:right.start() if right else len(text)]
+    cues = list(_LIST_DENIAL.finditer(_NOT_A_DENIAL.sub(lambda m: "#" * len(m.group(0)), before)))
+    if not cues:
+        return False
+    between = before[cues[-1].end():]
+    if "," not in between or _NEW_STATEMENT.search(between):
+        return False
+    own = re.search(r"\band (?:i|i'm|i've|my|he|she|they|it)\b", after)      # "... or weakness, and I feel tired": a new statement
+    after = after[:own.start()] if own else after
+    if re.search(r"\b(?:or|nor)\b", between) and not _NEW_STATEMENT.search(after):
+        return True
+    return bool(re.search(r"\b(?:or|nor)\b", after)) and not _NEW_STATEMENT.search(after)
+
+
+# 23 Dec 2026 (seen live): slowly progressive memory complaints were shown as a stroke emergency because "trouble finding
+# words" is also a stroke phrase. Word-finding trouble ALONE is now kept out of the alert only when the words themselves say
+# it is occasional or long-standing and nothing says it came on suddenly or today. Speech loss, slurred speech, weakness,
+# breathing, seizures and consciousness are not covered by this exception.
+_WORD_FINDING = re.compile(r"\b(?:find(?:ing)?|get(?:ting)?|think(?:ing)? of|remember(?:ing)?|recall(?:ing)?)\b[^.;,!?]{0,14}\bwords?\b"
+                           r"|\bword[- ]finding\b|\bwrong words?\b")
+_ACUTE = re.compile(r"\b(?:sudden(?:ly)?|abrupt(?:ly)?|all of a sudden|out of nowhere|all at once|overnight|today|tonight|just now|right now|"
+                    r"at the moment|this (?:morning|afternoon|evening)|(?:since|from|last) (?:this morning|yesterday|last night|night)|"
+                    r"yesterday|woke up|came on|minutes?|hours?|hrs?)\b")
+_NOT_ACUTE = re.compile(r"\b(?:not|no|never|rather than|without|nothing|instead of)\b[^.;!?]{0,30}?\b(?:sudden(?:ly)?|abrupt(?:ly)?|"
+                        r"overnight)\b|\b(?:a )?(?:few|couple of|some|several) hours earlier\b|\bminutes? of\b")
+_LONG_STANDING = re.compile(r"\bgradual(?:ly)?\b|\bslowly\b|\b(?:over|for|past|last|during)\b[^.;,!?]{0,28}\b(?:weeks|months?|years?)\b")
+_NOW_AND_THEN = re.compile(r"\b(?:sometimes|occasionally|at times|now and then|from time to time|there are (?:times|moments)|often|"
+                           r"frequently|more and more|increasingly|during conversations?|in conversations?|when i'm (?:speaking|talking))\b")
+
+
+def _sentence_around(text: str, start: int, end: int) -> str:
+    left = max((m.end() for m in re.finditer(r"[.;\n!?]", text[:start])), default=0)
+    right = re.search(r"[.;\n!?]", text[end:])
+    return text[left:end + right.start() if right else len(text)]
+
+
+def _sentence_of(evidence: str, whole: str) -> str:
+    """The patient's full sentence that holds the quoted evidence (the quote itself when it cannot be located)."""
+    at = whole.find(evidence) if evidence else -1
+    return _sentence_around(whole, at, at + len(evidence)) if at >= 0 else evidence
+
+
+def _sentence_about(label: str, whole: str) -> str:
+    """For a label without a quote: the one sentence that uses all its words ("leg weakness": "... leg ... weaker")."""
+    stems = {w[:4] for w in re.findall(r"[a-z]+", label) if len(w) > 2}
+    hits = [x for x in re.split(r"[.;\n!?]", whole) if stems and stems <= {w[:4] for w in re.findall(r"[a-z]+", x)}]
+    return " ".join(hits)
+
+
+def came_on_acutely(text: str) -> bool:
+    return bool(_ACUTE.search(_NOT_ACUTE.sub(" ", text)))
+
+
+def _long_standing_word_finding(surface: str, sentence: str, whole: str) -> bool:
+    """The match is word-finding trouble that the person's own words place over time, with no acute wording."""
+    if not _WORD_FINDING.search(surface) or came_on_acutely(sentence):
+        return False
+    if _NOW_AND_THEN.search(sentence) or _LONG_STANDING.search(sentence):
+        return True
+    return bool(_LONG_STANDING.search(whole)) and not came_on_acutely(whole)
 
 
 def _is_negated(text: str, start: int) -> bool:
@@ -209,8 +319,14 @@ def _is_negated(text: str, start: int) -> bool:
     return bool(_NEGATION_CUE.search(prefix))
 
 
-def detect_emergency_detailed(observation_texts: list[str]) -> dict:
+def detect_emergency_detailed(observation_texts: list[str], derived: list[dict] | None = None) -> dict:
     """Deterministic emergency scan with auditable output.
+
+    `observation_texts` are words people typed. `derived` are symptom labels written by the reader (Gemini or built in):
+    [{"text": label, "evidence": the patient's words it came from}]. A label can add an alert (it may recognise an odd
+    phrasing), except where the patient's own words show occasional or long-standing word-finding trouble or a gradual change,
+    with nothing sudden: then the label alone does not turn it into a stroke alert.
+    "contextual" lists the matches left out for that reason (reported, never silently dropped).
 
     Returns {"is_emergency", "matched" (list of matched surface strings),
     "families" (sorted unique), "negated" (matches suppressed by an explicit
@@ -219,32 +335,49 @@ def detect_emergency_detailed(observation_texts: list[str]) -> dict:
     matched: list[str] = []
     families: set[str] = set()
     negated: list[str] = []
+    contextual: list[str] = []
+    whole = normalize(" . ".join(str(t) for t in observation_texts or [] if t))
+
+    def take(fam: str, surface: str, text: str, start: int, end: int) -> None:
+        if _is_negated(text, start) or _in_denied_list(text, start, end):
+            negated.append(surface)
+        elif _long_standing_word_finding(surface, _sentence_around(text, start, end), whole):
+            contextual.append(surface)
+        else:
+            matched.append(surface)
+            families.add(fam)
+
     for raw in observation_texts or []:
         text = normalize(raw if isinstance(raw, str) else str(raw))
         if not text:
             continue
         for fam, rx in _COMPILED_PATTERNS:
             for m in rx.finditer(text):
-                surface = m.group(0).strip()
-                if _is_negated(text, m.start()):
-                    negated.append(surface)
-                else:
-                    matched.append(surface)
-                    families.add(fam)
+                take(fam, m.group(0).strip(), text, m.start(), m.end())
         # Legacy literal phrases (kept so no previously-detected phrase regresses).
         for fam, phrases in EMERGENCY_KEYWORDS.items():
             for phrase in phrases:
                 idx = text.find(phrase)
                 while idx != -1:
-                    if _is_negated(text, idx):
-                        negated.append(phrase)
-                    else:
-                        matched.append(phrase)
-                        families.add(fam)
+                    take(fam, phrase, text, idx, idx + len(phrase))
                     idx = text.find(phrase, idx + 1)
+    for item in derived or []:
+        label, evidence = normalize(str(item.get("text") or "")), normalize(str(item.get("evidence") or ""))
+        if not label:
+            continue
+        found = detect_emergency_detailed([label])
+        sentence = _sentence_of(evidence, whole) or _sentence_about(label, whole)
+        for surface in found["matched"]:
+            if found["families"] == ["stroke"] and not came_on_acutely(sentence) and (
+                    _WORD_FINDING.search(surface) or re.search(r"\bgradual(?:ly)?\b|\bslowly\b", sentence)):
+                contextual.append(surface)
+            else:
+                matched.append(surface)
+                families.update(found["families"])
     seen: set[str] = set()
     uniq = [m for m in matched if not (m in seen or seen.add(m))]
-    return {"is_emergency": bool(uniq), "matched": uniq, "families": sorted(families), "negated": negated}
+    return {"is_emergency": bool(uniq), "matched": uniq, "families": sorted(families), "negated": negated,
+            "contextual": list(dict.fromkeys(contextual))}
 
 
 def detect_emergency(observation_texts: list[str]) -> tuple[bool, list[str]]:

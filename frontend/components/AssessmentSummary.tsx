@@ -4,14 +4,14 @@
 import { actionStatusLabel } from "@/lib/labels";
 import { metricLabel } from "@/lib/format";
 import { candidateScore } from "@/lib/scores";
+import { RISK_MEANING, riskOf } from "@/lib/risk";
+import RiskBadge from "@/components/RiskBadge";
 import FinalExplanation from "@/components/FinalExplanation";
 import RecoveryLog from "@/components/RecoveryLog";
 import TemplateResult from "@/components/TemplateResult";
 import VerificationNotice from "@/components/VerificationNotice";
 
-const RISK_BADGE: Record<string, string> = { low: "badge-ok", moderate: "badge-warn", medium: "badge-warn", high: "badge-high", critical: "badge-critical", emergency: "badge-critical" };
-
-export default function AssessmentSummary({ workflow }: { workflow: any }) {
+export default function AssessmentSummary({ workflow, showRisk = true }: { workflow: any; showRisk?: boolean }) {
   const results: Record<string, any> = workflow?.agent_results ?? {};
   // The same candidates and score the Summary and Analysis screens show, so one run never shows two numbers.
   // Candidates the output checks removed are not shown (the check list says which and why).
@@ -20,9 +20,7 @@ export default function AssessmentSummary({ workflow }: { workflow: any }) {
     .filter((c: any) => !removed.has(c.disease_id)).slice(0, 3);
   const medication = results.medication_safety_agent;
   const medFindings: any[] = medication?.findings ?? [];
-  const risk: string | undefined = results.risk_stratification_agent?.raw_payload?.overall_bucket;
-  // "low" from too little information is not low risk (it was shown as a green "low" before 22 Dec 2026).
-  const riskUnknown: boolean = Boolean(results.risk_stratification_agent?.raw_payload?.insufficient_information);
+  const risk = riskOf(workflow);
   const monitoring: any[] = results.longitudinal_agent?.findings ?? [];
   const metricOf = (f: any) => String(f.label).split(":")[1] ?? String(f.label);
   const trends = monitoring.filter((f) => String(f.label).startsWith("trend:") && /deteriorat|worsen/i.test(f.detail));
@@ -70,7 +68,7 @@ export default function AssessmentSummary({ workflow }: { workflow: any }) {
         {medication?.status === "insufficient_data" ? (
           <p className="text-sm text-neuro-muted">No medicines are on this record, so nothing was checked. That is not proof that there are none.</p>
         ) : !finished(medication) ? (
-          <p className="notice notice-warn">The medication check did not finish. Nothing can be said about safety.</p>
+          <p className="notice notice-info">The medication check did not finish. Nothing can be said about safety.</p>
         ) : medFindings.length === 0 ? (
           <p className="text-sm text-neuro-muted">The rules raised nothing. That is not proof the combination is safe.</p>
         ) : (
@@ -85,14 +83,15 @@ export default function AssessmentSummary({ workflow }: { workflow: any }) {
         )}
       </section>
 
-      <section className="card">
-        <h3 className="card-title">{template ? "Monitoring" : "Risk and monitoring"}</h3>
-        <p className="card-sub mb-3">{template ? "Changes in this patient's own readings." : "A rule-based level, not a validated clinical score."}</p>
-        {template ? (trends.length === 0 && unusual.length === 0 && (
-          <p className="text-sm text-neuro-muted">No change was flagged. That can also mean there are too few readings.</p>
-        )) : risk && riskUnknown ? (
-          <p className="text-sm text-neuro-muted">Risk could not be assessed: there was not enough measured information. This does not mean the risk is low.</p>
-        ) : risk ? <span className={`badge ${RISK_BADGE[risk] ?? "badge-warn"}`}>Risk level: {risk}</span> : <p className="text-sm text-neuro-muted">No risk level was produced.</p>}
+      {(showRisk || trends.length > 0 || unusual.length > 0) && <section className="card">
+        <h3 className="card-title">{showRisk ? "Risk" : "Changes in this patient's own readings"}</h3>
+        {showRisk && (
+          <>
+            <p className="card-sub mb-3">Decided by fixed rules. Not a validated clinical score.</p>
+            <RiskBadge risk={risk} />
+            <p className="mt-2 text-sm text-neuro-muted">{risk.statement || RISK_MEANING[risk.category]}</p>
+          </>
+        )}
         {(trends.length > 0 || unusual.length > 0) && (
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
             {trends.slice(0, 3).map((f) => (
@@ -107,7 +106,7 @@ export default function AssessmentSummary({ workflow }: { workflow: any }) {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
 
       <section className="card">
         <h3 className="card-title">Proposed next steps</h3>

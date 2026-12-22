@@ -11,7 +11,7 @@ const OFF = {
 };
 const ON = {
   assessment: "Uses Google Gemini, an outside AI service. Please use invented details only.",
-  chat: "Uses Google Gemini, an outside AI service. AI answers are not checked by a clinician or by a second AI.",
+  chat: "Uses Google Gemini, an outside AI service. Answers use this patient's record and are not checked by a clinician.",
 };
 
 export function AiStatusNote({ patientId, screen }: { patientId: string; screen: "assessment" | "chat" }) {

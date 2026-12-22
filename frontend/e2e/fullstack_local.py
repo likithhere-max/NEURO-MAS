@@ -106,7 +106,8 @@ def main():
             check("assessment completes through the UI", "Rule checks: completed" in txt, txt[:400])
             check("AI review shown as not run without consent (never as completed)",
                   "not consented" in txt and "AI review completed" not in txt, txt[:400])
-            check("unassessable risk is not shown as 'low'", "Risk level: low" not in txt, txt[:600])
+            check("reported shaking is considered: MEDIUM everywhere on the screen, never LOW", page.locator('[data-risk="LOW"]').count() == 0
+                  and page.locator('[data-risk="MEDIUM"]').count() > 0 and page.locator('[data-risk="UNASSESSABLE"]').count() == 0, txt[:600])
             check("the symptom screen says AI processing is off and what that means",
                   "AI processing is off" in txt and "can miss things" in txt, txt[:600])
             tpl = page.get_by_label("Unreviewed result").inner_text()
@@ -132,7 +133,7 @@ def main():
             page.wait_for_timeout(800)
 
             page.locator("textarea").first.fill("His seizure is not stopping, it has lasted 10 minutes.")
-            page.get_by_role("button", name="Update Assessment").or_(page.get_by_role("button", name="Analyze Symptoms")).first.click()
+            page.get_by_role("button", name="Analyze Symptoms").click()
             page.wait_for_timeout(1500)
             page.get_by_text("Rule checks:", exact=False).first.wait_for(timeout=60000)
             page.wait_for_timeout(1500)
@@ -141,6 +142,32 @@ def main():
 
             first = page.get_by_label("Unreviewed result").inner_text().strip()
             check("the template opens with the emergency message", first.startswith("What was described can be a sign of an emergency"), first[:300])
+
+            # ---- owner request 23 Dec 2026: one status, separate entries, two tabs gone, the work behind them still there
+            page.goto(f"{base}/patient/{pid_a}", wait_until="networkidle")
+            page.get_by_role("list", name="Saved assessments").wait_for(timeout=15000)
+            shown = [x.get_attribute("data-risk") for x in page.locator("[data-risk]").all()]
+            check("an emergency is the only status in the header and the summary", shown[:2] == ["EMERGENCY", "EMERGENCY"]
+                  and "Rule-based risk" not in page.inner_text("body"), str(shown))
+            entries = page.get_by_role("list", name="Saved assessments").get_by_role("listitem").all_inner_texts()
+            check("two reports on one day are two entries, newest first, each with its own words", len(entries) == 2
+                  and "seizure is not stopping" in entries[0] and "left hand shakes" not in entries[0]
+                  and "left hand shakes" in entries[1] and "EMERGENCY" not in entries[1], str(entries))
+            page.get_by_role("link", name="Open assessment 1").click()
+            page.get_by_label("What was reported").wait_for(timeout=15000)
+            page.get_by_text("Rule checks:", exact=False).first.wait_for(timeout=15000)
+            txt = page.inner_text("main")
+            check("an old entry opens with its own words, agents and checks", "left hand shakes" in txt and "seizure is not stopping" not in txt
+                  and "Longitudinal / Biomarker Agent" in txt and "Rule checks: completed" in txt, txt[:600])
+            menu = page.inner_text("aside") + page.get_by_role("navigation", name="Patient sections").inner_text()
+            check("Monitoring and Assessment are in no menu", not re.search(r"\bMonitoring\b|\bAssess(ment)?s?\b", menu), menu)
+            for gone in ("longitudinal", "tests"):
+                page.goto(f"{base}/patient/{pid_a}/{gone}", wait_until="networkidle")
+                page.get_by_role("link", name="Report New Symptoms").wait_for(timeout=15000)
+                check(f"the old address /{gone} opens the overview", page.url.endswith(f"/patient/{pid_a}"), page.url)
+            page.get_by_role("link", name="Report New Symptoms").click()
+            page.get_by_role("heading", name="Report new symptoms").wait_for(timeout=15000)
+            check("Report New Symptoms opens an empty form", page.locator("textarea").input_value() == "" and "minutes" not in page.inner_text("main"))
 
             page.goto(f"{base}/patient/{pid_a}/profile", wait_until="networkidle")
             give = page.get_by_role("button", name="Record the patient's agreement")
@@ -213,13 +240,16 @@ def main():
             page.get_by_role("button", name="Show what each sentence rests on").click()
             check("a sentence can be traced to the patient's words", "My left hand shakes" in page.get_by_label("Final explanation").inner_text())
             check("the review ran before the explanation", fake.kinds().index("verifier") < fake.kinds().index("explanation"), str(fake.kinds()))
+            page.goto(f"{base}/patient/{pid_c}/analysis", wait_until="networkidle")
+            page.get_by_label("Final explanation").wait_for(timeout=15000)
+            check("the AI review and explanation are still there after a reload", "AI review completed" in page.inner_text("body"))
             page.goto(f"{base}/patient/{pid_c}/profile", wait_until="networkidle")
             page.get_by_role("button", name="Turn AI off for this patient").click()
             page.get_by_text("AI processing was turned off for this patient").wait_for(timeout=15000)
             fake.reset()
             page.goto(f"{base}/patient/{pid_c}/assessment", wait_until="networkidle")
-            page.locator("textarea").first.fill("It also shakes in the evening.")
-            page.get_by_role("button", name="Update Assessment").click()
+            page.locator("textarea").first.fill("My left hand also shakes in the evening.")
+            page.get_by_role("button", name="Analyze Symptoms").click()
             page.get_by_text("turned off for this patient", exact=False).first.wait_for(timeout=60000)
             page.get_by_label("Unreviewed result").wait_for(timeout=60000)
             check("after turning AI off for the patient nothing is sent and fixed text is shown", fake.requests == [], str(fake.kinds()))
@@ -240,6 +270,10 @@ def main():
                 page.set_viewport_size({"width": width, "height": height})
                 page.goto(f"{base}/patient/{pid_c}/analysis", wait_until="networkidle")
                 over = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                for sub in ("", "/history", "/assessment", "/risk", "/chat"):
+                    page.goto(f"{base}/patient/{pid_c}{sub}", wait_until="networkidle")
+                    wide = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                    check(f"{sub or 'overview'} has no sideways scrolling at {width} px", wide <= 1, str(wide))
                 check(f"analysis page has no sideways scrolling at {width} px", over <= 1, str(over))
             check("no uncaught page errors with the prototype settings", not errors, "; ".join(errors[:3]))
             fake.server.shutdown()

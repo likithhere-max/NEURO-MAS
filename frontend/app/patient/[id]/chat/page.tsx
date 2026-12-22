@@ -6,10 +6,13 @@ import { usePatient } from "@/components/PatientContext";
 import { PageHeader } from "@/components/ui";
 import { AiStatusNote } from "@/components/AiStatusNote";
 
-const SUGGESTIONS = ["Why did the system consider this condition?", "What factors increased my risk?", "What should I do next?"];
+const SUGGESTIONS = [
+  "Explain my last assessment in simple English", "Compare my last two assessments", "What information is still missing?",
+  "What did the AI reviewer find?", "Have my symptoms changed?", "What did the monitoring agent observe?",
+];
 
 export default function ChatPage() {
-  const { patientId, chatHistory, chatLoading, chatError, sendChatMessage, latestWorkflow, latestAssessment } = usePatient();
+  const { patientId, chatHistory, chatLoading, chatError, sendChatMessage, latestWorkflow, latestAssessment, assessments } = usePatient();
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -27,20 +30,17 @@ export default function ChatPage() {
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="flex min-w-0 flex-col" style={{ minHeight: "60vh" }}>
-      <PageHeader title="AI assistant" subtitle="Explains what has already been computed for this patient." />
+      <PageHeader title="AI assistant" subtitle="Ask in your own words. It knows this patient's saved assessments, medicines and results." />
       <div className="mb-3"><AiStatusNote patientId={patientId} screen="chat" /></div>
-      <div className="card mb-3 text-xs text-neuro-muted">
-        This assistant explains your current assessment — it does not diagnose or prescribe. It only uses
-        information already computed by NEURO-MAS&apos;s agents.
-      </div>
       <div className="flex-1 space-y-3 overflow-y-auto card mb-3" style={{ minHeight: "40vh" }}>
         {chatError && <p role="alert" className="notice notice-critical">Earlier messages could not be loaded. {chatError}</p>}
         {chatHistory.length === 0 && (
           <div className="text-sm text-neuro-muted">
-            Ask about your assessment, risk, or what to do next.
+            <p className="text-base font-semibold text-neuro-text">What would you like to know?</p>
+            <p className="mt-1">You can ask follow-up questions. It does not diagnose or prescribe.</p>
             <div className="flex flex-wrap gap-2 mt-3">
               {SUGGESTIONS.map((s) => (
-                <button key={s} onClick={() => send(s)} className="text-xs border border-neuro-border rounded-full px-3 py-1 hover:border-neuro-accent">
+                <button key={s} type="button" onClick={() => send(s)} className="text-sm border border-neuro-border rounded-full px-3 py-1.5 text-left hover:border-neuro-accent">
                   {s}
                 </button>
               ))}
@@ -50,7 +50,7 @@ export default function ChatPage() {
         {chatHistory.map((m: any, i: number) => (
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
             <div
-              className={`max-w-[80%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap ${
+              className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap ${
                 m.role === "user" ? "bg-neuro-accent text-white" : m.is_emergency || m.failed ? "notice-critical border" : "bg-neuro-panel2 border border-neuro-border"
               }`}
             >
@@ -65,10 +65,13 @@ export default function ChatPage() {
                   })}
                 </span>
               )}
+              {m.answer_source === "fixed_template" && !m.is_emergency && (
+                <span className="mt-2 block text-xs text-neuro-muted">Answered from the record, without AI.</span>
+              )}
             </div>
           </div>
         ))}
-        {chatLoading && <div className="text-xs text-neuro-muted">Assistant is thinking…</div>}
+        {chatLoading && <div className="text-xs text-neuro-muted">Reading the record and writing an answer…</div>}
         <div ref={endRef} />
       </div>
       <div className="flex gap-2">
@@ -77,9 +80,10 @@ export default function ChatPage() {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
           placeholder="Ask about your assessment…"
+          aria-label="Your question"
           className="flex-1 input"
         />
-        <button onClick={() => send()} disabled={chatLoading} className="btn btn-primary">
+        <button onClick={() => send()} disabled={chatLoading || !input.trim()} className="btn btn-primary">
           Send
         </button>
       </div>
@@ -91,6 +95,10 @@ export default function ChatPage() {
             <div>
               <dt className="field-label">Latest assessment</dt>
               <dd>{latestAssessment?.created_at ? new Date(latestAssessment.created_at).toLocaleString() : "Recorded"}</dd>
+            </div>
+            <div>
+              <dt className="field-label">Saved assessments</dt>
+              <dd>{assessments.length}</dd>
             </div>
             <div>
               <dt className="field-label">Knowledge base entries cited</dt>

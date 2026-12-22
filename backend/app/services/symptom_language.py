@@ -186,7 +186,8 @@ _rule("walking_difficulty", _w(r"shuffl\w*|waddl\w*|limp(?:ing)?"))
 _rule("walking_difficulty", _WALK,
       _w(r"slow\w*|drag\w*|tiny|small|short\w*|hard\w*|difficult\w*|trouble|problem\w*|struggl\w*|freez\w*|frozen|stuck|"
          r"glued|start\w*|changed|worse|effort\w*|laboured|labored|stiff\w*|strange\w*|funny|not (?:normal|proper\w*|right)|"
-         r"cannot (?:walk|go)|ages|forever|disturb\w*|abnormal\w*|impair\w*|unstead\w*|instabilit\w*"), gap=5)
+         r"cannot (?:walk|go)|ages|forever|disturb\w*|abnormal\w*|impair\w*|unstead\w*|instabilit\w*"), gap=5,
+      unless=r"\b(?:steps (?:involved|needed|required|for|to (?:make|cook|prepare)|in (?:the|a) (?:recipe|process))|(?:remember|follow|forget)\w* the steps|several steps)\b")
 _rule("walking_difficulty", _w(r"feet|foot|legs?"),
       _w(r"drag\w*|stuck|glued|will not (?:move|go)|freez\w*|shuffl\w*|not cooperat\w*|not lift|do not lift|(?:does )?not swing"), gap=6)
 _rule("walking_difficulty", _WALK, _w(r"mess|a (?:real )?(?:job|struggle|chore|effort)|with (?:a|my) (?:stick|cane|frame)"), gap=8)
@@ -246,6 +247,16 @@ _rule("word_finding", _w(r"what (?:is )?(?:a|an|the) \w+(?: \w+)? (?:is )?called
                          r"(?:what|things) (?:they are|it is) called escapes"))
 _rule("word_finding", _w(r"mid ?sentence|middle of (?:a |the )?sentences?|halfway through (?:a )?sentence"),
       _w(r"stall\w*|stop\w*|stuck|blank\w*|pause\w*|lost|lose|freez\w*"), gap=6)
+
+# 23 Dec 2026: everyday tasks and finding the way, in ordinary words ("I sometimes struggle to follow familiar recipes")
+_HARD = _w(r"struggl\w*|difficult\w*|trouble|hard(?:er)?|cannot|not able to|unable to|muddl\w*|mix\w* up|mistakes?|confus\w*|need\w* (?:help|assistance)|"
+           r"forgot\w* how|forget\w* how|lose track|losing track|cannot manage")
+_TASK = _w(r"recipes?|cooking|(?:prepar\w*|cook\w*|mak\w*) (?:a |the |my )?(?:familiar )?(?:meals?|dinner|food)|bills?|money|banking|chequebook|finances|"
+           r"(?:familiar|everyday|daily|household|usual|simple|routine) (?:\w+ )?(?:tasks?|activities|chores|things|jobs?)|tv remote|"
+           r"(?:follow\w*|remember\w*) (?:the )?(?:instructions|steps)")
+_rule("daily_task_difficulty", _HARD, _TASK, gap=9)
+_rule("getting_lost", _w(r"(?:get|gets|getting|got|become|became) lost|lost my way|cannot find my way|wander\w* (?:off|outside|away)"),
+      unless=r"\blost (?:in (?:thought|a book|the music))\b")
 
 _VOICE = _w(r"speech|voice|talk\w*|speak\w*|words? (?:come|are coming)|pronounc\w*|articulat\w*|my words")
 _rule("speech_change", _w(r"slurr?\w*|dysarthri\w*|dysphonia|voice changes?|hoarse(?:ness)?|stammer\w*|stutter\w*|"

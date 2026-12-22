@@ -27,7 +27,7 @@ from app.ai.gemini_service import GeminiServiceError, generate_structured
 from app.core.config import get_settings
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
 from app.schemas.patient_state import PatientState
-from app.services import trajectory_models
+from app.services import reported_signs, risk_classification, trajectory_models
 
 logger = logging.getLogger("neuromas.agents.risk")
 
@@ -176,17 +176,78 @@ class RiskStratificationAgent(BaseNeuroAgent):
                 severity="medium"))
 
         overall = max(factors.values()) if factors else 0.0
-        # Honest data sufficiency: share of the risk inputs actually available. Retrieval candidates are no longer an
-        # input (F12), so they no longer count as one.
+        # Inputs actually available as MEASUREMENTS or records. 23 Dec 2026: "longitudinal" used to count as available as soon as
+        # the agent wrote any finding, so a single unrelated reading turned "not enough information" into "LOW".
+        lon = longitudinal.get("raw_payload", {}) or {}
+        trend_known = any(lon.get(k) for k in ("deteriorating_metrics", "improving_metrics", "stable_metrics")) and not (
+            lon.get("unclassified_metrics") or lon.get("insufficient_history_metrics"))
+        evaluated = signal.get("raw_payload", {}).get("compared_metrics") or []
         inputs_available = {
             "signal_analysis": bool(signal.get("findings")),
-            "longitudinal": bool(longitudinal.get("findings")),
+            "longitudinal": bool(trend_known),
             "adherence": adherence is not None,
             "seizure_history": bool(state.seizure_history),
         }
         n_avail = sum(inputs_available.values())
         confidence = round(n_avail / len(inputs_available), 2)  # coverage, NOT a probability
         bucket = _bucket(overall)
+
+        # --- What else the category must consider (23 Dec 2026): the patient's words, the medicine checks, graded findings.
+        intake_raw = intake.get("raw_payload", {}) or {}
+        seen = [o for o in intake_raw.get("observations") or [] if isinstance(o, dict) and o.get("modality") == "symptom"]
+        words = " ".join(str(o.get("free_text") or "") for o in seen if o.get("name") in reported_signs.VERBATIM_NAMES).strip() \
+            or ". ".join(str(o.get("free_text") or o.get("name") or "") for o in seen)      # structured input has no free text
+        signs = reported_signs.read(words, payload.get("quick_check"))
+        if signs["trend"] == "worsening" and not reported_worsening:
+            reported_worsening = ["the reported symptoms"]
+        medicines = [m for m in state.medication_state.active_medications if m.get("name")]
+        # the improving/stable words of the patient make the trend KNOWN (not measured); worsening is graded below
+        inputs = {
+            "walking": {"known": "gait_speed_m_s" in evaluated or signs["walking"] is not None,
+                        "source": "measured" if "gait_speed_m_s" in evaluated else "patient" if signs["walking"] else None},
+            "shaking": {"known": "tremor_amplitude" in evaluated or signs["shaking"] is not None,
+                        "source": "measured" if "tremor_amplitude" in evaluated else "patient" if signs["shaking"] else None},
+            "trend": {"known": bool(trend_known) or signs["trend"] is not None,
+                      "source": "measured" if trend_known else "patient" if signs["trend"] else None},
+            "missed_checkins": {"known": bool(missed), "source": "record" if missed else None},
+            "adherence": {"known": adherence is not None or not medicines,
+                          "source": "record" if adherence is not None else "not_applicable" if not medicines else None},
+            "seizures": {"known": bool(state.seizure_history) or signs["seizures"] is not None,
+                         "source": "record" if state.seizure_history else "patient" if signs["seizures"] else None},
+        }
+        evidence = [{"level": risk_classification.band(v), "source": "measured score",
+                     "text": f"{k.replace('_', ' ').capitalize()} score {v:.2f} of 1, from recorded measurements."}
+                    for k, v in factors.items() if risk_classification.band(v) != "LOW"]
+        if reported_worsening:
+            evidence.append({"level": "MEDIUM", "source": "patient's words",
+                             "text": "The patient describes this as getting worse: " + ", ".join(reported_worsening[:8]) + "."})
+        for key, label in (("walking", "slower or unsteady walking, or falls"), ("shaking", "shaking"), ("seizures", "fits, blackouts or seizures")):
+            if signs[key] == "reported":
+                evidence.append({"level": "MEDIUM", "source": "patient's words", "text": f"The patient reports {label}. Reported, not measured."})
+        severe = [str(o.get("name")) for o in intake_raw.get("observations") or [] if isinstance(o, dict) and o.get("modality") == "symptom"
+                  and str(o.get("severity") or "").lower() in ("severe", "high") and str(o.get("status") or "present") == "present"]
+        if severe:                       # the intake agent's existing rule: a symptom called severe is graded high
+            evidence.append({"level": "HIGH", "source": "patient's words", "text": "The patient calls this severe: " + ", ".join(dict.fromkeys(severe)) + "."})
+        elif signs["severe"]:
+            evidence.append({"level": "HIGH", "source": "patient's words", "text": f"The patient calls this severe: \"{signs['severe'][:160]}\""})
+        past = lon.get("symptom_history") or {}
+        if past.get("earlier_emergency_at"):
+            evidence.append({"level": "MEDIUM", "source": "earlier reports", "text": "An earlier report was flagged as a possible emergency. This report does not cancel it."})
+        elif past.get("last_category") in ("MEDIUM", "HIGH") and past.get("reported_again"):
+            evidence.append({"level": "MEDIUM", "source": "earlier reports", "text": f"The last report was graded {past['last_category']}, and the same is reported again: "
+                             + ", ".join(past["reported_again"][:6]) + "."})
+        medication = upstream.get("medication_safety_agent", {})
+        for f in medication.get("findings", []) or []:
+            level = risk_classification.from_severity(f.get("severity"))
+            if level and str(f.get("label", "")).split(":")[0] in (
+                    "interaction", "allergy_conflict", "duplicate_therapy", "condition_conflict", "dose_above_reference",
+                    "possible_interaction_with_mentioned_medication"):
+                evidence.append({"level": level, "source": "medicine check", "text": str(f.get("detail") or f.get("label"))[:300]})
+        contradictions = list(signs["contradictions"])
+        if longitudinal.get("raw_payload", {}).get("deteriorating_metrics") and signs["trend"] in ("improving", "stable"):
+            contradictions.append("The patient does not describe worsening, but recorded readings are getting worse. The readings count.")
+        if longitudinal.get("raw_payload", {}).get("improving_metrics") and signs["trend"] == "worsening":
+            contradictions.append("Recorded readings improved, but the patient describes worsening. The worsening counts.")
 
         warnings = ["heuristic_score_not_a_validated_clinical_risk_score", "confidence_is_input_coverage_not_probability"]
         warnings += [f"invalid_input_ignored:{k}" for k in invalid_inputs]
@@ -220,22 +281,29 @@ class RiskStratificationAgent(BaseNeuroAgent):
             else:
                 warnings.append(f"ml_{kind}_inference_{e['status']}: {e['reason']}")
 
-        # "low" from no inputs at all is not a finding. The bucket value is kept (API compatibility, never-lower rules);
-        # this flag tells every screen and the chat to say "not enough to assess" instead.
-        insufficient = n_avail == 0 and bucket == "low"
+        # The category (LOW / MEDIUM / HIGH / UNASSESSABLE). `overall_bucket` stays the band of the numerical score alone; the
+        # category is what every screen, the reviewer and the chat use. LOW needs every input to be known.
+        if raising and bucket != rule_bucket:
+            evidence.append({"level": "HIGH", "source": "research model", "text": "Raised by a research model that is not clinically validated."})
+        classification = {**risk_classification.classify_rules(factors, inputs, evidence), "contradictions": contradictions}
+        category = classification["rule_category"]
+        insufficient = category == risk_classification.UNASSESSABLE
         if insufficient:
             warnings.append("insufficient_information_to_assess_risk")
         narrative = None if insufficient else await _explain_risk_with_gemini(factors, rule_bucket)
-        template_summary = (f"Computed heuristic risk scores from available signal/longitudinal/diagnostic "
-                            f"inputs. Overall bucket: {bucket}.")
+        because = " ".join(r["text"] for r in classification["reasons"][:4])
+        template_summary = f"Risk level: {category}. {risk_classification.STATEMENTS[category]} {because}".strip()
         if insufficient:
-            reasoning_summary = ("There was not enough information to assess risk. This does not mean the risk is low."
-                                 + (" The patient reports worsening, which a clinician should review."
-                                    if reported_worsening else ""))
-        elif narrative:
+            asks = "; ".join(m["text"] for m in classification["missing"][:5])
+            template_summary = ("There was not enough information to assess risk. This does not mean the risk is low."
+                                + (f" Not known: {asks}." if asks else ""))
+        if contradictions:
+            template_summary += " " + " ".join(contradictions)
+        if narrative:
             reasoning_summary = narrative
         else:
-            warnings.append("gemini_narrative_unavailable_used_template_summary")
+            if not insufficient:
+                warnings.append("gemini_narrative_unavailable_used_template_summary")
             reasoning_summary = template_summary
 
         return AgentResult(
@@ -246,12 +314,15 @@ class RiskStratificationAgent(BaseNeuroAgent):
             confidence=confidence,
             warnings=warnings,
             recommended_next_agents=["personalization_agent"],
-            requires_human_review=overall >= 0.5 or bool(raising) or bool(reported_worsening),
+            requires_human_review=category != risk_classification.LOW or bool(contradictions),
             reasoning_summary=reasoning_summary,
             raw_payload={
                 "heuristic_scores": factors,
                 "invalid_inputs": invalid_inputs,
-                "overall_bucket": bucket,
+                "overall_bucket": bucket,             # band of the numerical score alone (kept for compatibility)
+                "category": category,
+                "classification": classification,
+                "inputs": inputs,
                 "insufficient_information": insufficient,
                 "rule_based_bucket": rule_bucket,
                 "level_raised_by_model": raising if bucket != rule_bucket else [],

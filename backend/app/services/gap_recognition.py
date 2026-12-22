@@ -45,7 +45,7 @@ SYMPTOM_WORD = re.compile(
     r"aching|hurt\w*|sore|dizz\w*|spin\w*|vertigo|blur\w*|double|vision|see|droop\w*|slur\w*|seiz\w*|fits?|faint\w*|"
     r"black(?:ed)? out|pass(?:ed)? out|forget\w*|forgot|confus\w*|stiff\w*|cramp\w*|spasm\w*|fall\w*|fell|trip\w*|"
     r"clumsy|drop\w*|lose|losing|lost|can't|cannot|unable|difficult\w*|trouble|burning|stabbing|electric|shock\w*|"
-    r"swallow\w*|chok\w*|speech|speak\w*|words?|tired|exhaust\w*|sleep\w*|smell\w*|taste\w*|hear\w*|ringing)\b",
+    r"swallow\w*|chok\w*|speech|speak\w*|words?|tired|exhaust\w*|sleep\w*|smell\w*|taste\w*|hear\w*|ringing|struggl\w*|remember\w*|misplac\w*|repeat\w*|recipes?|bills?|wander\w*)\b",
     re.IGNORECASE)
 _CURRENT = ("present", "unknown", "uncertain")
 # Exact phrases (copied from the clause, never paraphrased) that state what brings a symptom on or eases it.
@@ -57,7 +57,7 @@ _RELIEF = re.compile(r"\b(?:(?:gets?|feels?) better (?:when|with|after|if)\b[^.,
                      re.IGNORECASE)
 _SEVERITY = re.compile(r"\b(?:mild|moderate|severe|terrible|unbearable|excruciating|worst)\b", re.IGNORECASE)
 MAX_GAP_CLAUSES_FOR_MODEL = 8
-MODEL_TIMEOUT_S = 6.0
+MODEL_TIMEOUT_S = 12.0      # 23 Dec 2026: 6 s gave up on an answer that arrived after 8 s; never used for urgent text
 
 GAP_SYSTEM_INSTRUCTION = (
     "You read short statements a patient wrote that an earlier step did not capture. For each statement that describes "
@@ -311,7 +311,7 @@ def _call_model(clauses_: list[str], *, cancel_event=None, timeout_s: float | No
         "- " + _json.dumps(c, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e") for c in clauses_)
     raw, _meta = generate_json_with_meta(prompt, GapFindings, system_instruction=GAP_SYSTEM_INSTRUCTION,
                                          require_redaction=True, require_consent=True, timeout_s=timeout_s,
-                                         cancel_event=cancel_event)
+                                         cancel_event=cancel_event, transient_retries=3)
     return GapFindings.model_validate_json(raw)
 
 

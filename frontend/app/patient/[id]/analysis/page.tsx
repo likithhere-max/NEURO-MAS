@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
+import ReportSymptomsButton from "@/components/ReportSymptomsButton";
+import RiskBadge from "@/components/RiskBadge";
+import { RISK_LABEL, riskOf } from "@/lib/risk";
 import { EmptyState, PageHeader } from "@/components/ui";
 import ResearchPanel from "@/components/ResearchPanel";
 import { candidateScore, SIMILARITY_NOTE } from "@/lib/scores";
@@ -22,7 +25,7 @@ export default function AnalysisPage() {
         <PageHeader title="Analysis" />
         <div className="card">
           <EmptyState icon="diagnostics" title="No analysis yet"
-            action={<Link href={`/patient/${patientId}/assessment`} className="btn btn-primary">Start Symptom Assessment</Link>}>
+            action={<ReportSymptomsButton patientId={patientId} />}>
             Describe the symptoms in the patient&apos;s own words to get candidate conditions, rule-based risk, evidence and next steps.
           </EmptyState>
         </div>
@@ -40,7 +43,7 @@ export default function AnalysisPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Analysis" subtitle="Candidate conditions, their reasons, and what is still unknown." />
+      <PageHeader title="Analysis" subtitle="Candidate conditions, their reasons, and what is still unknown." actions={<RiskBadge risk={riskOf(latestWorkflow)} />} />
       <VerificationNotice verification={latestWorkflow.verification} />
       <FinalExplanation presentation={latestWorkflow.verification?.presentation} />
       <TemplateResult presentation={latestWorkflow.verification?.presentation} />
@@ -148,7 +151,7 @@ export default function AnalysisPage() {
               {knowledge.citations?.length || 0} evidence citation(s) retrieved
             </div>
             <div>
-              <span className="font-medium">Risk contribution: </span>{risk.insufficient_information ? "not assessed — not enough information" : <>overall bucket &quot;{risk.overall_bucket}&quot;</>}
+              <span className="font-medium">Risk contribution: </span>{RISK_LABEL[riskOf(latestWorkflow).category].toLowerCase()}
             </div>
             <div>
               <span className="font-medium">Uncertainty: </span>

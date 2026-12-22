@@ -73,7 +73,7 @@ with sync_playwright() as p:
         shot(patient, "02-patient-home")
 
     def assess():
-        patient.get_by_role("link", name="Assess symptoms").first.click()
+        patient.get_by_role("link", name="Report new symptoms").first.click()
         patient.get_by_role("button", name="Use the demo example").click()
         patient.get_by_role("button", name="Analyze Symptoms").click()
         expect(patient.get_by_text("Conditions a clinician could consider")).to_be_visible()
@@ -90,7 +90,7 @@ with sync_playwright() as p:
         expect(patient.locator('[data-agent="personalization_agent"]')).to_have_attribute("data-status", "completed")
 
     def history():
-        patient.get_by_role("button", name="Back to Dashboard").click()
+        patient.get_by_role("button", name="Back to overview").click()
         shot(patient, "04-patient-record")
         patient.get_by_role("navigation", name="Patient sections").get_by_role("link", name="Records").click()
         expect(patient.get_by_text("right hand shakes").first).to_be_visible()
@@ -120,9 +120,9 @@ with sync_playwright() as p:
 
     def emergency():
         patient.goto(f"{WEB}/")
-        patient.get_by_role("link", name="Assess symptoms").first.click()
+        patient.get_by_role("link", name="Report new symptoms").first.click()
         patient.get_by_role("textbox").first.fill("My face is drooping and I cannot speak properly")
-        patient.get_by_role("button", name="Update Assessment").click()
+        patient.get_by_role("button", name="Analyze Symptoms").click()
         expect(patient.get_by_role("alert").filter(has_text="emergency").first).to_be_visible()
         expect(patient.get_by_text("What was described can be a sign of an emergency").first).to_be_visible()
         shot(patient, "09-emergency")
@@ -135,14 +135,18 @@ with sync_playwright() as p:
         expect(patient.get_by_text("not a diagnosis").first).to_be_visible()
         shot(patient, "10-chat")
 
-    def monitoring():
-        doctor.get_by_role("link", name="Monitoring").first.click()
-        doctor.wait_for_timeout(1500)
-        shot(doctor, "11-monitoring")
+    def saved_entry():
+        doctor.get_by_role("link", name="Open patient record").or_(doctor.get_by_role("link", name="Overview")).first.click()
+        doctor.get_by_role("link", name="Open assessment").first.click()
+        expect(doctor.get_by_role("region", name="What was reported")).to_be_visible()
+        expect(doctor.get_by_text("Longitudinal / Biomarker Agent")).to_be_visible()      # the Monitoring agent still runs
+        expect(doctor.get_by_role("link", name="Monitoring", exact=True)).to_have_count(0)
+        shot(doctor, "11-saved-assessment")
+
 
     def consent():
         patient.goto(f"{WEB}/")
-        patient.get_by_role("link", name="Assess symptoms").first.click()
+        patient.get_by_role("link", name="Report new symptoms").first.click()
         patient.get_by_role("link", name="AI settings").click()
         expect(patient.get_by_text("That is a server setting, not consent.")).to_be_visible()
         expect(patient.get_by_text("External AI is switched off on this server.")).to_be_visible()
@@ -158,7 +162,7 @@ with sync_playwright() as p:
                      ("clinician signs in", doctor_login), ("clinician opens the case", doctor_case),
                      ("clinician approves the proposed step", doctor_approves),
                      ("clinician sees medications", doctor_tabs),
-                     ("clinician sees monitoring", monitoring), ("chat answers from the record", chat),
+                     ("clinician opens one saved assessment", saved_entry), ("chat answers from the record", chat),
                      ("the consent choice is explained", consent),
                      ("stroke warning signs are flagged as an emergency", emergency)]:
         step(name, fn)
