@@ -10,8 +10,8 @@ const OFF = {
   chat: "AI processing is off for this patient. Answers are fixed sentences filled in from the record, so they may not address your exact question.",
 };
 const ON = {
-  assessment: "AI processing is on. What you type is sent to Google Gemini, an outside AI service, with identifiers masked where they are recognised. Enter invented information only.",
-  chat: "AI processing is on. Your question and parts of the record may be sent to an outside AI service. AI answers are not checked by a clinician or by a second AI.",
+  assessment: "Uses Google Gemini, an outside AI service. Please use invented details only.",
+  chat: "Uses Google Gemini, an outside AI service. AI answers are not checked by a clinician or by a second AI.",
 };
 
 export function AiStatusNote({ patientId, screen }: { patientId: string; screen: "assessment" | "chat" }) {
@@ -31,9 +31,9 @@ export function AiStatusNote({ patientId, screen }: { patientId: string; screen:
   }, [patientId, screen]);
   if (on === null) return null;
   return (
-    <p role="status" className="notice notice-info text-xs">
+    <p role="status" className="text-xs text-neuro-muted">
       {on === "unknown" ? "The AI processing choice for this patient could not be shown." : on ? ON[screen] : OFF[screen]}{" "}
-      <Link href={`/patient/${patientId}/profile#ai-consent`} className="underline">See or change this choice</Link>
+      <Link href={`/patient/${patientId}/profile#ai-consent`} className="underline">AI settings</Link>
     </p>
   );
 }

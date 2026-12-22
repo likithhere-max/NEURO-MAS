@@ -121,7 +121,7 @@ export default function LoginPage() {
           {mode === "register" && ai?.fictional_data_only && (
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" required className="mt-1" checked={invented} onChange={(e) => setInvented(e.target.checked)} />
-              <span>I will use an invented name and invented health information only.</span>
+              <span>I will use an invented name and invented health information only. What I type is processed by Google Gemini, an outside AI service.</span>
             </label>
           )}
           {error && <div role="alert" className="notice notice-critical">{error}</div>}

@@ -61,7 +61,7 @@ export default function FinalExplanation({ presentation: p }: { presentation: an
       {view === "clinician" && (sections.clinician_summary ?? []).length === 0 && (
         <p className="text-neuro-muted">No clinician summary passed the checks. The agents&apos; own results are below.</p>
       )}
-      <div className="notice notice-warn">
+      <div className="notice notice-info">
         <p>{p.risk}</p>
         <ul className="mt-1 list-disc pl-5">
           {(p.next_steps ?? []).filter((s: string) => s !== p.emergency_message).map((s: string) => <li key={s}>{s}</li>)}

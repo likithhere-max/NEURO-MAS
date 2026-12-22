@@ -66,7 +66,7 @@ with sync_playwright() as p:
 
     def patient_login():
         patient.goto(f"{WEB}/login")
-        expect(patient.get_by_text("DEMO MODE")).to_be_visible()
+        expect(patient.get_by_text("Offline demo")).to_be_visible()
         shot(patient, "01-login")
         patient.get_by_role("button", name="Patient: Asha").click()
         patient.wait_for_url(f"{WEB}/")
@@ -144,7 +144,7 @@ with sync_playwright() as p:
         patient.goto(f"{WEB}/")
         patient.get_by_role("link", name="Assess symptoms").first.click()
         patient.get_by_role("link", name="See or change this choice").click()
-        expect(patient.get_by_text("Creating an account or signing in does not count")).to_be_visible()
+        expect(patient.get_by_text("That is a server setting, not consent.")).to_be_visible()
         expect(patient.get_by_text("External AI is switched off on this server.")).to_be_visible()
         shot(patient, "12-consent")
 

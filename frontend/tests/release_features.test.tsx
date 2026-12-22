@@ -114,7 +114,7 @@ describe("AI status line", () => {
   it.each([
     [consent, "assessment", /AI processing is off.*can miss things.*Emergency checks work the same/],
     [consent, "chat", /AI processing is off.*fixed sentences/],
-    [{ ...consent, status: "granted" }, "chat", /AI processing is on.*not checked by a clinician/],
+    [{ ...consent, status: "granted" }, "chat", /Uses Google Gemini, an outside AI service.*not checked by a clinician/],
     [{ ...consent, status: "granted", external_processing_mode: "disabled" }, "chat", /AI processing is off/],
     [{ ...consent, status: "needs_renewal" }, "assessment", /AI processing is off/],
   ] as const)("case %#", async (answer, page, expected) => {

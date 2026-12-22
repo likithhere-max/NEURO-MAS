@@ -29,7 +29,7 @@ os.environ.update({
     "SUPABASE_SECRET_KEY": "demo", "GEMINI_API_KEY": "", "EXTERNAL_PROCESSING_MODE": "disabled",
     "SYMPTOM_READER_FALLBACK": "true", "NOTIFICATION_CHANNEL": "none", "OPENFDA_ENABLED": "false",
     "PERSIST_VIA_RPC": "false", "SYNTHETIC_RESEARCH_ENABLED": "false", "AUTO_CONFIRM_EMAIL": "false",
-    "REQUIRE_PATIENT_CONSENT": "true", "FRONTEND_URL": WEB,
+    "REQUIRE_PATIENT_CONSENT": "false", "PROTOTYPE_FICTIONAL_DATA_ONLY": "true", "AI_PROCESSING_ENABLED": "false", "FRONTEND_URL": WEB,
     "CORS_ORIGINS": f'["{WEB}", "{WEB.replace("localhost", "127.0.0.1")}"]',
 })
 

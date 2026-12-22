@@ -3,17 +3,14 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AgentPipeline from "@/components/AgentPipeline";
 import AssessmentSummary from "@/components/AssessmentSummary";
 import FinalExplanation from "@/components/FinalExplanation";
-import PrototypeNotice, { aiSentence } from "@/components/PrototypeNotice";
+import { AiStatusNote } from "@/components/AiStatusNote";
 import RecoveryLog from "@/components/RecoveryLog";
 import { ConsentCard } from "@/components/PrivacyControls";
 import { api } from "@/lib/api";
-import { resetAiSettingsCache } from "@/lib/ai";
 import { applyStage, stageStyle } from "@/lib/progress";
 import { aiStatusText } from "@/components/VerificationNotice";
 
 const text = () => document.body.textContent ?? "";
-const AI = { ai_processing_enabled: true, configured: true, service: "Google Gemini", consent_required: false, fictional_data_only: true,
-  notice: "College prototype for invented patients only.", verification: true, explanation: true, recovery: true };
 const EXPLAINED = {
   kind: "ai_synthesis", reason: "completed", headline: "Your assessment, explained", ai_verification: "An independent AI review compared the results.",
   meaning: "It is not a diagnosis and no clinician has checked it.", risk: "The rule-based risk level is \"medium\".", next_steps: ["EMERGENCY LINE", "A clinician needs to review this result."],
@@ -22,24 +19,16 @@ const EXPLAINED = {
     uncertainties: [{ text: "The medicine check failed.", refs: ["P1"] }], clinician_summary: [{ text: "Left hand tremor reported.", refs: ["P1"] }] },
 };
 
-beforeEach(() => { resetAiSettingsCache(); vi.restoreAllMocks(); });
+beforeEach(() => { vi.restoreAllMocks(); });
 
-describe("prototype notice", () => {
-  const serve = (body: any, ok = true) => vi.stubGlobal("fetch", vi.fn(async () => ({ ok, json: async () => body, text: async () => "" })));
-  it("says invented patients only, names the service and never calls masked data anonymous", async () => {
-    serve(AI);
-    render(<PrototypeNotice />);
-    await waitFor(() => expect(text()).toContain("invented patients only"));
-    expect(text()).toContain("Google Gemini");
-    expect(text()).toContain("this is not anonymous");
+describe("what is said about the outside AI service, now that there is no bar on every page", () => {
+  it("one plain line where text is typed names the service and asks for invented details", async () => {
+    vi.spyOn(api, "getAiConsent").mockResolvedValue({ ai_active: true } as any);
+    const { container } = render(<AiStatusNote patientId="p" screen="assessment" />);
+    await waitFor(() => expect(text()).toContain("Uses Google Gemini, an outside AI service"));
+    expect(text()).toContain("invented details only");
+    expect(container.querySelector(".notice")).toBeNull();
   });
-  it("shows nothing on a server that is not the prototype or does not know this address", async () => {
-    serve({}, false);
-    const { container } = render(<PrototypeNotice />);
-    await waitFor(() => expect(fetch).toHaveBeenCalled());
-    expect(container.textContent).toBe("");
-  });
-  it("says when AI is off", () => expect(aiSentence({ ...AI, ai_processing_enabled: false })).toMatch(/switched off.*nothing is sent/));
 });
 
 describe("final explanation", () => {
@@ -70,6 +59,15 @@ describe("final explanation", () => {
     render(<AssessmentSummary workflow={workflow("synthesis_failed_timeout")} />);
     expect(text()).toContain("Conditions worth considering");
     expect(text()).toContain("Found only after AI matched your words");
+  });
+  it("no medicines on record is not shown as a failed check, and a real failure still is", () => {
+    const run = (status: string) => { const w: any = workflow("synthesis_failed_timeout"); w.agent_results.medication_safety_agent = { status, findings: [] }; return w; };
+    const { unmount } = render(<AssessmentSummary workflow={run("insufficient_data")} />);
+    expect(text()).toContain("No medicines are on this record");
+    expect(text()).not.toContain("did not finish");
+    unmount();
+    render(<AssessmentSummary workflow={run("failed")} />);
+    expect(text()).toContain("The medication check did not finish");
   });
   it("hides them when the review did not complete", () => {
     render(<AssessmentSummary workflow={workflow("failed_timeout")} />);

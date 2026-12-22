@@ -31,7 +31,7 @@ export default function MedicationsPage() {
             ))}
           </>
         )}
-        <p className="notice notice-warn mt-3">No result, or no interaction found, is not proof that a combination is safe.</p>
+        <p className="mt-3 text-xs text-neuro-muted">No result, or no interaction found, is not proof that a combination is safe.</p>
       </section>
       <AllergyList patientId={patientId} />
       <MedicationHistory patientId={patientId} />

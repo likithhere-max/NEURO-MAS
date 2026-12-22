@@ -95,7 +95,7 @@ export function ConsentCard({ patientId }: { patientId: string }) {
           {switchedOff ? (
             <p className="notice notice-info">External AI is switched off on this server.</p>
           ) : byDefault ? (
-            <p className="notice notice-warn">Do not enter real names or real health information. You can turn AI off for this patient at any time.</p>
+            <p className="text-neuro-muted">Please use invented names and details only. You can turn AI off for this patient at any time.</p>
           ) : !consent.enforced ? (
             <p className="notice notice-warn">
               This server is not set to require consent: text may be sent to the outside service even without it.

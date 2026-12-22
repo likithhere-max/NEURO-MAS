@@ -190,11 +190,10 @@ def main():
             page = browser.new_page()
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(base + "/login", wait_until="networkidle")
-            note = page.get_by_label("About this prototype").inner_text()
-            check("prototype notice before sign-in: invented patients only, AI service named, not called anonymous",
-                  "invented patients only" in note and "Google Gemini" in note and "not anonymous" in note, note)
+            check("no notice bar above the page", page.get_by_label("About this prototype").count() == 0)
             page.get_by_role("button", name="Create an account").click()
-            check("sign-up asks to use invented information only", page.get_by_text("I will use an invented name").count() == 1)
+            check("sign-up asks for invented information only and names the AI service",
+                  "Google Gemini" in page.get_by_text("I will use an invented name").inner_text())
             page.get_by_role("button", name="Already have an account").click()
             page.get_by_label("Email").fill("doc.a@example.com")
             page.get_by_label("Password").fill(pw)
@@ -236,7 +235,7 @@ def main():
             page.get_by_label("Unreviewed result").wait_for(timeout=60000)
             body = page.inner_text("body")
             check("master switch off: the screens say so, the assessment works, nothing is sent",
-                  "AI is switched off" in body and "Essential tremor" in body + " " and fake.requests == [], body[:500])
+                  "AI processing is switched off" in body and "Essential tremor" in body + " " and fake.requests == [], body[:500])
             for width, height in ((390, 844), (820, 1180), (1440, 900)):
                 page.set_viewport_size({"width": width, "height": height})
                 page.goto(f"{base}/patient/{pid_c}/analysis", wait_until="networkidle")

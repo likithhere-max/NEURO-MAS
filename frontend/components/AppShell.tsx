@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ALERTS_CHANGED, api, loadSession, SESSION_EXPIRED } from "@/lib/api";
 import NavBar from "@/components/NavBar";
-import PrototypeNotice from "@/components/PrototypeNotice";
 import Icon from "@/components/icons";
 import { Avatar } from "@/components/ui";
 
@@ -118,7 +117,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return () => { live = false; };
   }, [path, bare, changes]);
 
-  if (bare) return <main className="min-h-screen"><PrototypeNotice />{children}</main>;
+  if (bare) return <main className="min-h-screen">{children}</main>;
 
   return (
     <div className="min-h-screen">
@@ -169,7 +168,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
         </header>
-        <PrototypeNotice />
         <main id="content" className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6">{children}</main>
       </div>
     </div>

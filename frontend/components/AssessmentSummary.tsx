@@ -67,7 +67,9 @@ export default function AssessmentSummary({ workflow }: { workflow: any }) {
       <section className="card">
         <h3 className="card-title">Medication safety</h3>
         <p className="card-sub mb-3">Rule table and allergy list. It never proposes a dose change.</p>
-        {!finished(medication) ? (
+        {medication?.status === "insufficient_data" ? (
+          <p className="text-sm text-neuro-muted">No medicines are on this record, so nothing was checked. That is not proof that there are none.</p>
+        ) : !finished(medication) ? (
           <p className="notice notice-warn">The medication check did not finish. Nothing can be said about safety.</p>
         ) : medFindings.length === 0 ? (
           <p className="text-sm text-neuro-muted">The rules raised nothing. That is not proof the combination is safe.</p>

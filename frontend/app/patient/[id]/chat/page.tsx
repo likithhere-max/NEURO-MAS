@@ -101,7 +101,7 @@ export default function ChatPage() {
           <p className="text-neuro-muted">No assessment yet, so answers can only be general.</p>
         )}
         <Link href={`/patient/${patientId}/evidence`} className="link mt-3 inline-block text-xs">See the sources</Link>
-        <p className="notice notice-warn mt-3 text-xs">Answers are not a clinician&apos;s advice. In an emergency, call your local emergency number.</p>
+        <p className="mt-3 text-xs text-neuro-muted">Answers are not a clinician&apos;s advice. In an emergency, call your local emergency number.</p>
       </aside>
     </div>
   );
