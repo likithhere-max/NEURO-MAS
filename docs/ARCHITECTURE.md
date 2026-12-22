@@ -110,7 +110,7 @@ the graph itself, LangGraph becomes worth its weight — that's listed in `docs/
 | Knowledge / RAG | `agents/knowledge.py` | 0.80 | Lexical retrieval over the curated, source-tagged disease KB |
 | Risk Stratification | `agents/risk.py` | 0.70 | Weighted-factor `heuristic_score` (fall/seizure/deterioration) |
 | Personalization | `agents/personalization.py` | 0.70 | ΔP-driven monitoring/education plan, tied to this patient's own data |
-| Patient Copilot | `agents/copilot.py` | 0.50 | Plain-language explanation of an already-computed decision only |
+| Patient Copilot (excluded, not registered) | `agents/copilot.py` | – | Unused; see release/COPILOT_DECISION.md |
 
 The **Orchestrator** (`orchestrator/orchestrator.py`) is not itself an agent in the registry — it's
 the conductor that routes tasks, aggregates results into `upstream_results` for downstream agents (the

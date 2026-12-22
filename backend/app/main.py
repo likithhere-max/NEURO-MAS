@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.routes import agents, alerts, auth, caregivers, chat, cohort, knowledge, ml_demo, monitoring, patients, reports, research_models, signals, workflows
+from app.api.routes import agents, alerts, auth, caregivers, chat, cohort, knowledge, ml_demo, monitoring, patients, reports, research_models, signals, system, workflows
 from app.core.config import get_settings
 from app.core.supabase_client import get_authed_client
 from app.services.auth import get_current_user
@@ -106,6 +106,7 @@ app.include_router(signals.router, prefix=settings.api_v1_prefix)
 app.include_router(research_models.router, prefix=settings.api_v1_prefix)
 app.include_router(caregivers.router, prefix=settings.api_v1_prefix)
 app.include_router(cohort.router, prefix=settings.api_v1_prefix)
+app.include_router(system.router, prefix=settings.api_v1_prefix)
 @app.get("/")
 def root():
     return {

@@ -51,8 +51,9 @@ def test_permanent_error_is_not_retried(monkeypatch):
 
 
 def test_transient_error_is_retried_three_times(monkeypatch):
+    from app.core import privacy
     mod, calls = _real_call(monkeypatch, _APIErr(503))
-    with pytest.raises(_APIErr):
+    with privacy.processing_scope(purpose="t", consent=True), pytest.raises(_APIErr):
         mod._call_gemini("m", "c", {})
     assert calls["n"] == 3
 
@@ -72,7 +73,7 @@ async def test_diagnostic_queries_with_free_text_not_the_placeholder_label(monke
     async def fake_match(terms, known, top_k=5):
         seen["terms"] = terms
         return []
-    monkeypatch.setattr(dg.knowledge_retriever, "match_symptoms", fake_match)
+    monkeypatch.setattr(dg.knowledge_retriever, "match_symptom_profile", _as_profile(fake_match))
     obs = [{"modality": "symptom", "name": "patient-reported symptoms (verbatim)", "free_text": "my hands shake when resting"},
            {"modality": "symptom", "name": "resting tremor", "free_text": ""}]
     await NeuroDiagnosticAgent().execute(_t({"observations": obs}), PatientState(patient_id="p"))
@@ -91,3 +92,12 @@ async def test_knowledge_agent_strength_and_confidence_are_derived_not_constant(
     assert {e.strength for e in r.evidence} == {0.9}        # the candidate's own retrieval score, not 0.7
     assert "confidence_is_kb_coverage_not_probability" in r.warnings
     assert r.raw_payload["citations"] and all(c["source_url"] for c in r.raw_payload["citations"])
+
+
+def _as_profile(fake):
+    """The diagnostic agent now asks the retriever for candidates plus the rejected ones (2026-12-22 audit); wrap a
+    fake that returns a plain candidate list."""
+    async def profile(terms, known, top_k=5):
+        cands = await fake(terms, known, top_k)
+        return {"candidates": cands, "unsupported_candidates": [], "no_match": not cands, "query_used": " ".join(terms)}
+    return profile

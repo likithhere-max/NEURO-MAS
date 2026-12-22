@@ -42,15 +42,43 @@ def _tokenize(text: str) -> set[str]:
     return set(_WORD_RE.findall(text.lower())) - STOPWORDS
 
 
+PROPOSALS_PATH = DATA_PATH.parent / "kb_proposals" / "2026-12-22.json"
+
+
+def apply_proposals(diseases: list[dict[str, Any]], proposals: dict) -> list[dict[str, Any]]:
+    """Returns a NEW list: proposed entries appended (marked by their review_status) and amendments' symptoms added.
+    The input list is not modified. Unknown ids in amendments are ignored."""
+    out = [dict(d) for d in diseases]
+    by_id = {d["disease_id"]: d for d in out}
+    for e in proposals.get("new_entries", []):
+        if e["disease_id"] not in by_id:
+            out.append(dict(e))
+            by_id[e["disease_id"]] = out[-1]
+    for a in proposals.get("amendments", []):
+        d = by_id.get(a["disease_id"])
+        if d is not None:
+            d["symptoms"] = list(d.get("symptoms") or []) + [s for s in a.get("add_symptoms", []) if s not in (d.get("symptoms") or [])]
+            d["source_urls"] = list(d.get("source_urls") or []) + [u for u in a.get("source_urls", []) if u not in (d.get("source_urls") or [])]
+            d["pending_amendment"] = a.get("review_status", "PENDING_CLINICIAN_REVIEW")
+    return out
+
+
 class KnowledgeBaseService:
-    def __init__(self, path: Path = DATA_PATH):
+    def __init__(self, path: Path = DATA_PATH, proposals_path: Path | None = None):
         raw = json.loads(path.read_text(encoding="utf-8"))
         self.meta = raw.get("_meta", {})
         self.diseases: list[dict[str, Any]] = raw.get("diseases", [])
+        if proposals_path is not None:        # research only: never on in production (KB_INCLUDE_PROPOSALS defaults false)
+            self.diseases = apply_proposals(self.diseases, json.loads(proposals_path.read_text(encoding="utf-8")))
+            self.meta = {**self.meta, "includes_unreviewed_proposals": str(proposals_path.name)}
         self._by_id = {d["disease_id"]: d for d in self.diseases}
 
         # Precompute a bag-of-words index per disease for lexical retrieval.
         self._index: dict[str, set[str]] = {}
+        # Symptom vocabulary only (2026-12-22 audit F9): the listed symptoms. The names, the definition and
+        # the red-flag checklist used to be indexed too, so words such as "one", "minutes" or "side" were reported as
+        # "matched symptoms" although they describe the condition, not a symptom the patient shares with it.
+        self._symptom_index: dict[str, set[str]] = {}
         for d in self.diseases:
             blob = " ".join(
                 [
@@ -61,7 +89,12 @@ class KnowledgeBaseService:
                     " ".join(d.get("red_flags", []) or []),
                 ]
             )
-            self._index[d["disease_id"]] = _tokenize(blob)
+            self._index[d["disease_id"]] = _tokenize(blob)      # kept for question retrieval (chat), not symptom matching
+            self._symptom_index[d["disease_id"]] = _tokenize(" ".join(d.get("symptoms", []) or []))
+
+    def symptom_terms(self, disease_id: str) -> set[str]:
+        """Content words of the condition's listed symptoms (what a shared symptom can be read from)."""
+        return set(self._symptom_index.get(disease_id, set()))
 
     def get(self, disease_id: str) -> dict[str, Any] | None:
         return self._by_id.get(disease_id)
@@ -104,6 +137,12 @@ class KnowledgeBaseService:
     def match_symptoms(self, symptom_terms: list[str], top_k: int = 5) -> list[dict[str, Any]]:
         """Return diseases ranked by symptom-term overlap, with the overlap
         score attached as `_match_score` and `_matched_terms` for evidence.
+
+        _match_score = |Q ∩ S_d| / |Q|: the share of the reported content words that occur in condition d's listed
+        symptoms (Q = content words of the reported symptoms, S_d = content words of d's symptom list). It answers "how
+        much of what was reported does this profile contain", is in [0, 1], and is not a probability. Alternatives
+        (Dice, Jaccard) penalise long symptom lists instead; without labelled evidence that either ranks better, the
+        existing definition is kept (audit 2026-12-22).
         """
         q_tokens: set[str] = set()
         for term in symptom_terms:
@@ -112,7 +151,7 @@ class KnowledgeBaseService:
             return []
         results = []
         for d in self.diseases:
-            idx = self._index[d["disease_id"]]
+            idx = self._symptom_index[d["disease_id"]]
             overlap = q_tokens & idx
             if not overlap:
                 continue
@@ -127,4 +166,6 @@ class KnowledgeBaseService:
 
 @lru_cache
 def get_knowledge_base() -> KnowledgeBaseService:
-    return KnowledgeBaseService()
+    from app.core.config import get_settings
+    include = bool(getattr(get_settings(), "kb_include_proposals", False))
+    return KnowledgeBaseService(proposals_path=PROPOSALS_PATH if include else None)

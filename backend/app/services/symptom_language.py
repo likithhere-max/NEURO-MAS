@@ -155,8 +155,12 @@ _rule("sleep_problem", _w(r"(?:cannot|can hardly|hard to|struggle to|takes? (?:m
       unless=r"\bto sleep fine\b")
 _rule("sleep_problem", _w(r"(?:no|zero) (?:proper |good )?sleep|not (?:been )?sleeping|(?:do|does|did) not sleep|"
                           r"not able to sleep|unable to sleep|neend nahi"))
-_rule("action_tremor", _w(r"(?:kinetic|postural|action|intention) tremors?"))
-_rule("rest_tremor", SHAKE, RESTING, gap=10, unless=r"(?:perfectly|quite|completely) still|rock steady")
+_rule("action_tremor", _w(r"(?:kinetic|postural|action|intention)(?: \w+)? tremors?"))     # also "kinetic hand tremor" (22 Dec 2026)
+_rule("rest_tremor", SHAKE, RESTING, gap=10, unless=r"(?:perfectly|quite|completely) still|rock steady|"
+      # 22 Dec 2026: "improves at rest", "steady when they are resting" say the opposite of a resting tremor. Essential tremor's
+      # own entry was read as a resting tremor, so "my hands shake when I drink tea" found nothing.
+      r"\b(?:improv\w*|better|eas(?:e|es|ing)|stop(?:s|ped)?|settl\w*|steady|fine|calms?|disappears?|goes away|go away)\b"
+      r"(?: (?:when|at|with|while|if|once|they|it|is|are|my|hands?|i|am|the)){0,6} (?:at rest|rest\w*|in my lap|sit\w*|relax\w*|doing nothing)")
 _rule("action_tremor", SHAKE, USING, gap=8)
 _rule("action_tremor", _w(r"spill\w*|slosh\w*|splash\w*"), _w(r"cup|mug|glass|tea|coffee|chai|drink\w*|soup|spoon|water"),
       gap=7)
@@ -335,7 +339,7 @@ _DENIED_AFTER = re.compile(r"^[^.;!?]{0,20}?\b(?:is|are|has)?\s*(?:not|never)\s+
 
 _RELATIVE = (r"(?:father|mother|dad|mum|mom|papa|mummy|wife|husband|partner|son|daughter|brother|sister|grand\w+|"
              r"nan|uncle|aunt|cousin|friend|neighbou?r|colleague|boss|flatmate|roommate|baby|child|kid)")
-_SUBJECT = re.compile(rf"\b(?P<self>i|me|myself|mine)\b|\b(?P<other>(?:my|our) (?:\w+ )?{_RELATIVE}s?|he|she)\b|"
+_SUBJECT = re.compile(rf"\b(?P<self>i|me|myself|mine)\b|(?P<other2>^\s*(?:and |but |also )?(?:mother|mom|mum|father|dad|papa|gran\w*|uncle|aunt\w*)\b(?! and i\b))|\b(?P<other>(?:my|our) (?:\w+ )?{_RELATIVE}s?|he|she)\b|"
                       rf"\b(?P<self2>my|our)\b(?! (?:\w+ )?{_RELATIVE})")
 _REPORTS_ON_ME = re.compile(rf"\b(?:{_RELATIVE}|he|she|they|people|everyone|family)\b[^.;]{{0,25}}?\b(?:says?|said|told|"
                             r"thinks?|notic\w+|keeps? (?:saying|telling|asking)|complain\w*|points? out|reckons?|feels?)\b"
@@ -355,7 +359,8 @@ _UNCERTAIN = re.compile(r"\b(?:maybe|may be|might|possibly|perhaps|not sure|not 
                         r"or (?:is it|am i) just|seems? like it could|pata nahi)\b")
 _PAST = re.compile(r"\b(?:used to(?! be)|no longer|not any ?more|any ?more now|went away|gone away|are gone|gone now|"
                    r"(?:it|that|which) (?:has )?stopped|resolved|cleared(?: up)?|got better|is better now|fine now|okay now|sorted now|"
-                   r"(?<!than )(?<!compared to )last (?:year|month)|years? (?:ago|back)|months? (?:ago|back)|as a (?:child|kid|teenager)|"
+                   r"(?<!than )(?<!compared to )last (?:year|month)|years? (?:ago|back)|months? (?:ago|back)|as a (?:child|kid|teenager|toddler|baby|boy|girl|student|young \w+)|"
+                   r"recovered (?:fully|completely)|(?:fully|completely) recovered|nothing since|not had (?:one|any|it|that) since|"
                    r"when i was|in the past|previously|back then|in (?:19|20)\d\d|once upon|had it before|in childhood|decade ago|"
                    r"back to (?:normal|full strength)|(?:has )?(?:completely )?settled|come out of it|gone today|"
                    r"(?:okay|fine|normal) today|for a (?:while|few \w+) (?:after|but|last))\b")
@@ -365,7 +370,7 @@ _RESOLVED = re.compile(r"\b(?:back to (?:normal|full strength)|returned to norma
                        r"who (?:cannot|can not))\b")
 _STILL_NOW = re.compile(r"\b(?:still|again|now|since|ever since|these days|lately|recently|currently|today|getting worse|"
                         r"started|come back|came back|returned)\b")
-_COMPARISON = re.compile(r"\b(?:than|like|as)\s+(?:\w+\s){0,2}?(?:i\s+)?used to\b|\bused to\b[^.;]{0,50}\b(?:now|but)\b")
+_COMPARISON = re.compile(r"\b(?:than|like|as|which|that|things)\s+(?:\w+\s){0,2}?(?:i\s+)?(?:always |never )?used to\b|\bused to\b[^.;]{0,50}\b(?:now|but)\b")
 
 
 @dataclass(frozen=True)
@@ -399,8 +404,16 @@ def _spans(sentence: str, parts, gap: int):
             yield min(c[0] for c in chosen), max(c[1] for c in chosen), [c[0] for c in chosen]
 
 
+# "never had a headache like this", "never had such dizziness": a first time, not a denial (22 Dec 2026; it was dropped).
+_FIRST_TIME = re.compile(r"\bnever\b[^.,;!?]{0,60}\b(?:like this|such|(?:this|so|as) (?:bad|severe|strong|painful|intense)|until (?:now|today|this))\b")
+# "my father has a tremor and so do i": the symptom is the writer's as well.
+_ME_TOO = re.compile(r"\b(?:so (?:do|have|am|did) i|me too|as do i|i (?:do|have it|get it) (?:too|as well)|now (?:i|me)(?: too)?$|same as me)\b")
+
+
 def _negated(sentence: str, start: int, end: int, part_starts: list[int]) -> bool:
     """A negation before any of the parts ("i sleep fine, no trouble sleeping") or right after the whole."""
+    if _FIRST_TIME.search(sentence):
+        return False
     if re.search(r"\bonly (?:when|while|if)\b", sentence[start:end]):      # "not at rest, only when pouring"
         return False
     if _DENIED_INSIDE.search(sentence[start:end]) or _DENIED_AFTER.search(sentence[end:]):
@@ -420,7 +433,7 @@ def _negated_before(sentence: str, start: int) -> bool:
 
 
 def _other_person(sentence: str, start: int, end: int) -> bool:
-    if _REPORTS_ON_ME.search(sentence):
+    if _REPORTS_ON_ME.search(sentence) or _ME_TOO.search(sentence) or re.search(r"\bmy (?:speech|words|voice|handwriting|writing)\b", sentence):
         return False
     named = re.search(r"\b(?:grandma|grandpa|grandad|granny|grandads|dad|dads|mum|mums|appa|amma|uncle|aunty?|auntie)\b", sentence[:start])
     found = [m for m in _SUBJECT.finditer(sentence[:end])]
@@ -430,7 +443,7 @@ def _other_person(sentence: str, start: int, end: int) -> bool:
     if not found:
         return False
     before = [m for m in found if m.start() < start] or found
-    return before[-1].lastgroup == "other"
+    return before[-1].lastgroup in ("other", "other2")
 
 
 def _status(sentence: str, start: int, end: int, part_starts: list[int]) -> str:

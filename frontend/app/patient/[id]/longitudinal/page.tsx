@@ -14,7 +14,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
 import { api } from "@/lib/api";
-import { metricLabel } from "@/lib/format";
+import { metricLabel, readableText } from "@/lib/format";
 import MonitoringPanel from "@/components/MonitoringPanel";
 import { PageHeader } from "@/components/ui";
 
@@ -261,7 +261,7 @@ export default function LongitudinalPage() {
         )}
         {agentResult && (
           <div className="space-y-3">
-            <p className="text-sm text-neuro-text">{agentResult.reasoning_summary}</p>
+            <p className="text-sm text-neuro-text">{readableText(agentResult.reasoning_summary)}</p>
             {findings.length === 0 && (
               <div className="text-xs text-neuro-muted">
                 Nothing to show yet — set a baseline &amp; current value above for an instant classification, or log

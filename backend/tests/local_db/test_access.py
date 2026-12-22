@@ -91,7 +91,7 @@ BODIES: dict[tuple[str, str], object] = {
     ("POST", "/workflows/neurological-assessment/{patient_id}"): {"observations": {}},
     ("POST", "/workflows/symptom-assessment/{patient_id}"): {"free_text": "my hand shakes"},
     ("POST", "/workflows/symptom-assessment/{patient_id}/stream"): {"free_text": "my hand shakes"},
-    ("PUT", "/patients/{patient_id}/ai-consent"): {"granted": True},
+    ("PUT", "/patients/{patient_id}/ai-consent"): {"granted": True, "text_version": "2026-12-22.1", "patient_agreed_in_person": True},
 }
 ID_PARAMS = {"patient_id": "pid", "workflow_id": "workflow", "action_id": "action", "alert_id": "alert",
              "medication_id": "med", "link_id": "link", "contact_id": "contact"}

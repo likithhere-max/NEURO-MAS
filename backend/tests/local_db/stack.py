@@ -93,6 +93,7 @@ class LocalStack:
         self.port, self.rest_port = free_port(), free_port()
         self.url = f"http://127.0.0.1:{self.port}"
         self.users: dict[str, dict] = {}           # email -> {id, password}
+        self.db_delay_s = 0.0                      # simulated network time per database request (benchmarks only)
         self.recoveries: list[str] = []            # e-mail addresses a reset link was "sent" to
         self.key = ec.generate_private_key(ec.SECP256R1())
         public = json.loads(jwt.algorithms.ECAlgorithm.to_jwk(self.key.public_key()))
@@ -281,6 +282,8 @@ class LocalStack:
                                       {"Content-Type": "application/json"})
                 if not url.path.startswith("/rest/v1"):
                     return self._send(404, b"", {})
+                if stack.db_delay_s:
+                    time.sleep(stack.db_delay_s)
                 target = f"http://127.0.0.1:{stack.rest_port}{url.path[len('/rest/v1'):] or '/'}"
                 if url.query:
                     target += "?" + url.query

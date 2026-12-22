@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { usePatient } from "@/components/PatientContext";
+import { candidateScore } from "@/lib/scores";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -65,7 +66,7 @@ export default function DiseaseInfoPage() {
         <div className="rounded-lg bg-neuro-panel2 border border-neuro-border px-3 py-2 text-xs text-neuro-muted mb-4">
           The system identified this as a condition worth considering based on the available information — this is
           not a confirmed diagnosis.
-          {candidate && ` Match score ${(candidate.confidence || 0).toFixed(2)} of 1 (heuristic, not a probability).`}
+          {candidate && ` ${candidateScore(candidate).label.replace(/^./, (x) => x.toUpperCase())} ${candidateScore(candidate).value.toFixed(2)} of 1 (closeness of wording, not a probability).`}
         </div>
 
         <Section title="What it is">{disease.definition}</Section>

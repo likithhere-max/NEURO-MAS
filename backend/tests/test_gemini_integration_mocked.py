@@ -34,6 +34,13 @@ class _Models:
 
 
 @pytest.fixture
+def consented():
+    """Every call needs the patient's consent (owner decision, 22 Dec 2026)."""
+    with privacy.processing_scope(purpose="t", consent=True):
+        yield
+
+
+@pytest.fixture
 def fake(monkeypatch):
     monkeypatch.setattr(g, "_call_gemini", _REAL_CALL)
     monkeypatch.setattr(_REAL_CALL.retry, "sleep", lambda s: None)
@@ -55,20 +62,20 @@ def test_every_request_has_a_network_timeout(monkeypatch):
     assert seen["http_options"].timeout == g.REQUEST_TIMEOUT_MS == 30_000
 
 
-def test_rate_limit_is_retried_then_succeeds(fake):
+def test_rate_limit_is_retried_then_succeeds(fake, consented):
     models = fake(_ApiError(429), _ApiError(503), _Out(ok="y"))
     assert g.generate_structured("p", _Out).ok == "y" and len(models.calls) == 3
 
 
 @pytest.mark.parametrize("code,attempts", [(429, 3), (400, 1), (401, 1), (403, 1)])
-def test_retry_limit(fake, code, attempts):
+def test_retry_limit(fake, consented, code, attempts):
     models = fake(*[_ApiError(code)] * 4)
     with pytest.raises(g.GeminiServiceError):
         g.generate_structured("p", _Out)
     assert len(models.calls) == attempts
 
 
-def test_output_that_does_not_match_the_schema_is_an_error(fake):
+def test_output_that_does_not_match_the_schema_is_an_error(fake, consented):
     fake(None)
     with pytest.raises(g.GeminiServiceError):
         g.generate_structured("p", _Out)

@@ -26,6 +26,7 @@ import re
 
 from app.ai.gemini_service import ExternalProcessingBlockedError, GeminiServiceError, generate_structured
 from app.core.config import get_settings
+from app.services import output_verification
 from app.services.clinical_rules import detect_emergency_detailed
 from app.services.knowledge_base import get_knowledge_base
 
@@ -64,11 +65,14 @@ SYSTEM_INSTRUCTION = (
     "You are the NEURO-MAS Patient Assistant, a decision-support chat layer over an "
     "already-computed, already safety-checked multi-agent neurological assessment. "
     "You are given a structured summary of that assessment (symptoms, candidate "
-    "conditions with confidence, risk factors, evidence citations, missing "
+    "conditions with a similarity score, risk factors, evidence citations, missing "
     "information) and the recent conversation. Rules, no exceptions: "
     "(1) Answer ONLY using facts present in the provided context -- never invent a "
-    "symptom, condition, confidence number, evidence source, or risk factor that "
-    "isn't there. "
+    "symptom, condition, score, evidence source, or risk factor that "
+    "isn't there. A similarity score only says how closely the wording of the reported symptoms resembles a "
+    "knowledge-base entry; small differences between scores mean nothing. Never quote it as a reason to believe a "
+    "condition is present; never call it a confidence, probability, likelihood or chance, and never present it "
+    "as a percentage. "
     "(2) If the user asks about something not covered by the context, say plainly "
     "that it isn't available rather than guessing. "
     "(3) Never state a definitive diagnosis -- the context contains candidate "
@@ -87,6 +91,16 @@ SYSTEM_INSTRUCTION = (
 _URL_RE = re.compile(r"https?://[^\s)\]>\"']+")
 
 
+# Safety net for the model's wording: a similarity score must not be read as diagnostic certainty.
+_SCORE_AS_CONFIDENCE_RE = re.compile(
+    r"\b(?:a |an )?(?:confidence|probability|likelihood|certainty)(?: score| level| value)?(?: of)?(\s*(?:=|:)?\s*)(0?\.\d+|1\.0+|\d{1,3}\s?%)",
+    re.IGNORECASE)
+
+
+def _match_score_wording(text: str) -> str:
+    return _SCORE_AS_CONFIDENCE_RE.sub(lambda m: "a similarity score of " + m.group(2) + " (closeness of wording, not a probability)", text)
+
+
 def _references(question: str, context: dict) -> tuple[str, list[dict]]:
     """Knowledge entries for the question, plus the citation list. Citations come from stored data, never the model."""
     entries = get_knowledge_base().retrieve_for_question(question)
@@ -99,6 +113,46 @@ def _references(question: str, context: dict) -> tuple[str, list[dict]]:
     unique = {c["source_url"]: c for c in cites if c.get("source_url")}
     block = "REFERENCE (general background, pending clinician verification):\n" + "\n".join(lines) + "\n\n" if lines else ""
     return block, list(unique.values())[:4]
+
+
+AI_LABEL = ("\n\n(Written by an AI from your record. It has not been checked by a second AI step or by a clinician.)")
+
+
+def _breaks_rules(text: str) -> str | None:
+    """The same wording rules as for agent summaries. They catch known patterns only."""
+    for x in re.split(r"(?<=[.!?])\s+", text):
+        denied = output_verification._NEGATED.search(x)
+        if output_verification.DOSE_INSTRUCTION.search(x) and not denied:
+            return "dose_instruction"
+        if output_verification.DIAGNOSIS_WORDING.search(x) and not denied:
+            return "diagnosis_wording"
+        if output_verification.plays_down(x):
+            return "plays_down_urgency"
+        if output_verification.FALSE_CERTAINTY.search(x) and not denied:
+            return "false_certainty"
+        if output_verification.MEDICATION_SAFETY_CLAIM.search(x) and not denied:
+            return "medication_safety_claim"
+    return None
+
+
+def record_based_answer(question: str, context: dict, why: str) -> dict:
+    """A fixed-sentence answer from the stored record. No model. Says what is recorded and what it does not mean."""
+    lines = [why, "Here is what is on file from the latest assessment:"]
+    symptoms = [str(x) for x in context.get("reported_symptoms") or [] if x]
+    lines.append("- Symptoms recorded: " + (", ".join(symptoms[:8]) if symptoms else "none could be read") + ".")
+    names = [(c["name"], [str(t).replace("_", " ") for t in (c.get("shared_reported_symptoms") or c.get("matched_terms") or [])[:4]])
+             for c in (context.get("diagnostic_candidates") or [])[:3]]
+    lines.append("- Conditions being considered: " + ("; ".join(n + (f" (shares: {', '.join(t)})" if t else "") for n, t in names) + ". "
+                 "These are not a diagnosis." if names else "none. That does not mean nothing is wrong."))
+    level = str(context.get("risk_overall_bucket") or "")
+    lines.append("- Rule-based risk level: " + (f"{level}. It is a simple score, not a validated medical measure."
+                 if level and not level.startswith("not assessed") else "not assessed. That does not mean the risk is low."))
+    block, citations = _references(question, context)
+    about = [x[2:] for x in block.splitlines() if x.startswith("- ")]
+    if about:
+        lines.append("General background (not a finding about you): " + " ".join(about[:1]))
+    lines.append("A clinician needs to review this. If something is sudden, severe or getting worse, get medical help now.")
+    return {"answer": "\n".join(lines), "used_context": True, "citations": citations, "answer_source": "fixed_template"}
 
 
 class _ChatAnswer(BaseModel):
@@ -122,7 +176,10 @@ def _format_context(context: dict) -> str:
         lines.append("Candidate conditions considered (NOT confirmed diagnoses), ranked:")
         for c in candidates:
             lines.append(
-                f"  - {c['name']}: confidence={c['confidence']}, matched terms={c.get('matched_terms')}"
+                f"  - {c['name']}: " + (f"similarity score={c['similarity_score']} (closeness of wording, not a probability)"
+                                        if c.get("similarity_score") is not None else
+                                        f"legacy scaled score={c.get('legacy_scaled_score', c.get('match_score'))} (not a probability)")
+                + f", shared reported symptoms={c.get('shared_reported_symptoms') or c.get('matched_terms')}"
             )
     else:
         lines.append("Candidate conditions considered: none matched.")
@@ -192,6 +249,19 @@ async def answer_patient_question(
 
     prefix = EMERGENCY_DIRECTIVE + "\n\n" if context.get("is_emergency") else ""
 
+    def fixed(why: str, warning: str) -> dict:
+        out = record_based_answer(question, context, why)
+        return {**out, "answer": prefix + out["answer"], "warnings": [warning]}
+
+    # Owner decision 2 (22 Dec 2026): no model-written text about an assessment whose AI review did not complete. Decided
+    # BEFORE the request, so nothing is sent for an answer that would not be shown.
+    if not context.get("model_text_allowed"):
+        if context.get("ai_review_status") == "skipped_no_consent":
+            why = "AI processing was not enabled for this record when it was assessed, so this answer is fixed text, not written by an AI."
+        else:
+            why = "The AI check of the latest assessment was not completed, so this answer is fixed text, not written by an AI."
+        return fixed(why, "ai_review_of_assessment_not_completed_used_record_based_answer")
+
     reference, citations = _references(question, context)
     prompt = (
         f"{reference}"
@@ -208,9 +278,13 @@ async def answer_patient_question(
         result = await asyncio.to_thread(
             generate_structured, prompt, _ChatAnswer, system_instruction=SYSTEM_INSTRUCTION
         )
-        answer_text = result.answer
+        answer_text = _match_score_wording(result.answer)
         if _DOSE_RE.search(answer_text) or _DIAGNOSIS_RE.search(answer_text):
             return {"answer": prefix + GUARDRAIL_REPLY, "used_context": True, "warnings": ["output_guardrail_triggered"]}
+        broken = _breaks_rules(answer_text)
+        if broken:
+            return fixed("The AI's answer did not pass the wording checks, so this is fixed text instead.",
+                         f"ai_answer_withheld:{broken}")
         warnings = []
         allowed = {c["source_url"] for c in citations}
         invented = [u for u in _URL_RE.findall(answer_text) if u.rstrip(".,;") not in allowed]
@@ -218,21 +292,16 @@ async def answer_patient_question(
             for u in invented:
                 answer_text = answer_text.replace(u, "[unverified link removed]")
             warnings.append("unverified_link_removed")
-        return {"answer": prefix + answer_text, "used_context": True, "warnings": warnings, "citations": citations}
+        return {"answer": prefix + answer_text + AI_LABEL, "used_context": True, "warnings": warnings, "citations": citations,
+                "answer_source": "ai_unverified"}
     except GeminiServiceError as exc:
         logger.warning("chat_assistant_gemini_failed error=%s", type(exc).__name__)
         blocked = isinstance(exc, ExternalProcessingBlockedError)
-        opening = ("The language model is switched off here, so I can't answer in my own words. " if blocked
+        opening = ("AI processing is not enabled for this record, so I can't answer in my own words. "
+                   if blocked and "consent" in str(exc)
+                   else "The language model is switched off here, so I can't answer in my own words. " if blocked
                    else "I couldn't reach the language model just now, so I can't phrase a full answer. ")
-        names = ", ".join(c["name"] for c in (context.get("diagnostic_candidates") or [])[:3]) or "none"
-        fallback = (
-            f"{opening}Here is what's on file: the rule-based risk level is "
-            f"{context.get('risk_overall_bucket') or 'not set'}, and the conditions being considered are {names}. "
-            "These are not a diagnosis; a clinician needs to review them."
-            + ("" if blocked else " Please try your question again in a moment.")
-        )
-        return {
-            "answer": prefix + fallback,
-            "used_context": True,
-            "warnings": ["gemini_unavailable_used_raw_context_fallback"],
-        }
+        out = fixed(opening.strip(), "gemini_unavailable_used_raw_context_fallback")
+        if not blocked:
+            out["answer"] += "\nYou can also try your question again in a moment."
+        return out

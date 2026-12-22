@@ -28,7 +28,7 @@ Do not create any other `NEXT_PUBLIC_*` variable. The build refuses names that l
 | `SERVER_CONTROLLED_RESULTS` | `true` | Production refuses `false`. Needs migration phase 12. |
 | `TRUSTED_PROXY_COUNT` | `1` | Render has one proxy in front. |
 | `EXTERNAL_PROCESSING_MODE` | `redacted` (default) | Production refuses `unredacted`. |
-| `REQUIRE_PATIENT_CONSENT` | `false` (current decision) | Set `true` to hold AI use until each patient consents. Your decision. |
+| `REQUIRE_PATIENT_CONSENT` | `true` (owner decision, 22 Dec 2026) | Always together with `SYMPTOM_READER_FALLBACK=true`. See `release/DEPLOYMENT_RUNBOOK.md`. |
 | `LOG_LEVEL` | `INFO` | `WARNING` is quieter. |
 | `OPENFDA_ENABLED` | `true` or `false` | Only medicine names are sent. |
 | `NOTIFICATION_CHANNEL` | `none` | Leave off until mail settings and policy are decided. |

@@ -20,8 +20,8 @@
 - [ ] A clinician can add or delete a patient's emergency contacts without the patient's confirmation. Acceptable?
 - [ ] A clinician can see which caregivers are invited, including e-mail addresses. Acceptable?
 - [ ] Identifier masking before Gemini cannot remove every identifier from free text. Is consent wording enough?
-      `REQUIRE_PATIENT_CONSENT` is **off** by default: patient text goes to Google without per-patient consent.
-      Use fictional patients until this is decided.
+      Since 22 Dec 2026 the code needs the patient's own consent for every AI call (not yet deployed; production still
+      sends text without it). The wording is in `app/core/consent.py` and has not had a legal review.
 - [ ] Retention: how long are audit events, chat messages and reports kept, and who can delete them?
 - [ ] Access tokens stay valid until they expire (about an hour) after a password change. Acceptable?
 

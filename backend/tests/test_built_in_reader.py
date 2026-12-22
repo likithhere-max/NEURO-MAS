@@ -39,10 +39,12 @@ def test_reader_returns_none_when_nothing_is_recognised():
     assert extract_with_built_in_reader(SymptomAssessmentIn(free_text="Just checking in today.")) is None
 
 
-def test_fallback_is_off_by_default(setup, monkeypatch):  # noqa: F811
-    assert type(get_settings()).model_fields["symptom_reader_fallback"].default is False
-    _no_model(monkeypatch, fallback=False)
-    assert client.post(URL, json={"free_text": TEXT}).status_code == 502
+def test_fallback_is_on_by_default_because_consent_is_required(setup, monkeypatch):  # noqa: F811
+    """Owner decision 22 Dec 2026: consent for every AI call, so patients without it need the built-in reader."""
+    assert type(get_settings()).model_fields["symptom_reader_fallback"].default is True
+    assert type(get_settings()).model_fields["require_patient_consent"].default is True
+    r = client.post(URL, json={"free_text": TEXT})
+    assert r.status_code == 200 and r.json()["extraction_method"] == "built_in_reader"
 
 
 def test_fallback_runs_the_agents_and_says_how_the_text_was_read(setup, monkeypatch):  # noqa: F811
@@ -55,7 +57,7 @@ def test_fallback_runs_the_agents_and_says_how_the_text_was_read(setup, monkeypa
 def test_fallback_with_nothing_recognised_still_fails_clearly(setup, monkeypatch):  # noqa: F811
     _no_model(monkeypatch, fallback=True)
     r = client.post(URL, json={"free_text": "Just checking in today."})
-    assert r.status_code == 502 and "urgent care" in r.json()["detail"]
+    assert r.status_code == 502 and "urgent care" in r.json()["detail"] and "did not recognise" in r.json()["detail"]
 
 
 def test_emergency_wording_is_flagged_even_if_the_reader_recognises_nothing(setup, monkeypatch):  # noqa: F811
@@ -71,7 +73,7 @@ def test_chat_says_whether_the_model_is_switched_off_or_unreachable(monkeypatch,
         raise error
 
     monkeypatch.setattr(chat_assistant, "generate_structured", fail)
-    context = {"has_assessment": True, "patient": {}, "risk_overall_bucket": "high",
+    context = {"has_assessment": True, "model_text_allowed": True, "patient": {}, "risk_overall_bucket": "high",
                "diagnostic_candidates": [{"name": "Migraine", "confidence": 0.2}]}
     out = asyncio.run(chat_assistant.answer_patient_question(question="What does it mean?", context=context, history=[]))
     assert expected in out["answer"] and "Migraine" in out["answer"] and "not a diagnosis" in out["answer"]

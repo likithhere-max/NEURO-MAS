@@ -24,6 +24,8 @@ from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
 from app.schemas.patient_state import PatientState
 import math
 
+import re
+
 from app.services.clinical_rules import check_allergy_conflicts, check_interactions, unassessed_medications
 from app.core.config import get_settings
 from app.services.ddi import get_default_checker
@@ -83,6 +85,8 @@ async def _explain_medication_safety_with_gemini(
         "action, under any circumstance -- that decision belongs to a "
         "clinician, never to you. Output only the summary text."
     )
+    if not get_settings().agent_ai_summaries_enabled:      # the final explanation covers all agents in one call
+        return None
     try:
         result = await asyncio.to_thread(
             generate_structured,
@@ -95,6 +99,20 @@ async def _explain_medication_safety_with_gemini(
         return None
 
 
+def reconcile_mentions(mentioned: list[str], on_record: list[str]) -> dict:
+    """Name-level comparison only (case-insensitive word overlap, e.g. "levetiracetam 500mg" ~ "Levetiracetam")."""
+    def words(x: str) -> set[str]:
+        return {w for w in re.findall(r"[a-z]{4,}", x.lower()) if w not in {"tablet", "tablets", "capsule", "daily"}}
+    rec = [(r, words(r)) for r in on_record]
+    matched, missing = [], []
+    for m in mentioned:
+        w = words(m)
+        hit = next((r for r, rw in rec if w & rw), None)
+        (matched if hit else missing).append(m if not hit else {"mentioned": m, "on_record": hit})
+    return {"mentioned": mentioned, "matched_on_record": matched, "not_on_record": missing,
+            "status": "patient_reported_unverified"}
+
+
 class MedicationSafetyAgent(BaseNeuroAgent):
     name = "medication_safety_agent"
     capabilities = ["interaction_check", "allergy_check", "duplicate_check", "condition_check", "adherence_check"]
@@ -105,6 +123,26 @@ class MedicationSafetyAgent(BaseNeuroAgent):
         allergies = state.medication_state.allergies or []
 
         findings = []
+        # audit F2: medicines the patient MENTIONED in free text. Unverified -- never added to the medication list and
+        # never treated as taken; only compared with the record so a clinician can reconcile the difference.
+        intake = ((task.input_payload or {}).get("upstream_results") or {}).get("data_intake_agent") or {}
+        context = ((intake.get("raw_payload") or {}).get("narrative_context") or {}) if isinstance(intake, dict) else {}
+        mentioned = [str(m).strip() for m in (context.get("medications_mentioned") or []) if str(m).strip()][:20]
+        reconciliation = reconcile_mentions(mentioned, active_meds)
+        for m in reconciliation["not_on_record"]:
+            findings.append(AgentFinding(
+                label=f"medication_mentioned_not_on_record:{m}",
+                detail=f'The patient mentioned "{m}", which is not on the recorded medication list. Patient-reported and '
+                       "unverified; to be reconciled by a clinician.",
+                severity="medium"))
+        recorded_pairs = {(i["drug_a"], i["drug_b"]) for i in check_interactions(active_meds)}
+        unrecorded_pairs = [i for i in check_interactions(active_meds + reconciliation["not_on_record"])
+                            if (i["drug_a"], i["drug_b"]) not in recorded_pairs]
+        for i in unrecorded_pairs:
+            findings.append(AgentFinding(
+                label=f"possible_interaction_with_mentioned_medication:{i['drug_a']}+{i['drug_b']}",
+                detail=f"{i['description']} One of these medicines is only patient-mentioned, not on record (unverified).",
+                severity=i["severity"]))
         interactions = check_interactions(active_meds)
         for i in interactions:
             findings.append(AgentFinding(
@@ -231,7 +269,7 @@ class MedicationSafetyAgent(BaseNeuroAgent):
             narrative_source = "template_fallback"
             warnings.append("gemini_narrative_unavailable_used_template_summary")
 
-        no_data = not active_meds and not findings
+        no_data = not active_meds and not findings and not mentioned
         if no_data:
             warnings.append("no_active_medication_list_on_record: unknown, not 'none'")
         return AgentResult(
@@ -258,6 +296,8 @@ class MedicationSafetyAgent(BaseNeuroAgent):
                 "evidence_status": evidence_status,
                 "adherence_pct_30d": adherence,
                 "action_restriction": "MEDICATION_CHANGES_REQUIRE_CLINICIAN_AUTHORIZATION",
-                "narrative_source": narrative_source,
+                "narrative_source": narrative_source, "template_summary": template_summary,
+                "medications_mentioned_by_patient": reconciliation,
+                "possible_interactions_with_mentioned_medications": unrecorded_pairs,
             },
         )

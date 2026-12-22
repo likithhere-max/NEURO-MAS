@@ -27,7 +27,7 @@
 - "Consensus" today is effectively the diagnostic agent's retrieval score; the other agents do not yet emit per-disease support. It is an aggregation framework.
 - Agent reliability weights and the risk-score weights are informal engineering defaults.
 - The ML models are trained on small public UCI datasets (195 voice recordings, 42 telemonitoring patients). The historical accuracy figures could **not** be independently reproduced because the datasets were unreachable from our build environment; the validation framework (nested subject-grouped cross-validation, pre-registered protocol, fail-closed reporting) is built and tested and will run the moment the files are available. The gain over a majority-class guess in the shipped metadata is small (about 2 and 1 percentage points).
-- Patient text goes to Google Gemini after best-effort identifier masking. A per-patient consent gate exists in the code but is switched off for this demo by owner decision (`REQUIRE_PATIENT_CONSENT=true` turns it on); there is no consent UI. This is not a compliance claim, so the demo uses fictional patients only.
+- Patient text goes to Google Gemini after best-effort identifier masking. Since 22 Dec 2026 the code asks for each patient's consent first (profile page); the deployed version may still be the older one without it. This is not a compliance claim, so the demo uses fictional patients only.
 - Data sources that are real: our curated knowledge base (with source links) and PubMed through NCBI. Do **not** mention FDA drug databases or MIMIC-III as integrated.
 
 ## Likely questions, honest answers

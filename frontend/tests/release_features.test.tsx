@@ -4,10 +4,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/lib/api";
 import { AllergyList } from "@/components/AllergyList";
 import { ConsentCard, ExportCard } from "@/components/PrivacyControls";
+import { AiStatusNote } from "@/components/AiStatusNote";
 import { PendingApprovals } from "@/components/PendingApprovals";
 
 const down = new Error("500 Internal Server Error: {}");
-const consent = { status: "not_granted", recorded_at: null, recorded_by_you: false, enforced: false, external_processing_mode: "redacted" };
+const consent = {
+  status: "not_granted", reason: "not_given", recorded_at: null, recorded_by_you: false, enforced: true, external_processing_mode: "redacted",
+  patient_has_account: true, you_are_the_patient: true,
+  text: {
+    version: "v9", service: "Test AI service", protection: "This is not anonymous.", withdraw: "You can withdraw at any time.",
+    uses: ["Reading", "Searching", "Summaries", "Chat", "Missed symptoms", "Checking"].map((t) => ({ key: t, title: t, text: "What is sent." })),
+    without_consent: ["Nothing about you is sent to the AI service.", "It can miss things."],
+  },
+};
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("allergies", () => {
@@ -31,8 +40,8 @@ describe("allergies", () => {
 });
 
 describe("external AI consent", () => {
-  it("shows no consent as none, and says the server does not require it", async () => {
-    vi.spyOn(api, "getAiConsent").mockResolvedValue(consent);
+  it("shows no consent as none, and warns if the server does not require it", async () => {
+    vi.spyOn(api, "getAiConsent").mockResolvedValue({ ...consent, enforced: false });
     render(<ConsentCard patientId="p1" />);
     expect(await screen.findByText("No consent has been recorded.")).toBeTruthy();
     expect(screen.getByText(/not set to require consent/i)).toBeTruthy();
@@ -47,9 +56,77 @@ describe("external AI consent", () => {
     vi.spyOn(api, "getAiConsent").mockResolvedValue(consent);
     vi.spyOn(api, "setAiConsent").mockRejectedValue(down);
     render(<ConsentCard patientId="p1" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Record consent" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I agree to AI processing" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/not saved/i);
     expect(screen.getByText("No consent has been recorded.")).toBeTruthy();
+  });
+  it("explains every use, the limits of masking, what changes without it and withdrawal, before the button", async () => {
+    vi.spyOn(api, "getAiConsent").mockResolvedValue(consent);
+    render(<ConsentCard patientId="p1" />);
+    await screen.findByRole("button", { name: "I agree to AI processing" });
+    const page = document.body.textContent ?? "";
+    for (const part of [...consent.text.uses.map((u) => u.title), ...consent.text.without_consent, "Test AI service",
+      "not anonymous", "withdraw at any time", "signing in does not count"]) expect(page).toContain(part);
+  });
+  it("sends the version of the text that was shown", async () => {
+    vi.spyOn(api, "getAiConsent").mockResolvedValue(consent);
+    const put = vi.spyOn(api, "setAiConsent").mockResolvedValue({});
+    render(<ConsentCard patientId="p1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "I agree to AI processing" }));
+    await waitFor(() => expect(put).toHaveBeenCalledWith("p1", { granted: true, text_version: "v9", patient_agreed_in_person: false }));
+  });
+  it("gives a clinician no way to agree for a patient who has an account, but lets them withdraw", async () => {
+    vi.spyOn(api, "getAiConsent").mockResolvedValue({ ...consent, you_are_the_patient: false });
+    const { unmount } = render(<ConsentCard patientId="p1" />);
+    expect(await screen.findByText(/only the patient can agree/i)).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+    unmount();
+    vi.spyOn(api, "getAiConsent").mockResolvedValue({ ...consent, you_are_the_patient: false, status: "granted" });
+    render(<ConsentCard patientId="p1" />);
+    expect(await screen.findByRole("button", { name: "Withdraw consent" })).toBeTruthy();
+  });
+  it("needs the clinician's confirmation for a patient without an account", async () => {
+    vi.spyOn(api, "getAiConsent").mockResolvedValue({ ...consent, patient_has_account: false, you_are_the_patient: false });
+    const put = vi.spyOn(api, "setAiConsent").mockResolvedValue({});
+    render(<ConsentCard patientId="p1" />);
+    const give = await screen.findByRole("button", { name: "Record the patient's agreement" }) as HTMLButtonElement;
+    expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
+    expect(give.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(give);
+    await waitFor(() => expect(put).toHaveBeenCalledWith("p1", { granted: true, text_version: "v9", patient_agreed_in_person: true }));
+  });
+  it("shows a consent that no longer counts as not in force", async () => {
+    vi.spyOn(api, "getAiConsent").mockResolvedValue({ ...consent, status: "needs_renewal", reason: "given_under_earlier_wording", recorded_at: "2026-10-01T00:00:00Z" });
+    render(<ConsentCard patientId="p1" />);
+    expect(await screen.findByText(/no longer counts, because it was given for an earlier version.*Nothing is sent/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "I agree to AI processing" })).toBeTruthy();
+  });
+  it("an older server without the text: no crash and no way to agree", async () => {
+    vi.spyOn(api, "getAiConsent").mockResolvedValue({ status: "not_granted", recorded_at: null, enforced: false, external_processing_mode: "redacted" });
+    render(<ConsentCard patientId="p1" />);
+    expect(await screen.findByText(/did not supply the consent text/)).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
+describe("AI status line", () => {
+  it.each([
+    [consent, "assessment", /AI processing is off.*can miss things.*Emergency checks work the same/],
+    [consent, "chat", /AI processing is off.*fixed sentences/],
+    [{ ...consent, status: "granted" }, "chat", /AI processing is on.*not checked by a clinician/],
+    [{ ...consent, status: "granted", external_processing_mode: "disabled" }, "chat", /AI processing is off/],
+    [{ ...consent, status: "needs_renewal" }, "assessment", /AI processing is off/],
+  ] as const)("case %#", async (answer, page, expected) => {
+    vi.spyOn(api, "getAiConsent").mockResolvedValue(answer);
+    render(<AiStatusNote patientId="p1" screen={page} />);
+    expect((await screen.findByRole("status")).textContent).toMatch(expected);
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/patient/p1/profile#ai-consent");
+  });
+  it("a failed read claims neither on nor off", async () => {
+    vi.spyOn(api, "getAiConsent").mockRejectedValue(down);
+    render(<AiStatusNote patientId="p1" screen="chat" />);
+    expect((await screen.findByRole("status")).textContent).toMatch(/could not be shown/);
   });
 });
 

@@ -5,9 +5,9 @@ from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from app.core import audit
+from app.core import audit, consent
 from app.core.server_writes import server_writer
 from app.core.actions import shown_status
 from app.core.config import get_settings
@@ -24,6 +24,7 @@ from app.schemas.api import (
     PatientCreate,
     PatientOut,
 )
+from app.services import safe_presentation
 from app.services.auth import get_current_user
 
 router = APIRouter(prefix="/patients", tags=["patients"])
@@ -129,17 +130,38 @@ def create_patient(payload: PatientCreate, user: dict = Depends(get_current_user
 
 class AIConsentIn(BaseModel):
     granted: bool
+    # Needed to GIVE consent: the version of the text that was shown (consent.CONSENT_TEXT), so agreeing is never implied.
+    text_version: str | None = Field(default=None, max_length=40)
+    # Needed when the patient has no login of their own and a clinician records what the patient said.
+    patient_agreed_in_person: bool = False
 
 
 @router.put("/{patient_id}/ai-consent")
 def set_ai_consent(patient_id: str, payload: AIConsentIn, user: dict = Depends(get_current_user)):
     """
-    Record (or withdraw) the patient's consent to send their de-identified text to an external language model
-    (see app/core/privacy.py). Runs as the caller under RLS: it succeeds only for rows the caller may update.
-    Withdrawal takes effect on the next request; data already sent cannot be recalled.
+    Record (or withdraw) the patient's own consent to external AI processing (rules: app/core/consent.py).
+    Giving: only the patient, if they have a login; otherwise a clinician who confirms the patient agreed in person.
+    Withdrawing: anyone who may update the record, at any time, with nothing to confirm.
+    Runs as the caller under RLS. Withdrawal is seen by the next request, because consent is re-read before each one;
+    data already sent cannot be recalled.
     Requires scripts/migration_phase2_privacy.sql to have been applied (the columns do not exist before that).
     """
     client = get_authed_client(user["_access_token"])
+    on_behalf = False
+    if payload.granted:
+        patient = _visible_patient(client, patient_id)
+        if payload.text_version != consent.CONSENT_TEXT_VERSION:
+            raise HTTPException(409, "the consent text has changed or was not shown; read the current text and choose again")
+        if patient.get("user_id"):
+            if str(patient["user_id"]) != str(user["sub"]):
+                raise HTTPException(403, "only the patient can give this consent, from their own account")
+        else:
+            role = client.table("profiles").select("role").eq("id", user["sub"]).execute().data
+            if not role or role[0].get("role") != "clinician":
+                raise HTTPException(403, "only a clinician can record consent for a patient without an account")
+            if not payload.patient_agreed_in_person:
+                raise HTTPException(422, "confirm that the patient was shown this text and agreed in person")
+            on_behalf = True
     row = {"external_ai_consent": payload.granted,
            "external_ai_consent_at": datetime.now(timezone.utc).isoformat(),
            "external_ai_consent_by": user["sub"]}
@@ -150,7 +172,8 @@ def set_ai_consent(patient_id: str, payload: AIConsentIn, user: dict = Depends(g
     if not res.data:
         raise HTTPException(404, "patient not found")      # also what RLS-filtered rows look like
     audit.record(server_writer(client, patient_id), patient_id, "ai_consent_changed",
-                 {"by": user["sub"], "granted": payload.granted}, actor_id=user["sub"])
+                 {"by": user["sub"], "granted": payload.granted, "text_version": payload.text_version,
+                  "recorded_by_clinician_for_patient": on_behalf}, actor_id=user["sub"])
     return {"patient_id": patient_id, "external_ai_consent": payload.granted, "recorded_at": row["external_ai_consent_at"]}
 
 
@@ -208,18 +231,27 @@ def list_allergies(patient_id: str, user: dict = Depends(get_current_user)):
 @router.get("/{patient_id}/ai-consent")
 def get_ai_consent(patient_id: str, user: dict = Depends(get_current_user)):
     """The recorded choice. "unavailable" means this database cannot record one (privacy migration not applied): it is
-    never read as consent. `enforced` says whether this server actually requires consent before external processing."""
+    never read as consent. "needs_renewal": a consent is stored but does not count (reason says why), so nothing is sent.
+    `enforced` says whether this server requires consent before external processing (always in production)."""
     client = get_authed_client(user["_access_token"])
     row = _visible_patient(client, patient_id)
     settings = get_settings()
+    counts, reason = consent.evaluate(row)
     if "external_ai_consent" not in row:
         status, at, by_you = "unavailable", None, False
     else:
-        status = "granted" if row["external_ai_consent"] is True else "not_granted"
+        status = "granted" if counts else "needs_renewal" if row["external_ai_consent"] is True else "not_granted"
         at = row.get("external_ai_consent_at")
         by_you = row.get("external_ai_consent_by") == user["sub"]
     return {"patient_id": patient_id, "status": status, "recorded_at": at, "recorded_by_you": by_you,
+            "reason": reason, "text": consent.CONSENT_TEXT,
+            "patient_has_account": bool(row.get("user_id")),
+            "you_are_the_patient": bool(row.get("user_id")) and str(row["user_id"]) == str(user["sub"]),
             "enforced": bool(settings.require_patient_consent),
+            # on_by_default is the server owner's setting for invented patients. It is not consent and is never stored as one.
+            "policy": "consent_required" if settings.require_patient_consent else "on_by_default",
+            "ai_active": consent.processing_allowed(row) and str(settings.external_processing_mode).lower() != "disabled",
+            "opted_out": consent.opted_out(row), "ai_processing_enabled": bool(settings.ai_processing_enabled),
             "external_processing_mode": str(settings.external_processing_mode).lower()}
 
 
@@ -451,9 +483,15 @@ def get_agent_events(patient_id: str, workflow_id: str | None = None, user: dict
     if workflow_id:
         query = query.eq("workflow_id", workflow_id)
     events = query.order("timestamp").execute().data
+    # Model-written text is returned only for runs whose AI review completed, however old the run is.
+    ids, checks = sorted({e["workflow_id"] for e in events if e.get("workflow_id")}), {}
+    for i in range(0, len(ids), 100):
+        for w in client.table("workflows").select("id,result_json").in_("id", ids[i:i + 100]).execute().data:
+            checks[w["id"]] = (w.get("result_json") or {}).get("verification")
     return [{
         "workflow_id": e["workflow_id"], "agent_name": e["agent_name"], "status": e["status"],
-        "confidence": e["confidence"], "timestamp": e["timestamp"], "result": e["result_json"],
+        "confidence": e["confidence"], "timestamp": e["timestamp"],
+        "result": safe_presentation.withhold(e["result_json"], checks.get(e["workflow_id"])),
     } for e in events]
 
 
@@ -473,7 +511,8 @@ def get_explanations(patient_id: str, workflow_id: str, user: dict = Depends(get
         "what_each_agent_found": {
             e["agent_name"]: {
                 "confidence": e["confidence"],
-                "reasoning_summary": e["result_json"].get("reasoning_summary"),
+                "reasoning_summary": safe_presentation.withhold(
+                    e["result_json"], wf["result_json"].get("verification")).get("reasoning_summary"),
                 "findings": e["result_json"].get("findings"),
             } for e in events
         },

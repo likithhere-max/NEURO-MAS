@@ -5,6 +5,11 @@ import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
 import { EmptyState, PageHeader } from "@/components/ui";
 import ResearchPanel from "@/components/ResearchPanel";
+import { candidateScore, SIMILARITY_NOTE } from "@/lib/scores";
+import FinalExplanation from "@/components/FinalExplanation";
+import RecoveryLog from "@/components/RecoveryLog";
+import TemplateResult from "@/components/TemplateResult";
+import VerificationNotice from "@/components/VerificationNotice";
 
 export default function AnalysisPage() {
   const { patientId, latestAssessment, latestWorkflow } = usePatient();
@@ -27,7 +32,8 @@ export default function AnalysisPage() {
 
   const diagnostic = latestWorkflow.agent_results?.neuro_diagnostic_agent || {};
   const diagPayload = diagnostic.raw_payload || {};
-  const candidates = diagPayload.candidate_conditions || [];
+  const removed = new Set((latestWorkflow.verification?.removed_candidates || []).map((c: any) => c.disease_id));
+  const candidates = (diagPayload.candidate_conditions || []).filter((c: any) => !removed.has(c.disease_id));
   const risk = latestWorkflow.agent_results?.risk_stratification_agent?.raw_payload || {};
   const knowledge = latestWorkflow.agent_results?.knowledge_agent?.raw_payload || {};
   const extracted = latestAssessment?.extracted_json || {};
@@ -35,6 +41,10 @@ export default function AnalysisPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Analysis" subtitle="Candidate conditions, their reasons, and what is still unknown." />
+      <VerificationNotice verification={latestWorkflow.verification} />
+      <FinalExplanation presentation={latestWorkflow.verification?.presentation} />
+      <TemplateResult presentation={latestWorkflow.verification?.presentation} />
+      <RecoveryLog entries={latestWorkflow.verification?.recovery} />
       <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="card-title mb-1">Possible neurological conditions considered</h2>
@@ -43,7 +53,8 @@ export default function AnalysisPage() {
           </button>
         </div>
         <p className="text-xs text-neuro-muted mb-4">
-          These are automated candidate conditions for clinician review — not a confirmed diagnosis. The match score is a heuristic from 0 to 1, not a probability.
+          {latestWorkflow.verification?.presentation?.kind === "fixed_template" && !String(latestWorkflow.verification.presentation.reason).startsWith("synthesis_") && "Detailed working for a clinician, not checked by AI verification. "}
+          These are automated candidate conditions for clinician review — not a confirmed diagnosis. {SIMILARITY_NOTE}
         </p>
         <div className="space-y-3">
           {candidates.map((c: any, i: number) => (
@@ -55,12 +66,12 @@ export default function AnalysisPage() {
                     {c.preferred_name}
                   </Link>
                 </div>
-                <span className="badge badge-info">match score {(c.confidence || 0).toFixed(2)}</span>
+                <span className="badge badge-info">{candidateScore(c).label} {candidateScore(c).value.toFixed(2)}</span>
               </div>
               <div className="h-1.5 rounded-full bg-neuro-panel2 overflow-hidden mt-2">
                 <div
                   className="h-full bg-gradient-to-r from-neuro-accent to-neuro-accent2"
-                  style={{ width: `${Math.round((c.confidence || 0) * 100)}%` }}
+                  style={{ width: `${Math.round(candidateScore(c).value * 100)}%` }}
                 />
               </div>
               <button onClick={() => setExpanded(expanded === c.disease_id ? null : c.disease_id)} className="text-xs text-neuro-accent mt-2">
@@ -68,6 +79,7 @@ export default function AnalysisPage() {
               </button>
               {expanded === c.disease_id && (
                 <ul className="text-xs text-neuro-muted mt-2 list-disc list-inside space-y-1">
+                  {c.recovered_by_ai && <li>Found only after AI matched the patient&apos;s words to knowledge-base terms. Less certain than the others.</li>}
                   {(c.matched_terms || []).length > 0 && <li>Matched symptom terms: {c.matched_terms.join(", ")}</li>}
                   <li>
                     Retrieval method:{" "}
@@ -128,8 +140,8 @@ export default function AnalysisPage() {
             <div>
               <span className="font-medium">Model contribution: </span>
               {candidates.length} candidate(s) via{" "}
-              {candidates[0]?.retrieval_method === "semantic_embedding" ? "semantic retrieval" : "lexical fallback"}, confidence capped at
-              0.75 (heuristic, not a validated classifier)
+              {candidates[0]?.retrieval_method === "semantic_embedding" ? "semantic retrieval" : "lexical fallback"}; similarity scores are not
+              probabilities and this is not a validated classifier
             </div>
             <div>
               <span className="font-medium">Knowledge contribution: </span>

@@ -20,6 +20,7 @@ import asyncio
 from pydantic import BaseModel
 
 from app.agents.base import BaseNeuroAgent
+from app.core.config import get_settings
 from app.ai.gemini_service import GeminiServiceError, generate_structured
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
 from app.schemas.patient_state import PatientState
@@ -64,6 +65,8 @@ async def _explain_intake_with_gemini(
         "interpretation not present above. Never suggest a diagnosis or "
         "treatment. Output only the summary text."
     )
+    if not get_settings().agent_ai_summaries_enabled:      # the final explanation covers all agents in one call
+        return None
     try:
         result = await asyncio.to_thread(
             generate_structured,
@@ -156,6 +159,9 @@ class DataIntakeAgent(BaseNeuroAgent):
                 "severity": s_.get("severity"),
                 "onset": s_.get("onset"),
                 "free_text": s_.get("free_text", "") or "",
+                # audit F1: carried through instead of dropped (all optional; absent for structured API callers)
+                **{k: s_.get(k) for k in ("laterality", "location", "frequency", "progression", "status", "evidence",
+                                          "evidence_in_text", "origin", "source") if s_.get(k) is not None},
             })
         if not symptoms:
             missing.append("symptoms")
@@ -205,7 +211,8 @@ class DataIntakeAgent(BaseNeuroAgent):
         completeness = round(1 - (len(missing) / len(EXPECTED_FIELDS)), 2)
         n_supplied_values = len(wearable) + len(vitals) + len(invalid)
         valid_fraction = (1 - len(invalid) / n_supplied_values) if n_supplied_values else 1.0
-        data_quality = round(completeness * valid_fraction, 2)
+        # rounded DOWN: compared with the 0.3 and 0.4 gates (math recheck 22 Dec 2026; 0.295 used to pass as 0.3)
+        data_quality = math.floor(completeness * valid_fraction * 100 + 1e-9) / 100
 
         if is_emergency:
             urgency = "critical"
@@ -278,8 +285,11 @@ class DataIntakeAgent(BaseNeuroAgent):
                 "invalid_inputs": invalid,
                 "duplicates_removed": duplicates_removed,
                 "emergency_matches": matched,
+                "emergency_families": _em.get("families", []),
                 "missing_data": missing,
                 "urgency": urgency,
-                "narrative_source": narrative_source,
+                "narrative_source": narrative_source, "template_summary": template_summary,
+                # audit F2: patient-reported context from the free-text extraction (unverified; empty for API input)
+                "narrative_context": raw.get("narrative_context") if isinstance(raw.get("narrative_context"), dict) else {},
             },
         )

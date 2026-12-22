@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePatient } from "@/components/PatientContext";
-import { applyStep } from "@/lib/progress";
+import { applyStage, applyStep } from "@/lib/progress";
 import AgentPipeline from "@/components/AgentPipeline";
 import AssessmentSummary from "@/components/AssessmentSummary";
 import { useDemo } from "@/lib/demo";
 import { PageHeader } from "@/components/ui";
+import { AiStatusNote } from "@/components/AiStatusNote";
 
 const FOLLOW_UPS: [string, string][] = [
   ["onset", "When did it start / has it changed?"],
@@ -28,6 +29,7 @@ export default function SymptomAssessmentPage() {
   const [showStructured, setShowStructured] = useState(false);
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState<any[]>([]);
+  const [stages, setStages] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [urgent, setUrgent] = useState(false);
   const [result, setResult] = useState<any | null>(null);
@@ -53,6 +55,7 @@ export default function SymptomAssessmentPage() {
     setResult(null);
     setRunning(true);
     setSteps([]);
+    setStages({});
 
     // IMPORTANT: `priorText` (latestAssessment.free_text) is already the full
     // cumulative history from every prior update -- it may itself already
@@ -76,6 +79,7 @@ export default function SymptomAssessmentPage() {
         associated_symptoms_answer: answers.associated || undefined,
       }, (step) => {
         if (step.event === "urgent") setUrgent(true);
+        else if (step.event === "stage") setStages((all) => applyStage(all, step));
         else setSteps((all) => applyStep(all, step));
       });
       setResult(res);
@@ -91,6 +95,7 @@ export default function SymptomAssessmentPage() {
   return (
     <div className="max-w-4xl space-y-6">
       <PageHeader title="Symptom assessment" subtitle="Symptoms in plain words. The result is decision support and needs clinician review." />
+      <AiStatusNote patientId={patientId} screen="assessment" />
       <div className="card">
         <h2 className="card-title mb-1">
           {isUpdate ? "Update your assessment" : "Tell us what you’re experiencing"}
@@ -157,7 +162,7 @@ export default function SymptomAssessmentPage() {
         </p>
       )}
 
-      {(running || steps.length > 0) && <AgentPipeline steps={steps} running={running} />}
+      {(running || steps.length > 0 || Object.keys(stages).length > 0) && <AgentPipeline steps={steps} running={running} stages={stages} />}
 
       {result?.extraction_method === "built_in_reader" && (
         <p role="status" className="notice notice-info">

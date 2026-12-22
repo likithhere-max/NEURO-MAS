@@ -64,8 +64,9 @@ def test_consent_is_never_assumed_and_changes_are_recorded(api, local_stack, ids
     pat = ids["h"]["pat"]
     first = api.get(url(ids, "/ai-consent"), headers=pat).json()
     assert first["status"] == "not_granted" and first["recorded_at"] is None
-    assert first["enforced"] is False and first["external_processing_mode"] == "redacted"   # the shipped defaults
-    assert api.put(url(ids, "/ai-consent"), headers=pat, json={"granted": True}).status_code == 200
+    assert first["enforced"] is True and first["external_processing_mode"] == "redacted"   # the shipped defaults
+    assert api.put(url(ids, "/ai-consent"), headers=pat,
+                   json={"granted": True, "text_version": first["text"]["version"]}).status_code == 200
     after = api.get(url(ids, "/ai-consent"), headers=pat).json()
     assert after["status"] == "granted" and after["recorded_by_you"] is True and after["recorded_at"]
     assert api.put(url(ids, "/ai-consent"), headers=pat, json={"granted": False}).status_code == 200

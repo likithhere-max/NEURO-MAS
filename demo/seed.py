@@ -28,7 +28,8 @@ def tables() -> dict[str, list[dict]]:
 
     patient = lambda pid, name, age, sex, user, created: {
         "id": pid, "full_name": name, "age": age, "sex": sex, "preferred_language": None, "notification_opt_in": True,
-        "user_id": user, "clinician_id": DOCTOR, "created_at": day(created)}
+        "user_id": user, "clinician_id": DOCTOR, "created_at": day(created),
+        "external_ai_consent": False, "external_ai_consent_at": None, "external_ai_consent_by": None}
     med = lambda n, pid, name, schedule, adherence: {
         "id": f"med-{n}", "patient_id": pid, "name": name, "active": True, "schedule": schedule,
         "adherence_pct_30d": adherence, "created_at": day(90 - n)}

@@ -29,9 +29,18 @@ OUT = BACKEND.parent / "docs" / "review"
 CLINICIAN_SOURCES = ("app/services/clinical_rules.py", "app/services/report_intake.py", "app/agents/data_intake.py",
                      "app/agents/risk.py", "app/agents/signal_analysis.py", "app/agents/longitudinal.py",
                      "app/agents/diagnostic.py", "app/agents/personalization.py", "app/ml/monitoring.py",
-                     "app/core/metric_semantics.py", "data/diseases_curated.json")
+                     "app/core/metric_semantics.py", "data/diseases_curated.json",
+                     # added 2026-12-22: these now decide what a clinician is shown
+                     "app/rag/knowledge_retriever.py", "app/core/consensus.py", "app/services/output_verification.py",
+                     "app/services/gap_recognition.py", "app/services/clinical_text.py", "app/services/lay_terms.py",
+                     "app/services/ai_output_verification.py",
+                     # the fixed text a patient reads when the AI check did not complete, and the consent wording
+                     "app/services/safe_presentation.py", "app/core/consent.py",
+                     # the AI help for a search that found nothing, and the checks on the final AI explanation
+                     "app/services/ai_recovery.py", "app/services/ai_synthesis.py")
 PHARMACY_SOURCES = ("app/services/clinical_rules.py", "app/services/medication_checks.py", "app/services/ddi.py",
-                    "app/services/dose_check.py", "app/services/openfda.py", "app/services/medication_files.py")
+                    "app/services/dose_check.py", "app/services/openfda.py", "app/services/medication_files.py",
+                    "app/agents/medication.py")
 
 
 def _hashes(files) -> str:
@@ -52,7 +61,7 @@ def _table(head, rows) -> str:
 
 
 BEHAVIOUR = [
-    ("WF-DIAG", "Diagnosis workflow", "Typed symptoms are matched to a short curated condition list; a match score (capped at 0.75) and supporting evidence are shown. Is this safe wording for a clinician?"),
+    ("WF-DIAG", "Diagnosis workflow", "Typed symptoms are matched to a short curated condition list. A condition is shown only if it shares a current reported symptom with the entry; its similarity score (closeness of wording, 0 to 1, not a probability) and the shared symptoms are shown. Is this safe wording for a clinician?"),
     ("WF-SYM", "Symptom interpretation", "A language model may turn free text into symptom fields; emergency rules run in code on the text itself. Which symptoms or negations would be read wrongly?"),
     ("WF-ABST", "Uncertainty and abstention", "Missing data, ties, contradictions or no model give 'abstained' or 'unavailable', never 'normal'. Unknown data quality blocks automatic low-risk actions. Is this shown clearly enough?"),
     ("WF-MON", "Monitoring alerts", "Alerts compare a patient with their own earlier readings (thresholds TH-*). Which should alert, and how often is too often?"),
@@ -60,6 +69,8 @@ BEHAVIOUR = [
     ("WF-WARN", "User-facing warnings", "Screens and reports say the output is not a diagnosis and models are not validated. Are the warnings visible where decisions are made?"),
     ("WF-RISK-EMPTY", "Nothing to judge risk from", "When no rule input and no matching condition exists, screens say 'not enough information' instead of LOW. Is that wording and the advice with it right?"),
     ("WF-URGENT", "Emergency wording without the AI", "Urgent wording is flagged by the rules even when the language model is down or blocked, and a warning shows before the analysis finishes. Is the warning text right for patients?"),
+    ("WF-TEMPLATE", "Fixed text when the AI check did not complete", "Without a completed AI check, model-written text is withheld and fixed sentences are shown: the patient's own words, conditions that share words with them, the risk line, what was not understood, and what to do (all sentences: app/services/safe_presentation.py). An emergency message comes first. Is every sentence right and understandable for a patient?"),
+    ("WF-CONSENT", "What patients are told about AI", "The consent card lists six uses of patient text by an outside AI service, what masking does not remove, what works less well without consent, and withdrawal (wording: app/core/consent.py). Is it understandable, and is anything missing?"),
     ("WF-PROV", "Data provenance", "Values from reports are saved only after a person ticks them; phone measurements are research values; typed input is unverified. Is the source visible enough?"),
     ("WF-FAIL", "Failure scenarios", "Database down gives an error; language model down falls back to rules and says so; a failed agent is reported as failed and the others continue. Is any fallback unsafe?"),
     ("WF-LIM", "Known limitations", "No patient model, no local validation, narrow condition and rule lists, English-centred text rules. What use must be forbidden until these change?"),
@@ -107,15 +118,19 @@ HEURISTICS = [
     ("TH-URG", "Intake urgency: any emergency match = critical; else a symptom marked severe/high = high; else any symptom = medium; else low"),
     ("TH-BUCKET", "Risk score bands: >= 0.75 critical, >= 0.50 high, >= 0.25 medium, else low"),
     ("TH-FALL", "Fall score: gait slowing 0.40 + tremor increase 0.25 + deteriorating trend 0.25 + 3 or more missed check-ins in 7 days 0.10 (max 1)"),
-    ("TH-SEIZ", "Seizure score: 30-day adherence below 80% 0.35 + 0.10 per recent seizure (max 0.40) + intake urgency high/critical 0.30 (max 1)"),
-    ("TH-DET", "Deterioration score: deteriorating trend 0.50 + top diagnostic match confidence above 0.5 0.25"),
+    ("TH-SEIZ", "Seizure score: 30-day adherence below 80% 0.35 + 0.10 per recent seizure (max 0.40) + 0.30 when the emergency rules matched an epilepsy pattern (max 1). Urgency alone no longer adds (changed 2026-12-22)"),
+    ("TH-DET", "Deterioration score: deteriorating trend 0.50. A diagnostic match no longer adds (changed 2026-12-22). A patient report of worsening is shown and sent to review, not scored"),
     ("TH-ML", "A trained model may raise low/medium to high (never lower, never critical) only when the lower end of its 5-95% range is at least 0.5"),
     ("TH-TREM", "Tremor increase: amplitude above 1.5 x the patient's baseline"),
     ("TH-GAIT", "Gait slowing: speed below 0.8 x the patient's baseline"),
     ("TH-TREND", "Trend flag: 20% adverse change from baseline"),
     ("TH-ANOM", "Multivariate anomaly: stranger than 98% of the patient's own earlier days"),
-    ("TH-CONF", "Diagnosis retrieval confidence is capped at 0.75 and is not a probability"),
+    ("TH-CONF", "Diagnosis similarity score: cosine similarity of text embeddings (offline: share of the reported words and symptom concepts found in the entry, rarer ones counting more; changed 2026-12-22), 0 to 1, not a probability. For the autonomy gate only it is scaled by 0.75 and rounded down to 2 decimals; a condition already on record no longer gets +0.15 (changed 2026-12-22)"),
+    ("TH-LAY", "Everyday wording read as clinical terms for the condition search (app/services/lay_terms.py, 2026-12-22): e.g. drooping eyelids = ptosis, seeing double = diplopia, zoning out = absence. Is any equivalence wrong or missing? It names no condition"),
+    ("TH-EMERG-ADD", "Emergency wordings added 2026-12-22 (they only ADD alerts): spots that do not fade; fever with a rigid neck or a neck that hurts to bend, also in separate sentences; weakness climbing from the legs or reaching arms or hands; a curtain over an eye; wrong words coming out; an arm, leg or hand suddenly useless; half of the view missing. Are these right, and is any too broad?"),
     ("TH-PERS", "Care-plan suggestions for falls or seizures start at a score of 0.50"),
+    ("TH-CONS", "Consensus: autonomous low-risk action needs at least two independent evidence sources for the leading hypothesis, disagreement <= 0.4 and data quality >= the minimum (single-source rule added 2026-12-22; the index is rounded down and a group's strongest item keeps its own weight, 2026-12-22)"),
+    ("TH-VERIFY", "Output checks, two layers (2026-12-22). Rules (always): a condition not traceable to a shared current symptom, a symptom the patient denied/had in the past/mentioned hypothetically or about someone else shown as current, a quotation not in the patient's words, diagnosis wording, a dose instruction, or text playing down an emergency -> BLOCKED; omitted symptoms or attributes, contradictions, unsupported medication safety claims, false certainty, missing 'not a diagnosis' statement -> warning. AI review (only with the patient's recorded consent, redacted): findings must cite the patient's words, can only add review, never change scores, severity, emergency status or the record; corrections are proposals for a clinician. BLOCKED, or an AI review that was required but did not complete -> every non-emergency action needs human approval. Emergency escalation is built before the AI review and never depends on it"),
 ]
 
 

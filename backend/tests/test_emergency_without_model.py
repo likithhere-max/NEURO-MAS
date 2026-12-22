@@ -42,6 +42,10 @@ def test_urgent_wording_is_flagged_when_external_ai_is_blocked(setup, monkeypatc
 
 def test_other_failures_stay_errors_and_say_to_seek_care(setup, monkeypatch):  # noqa: F811
     _model(monkeypatch, "down")
+    monkeypatch.setattr(wf_routes.get_settings(), "symptom_reader_fallback", False)      # no reader at all
+    db = setup[0]
+    db["patients"] = [{**db["patients"][0], "user_id": "u", "external_ai_consent": True, "external_ai_consent_by": "u",
+                       "external_ai_consent_at": "2026-12-22T00:00:00+00:00"}]
     r = client.post(URL, json={"free_text": "my hand shakes a little"})
     assert r.status_code == 502 and "seek urgent care" in r.json()["detail"]
 

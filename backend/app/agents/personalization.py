@@ -14,6 +14,7 @@ import asyncio
 from pydantic import BaseModel
 
 from app.agents.base import BaseNeuroAgent
+from app.core.config import get_settings
 from app.ai.gemini_service import GeminiServiceError, generate_structured
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
 from app.schemas.patient_state import PatientState
@@ -55,6 +56,8 @@ async def _explain_personalization_with_gemini(
         "recommendations that were not given to you. Do NOT suggest medication "
         "changes or diagnoses. Keep it to 2-4 sentences."
     )
+    if not get_settings().agent_ai_summaries_enabled:      # the final explanation covers all agents in one call
+        return None
     try:
         result = await asyncio.to_thread(
             generate_structured,
@@ -120,8 +123,9 @@ class PersonalizationAgent(BaseNeuroAgent):
             + "; ".join(reasons or ["baseline plan"])
         )
 
-        # Phase 3 (D11): 0.7 is a fixed number, not computed from data, and no decision reads it; say so explicitly.
-        warnings: list[str] = ["confidence_is_a_fixed_placeholder_not_a_measure"]
+        # Phase 3 (D11) reported the fixed 0.7 as a placeholder; the 2026-12-22 audit removes it. No quantity here can be
+        # measured, so the field is 0.0 with kind "not_measured", and screens show nothing instead of "70%".
+        warnings: list[str] = ["confidence_not_measured"]
         narrative = await _explain_personalization_with_gemini(plan, education, reasons)
         if narrative:
             reasoning_summary = narrative
@@ -138,7 +142,8 @@ class PersonalizationAgent(BaseNeuroAgent):
             task_id=task.task_id,
             status=AgentStatus.COMPLETED,
             findings=findings,
-            confidence=0.7,
+            confidence=0.0,
+            confidence_kind="not_measured",
             warnings=warnings,
             recommended_next_agents=["autonomous_action_engine"],
             requires_human_review=False,
@@ -147,6 +152,6 @@ class PersonalizationAgent(BaseNeuroAgent):
                 "monitoring_plan": plan,
                 "educational_content": education,
                 "personalization_reasons": reasons,
-                "narrative_source": narrative_source,
+                "narrative_source": narrative_source, "template_summary": template_summary,
             },
         )

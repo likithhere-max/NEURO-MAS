@@ -13,6 +13,7 @@ import ActionsPanel from "@/components/ActionsPanel";
 import AlertCenter from "@/components/AlertCenter";
 import TimelinePanel from "@/components/TimelinePanel";
 import { EmptyState, ErrorState, PageHeader } from "@/components/ui";
+import { candidateScore } from "@/lib/scores";
 
 export default function PatientDashboard() {
   const { patientId, latestAssessment, latestWorkflow, alerts, timeline, refreshAll, loadingWorkflow, sideError } = usePatient();
@@ -40,7 +41,8 @@ export default function PatientDashboard() {
   const diagnostic = latestWorkflow.agent_results?.neuro_diagnostic_agent?.raw_payload || {};
   const risk = latestWorkflow.agent_results?.risk_stratification_agent?.raw_payload || {};
   const personalization = latestWorkflow.agent_results?.personalization_agent?.raw_payload || {};
-  const topCandidates = (diagnostic.candidate_conditions || []).slice(0, 3);
+  const removed = new Set((latestWorkflow.verification?.removed_candidates || []).map((c: any) => c.disease_id));
+  const topCandidates = (diagnostic.candidate_conditions || []).filter((c: any) => !removed.has(c.disease_id)).slice(0, 3);
   const extracted = latestAssessment?.extracted_json || {};
 
   return (
@@ -113,8 +115,9 @@ export default function PatientDashboard() {
             <div key={c.disease_id} className="flex items-center justify-between border border-neuro-border rounded-lg px-3 py-2">
               <span className="text-sm">{c.preferred_name}</span>
               <span className="text-xs text-neuro-muted">
-                match score {(c.confidence || 0).toFixed(2)}
+                {candidateScore(c).label} {candidateScore(c).value.toFixed(2)}
                 {c.history_prior_applied && " · includes a boost because it is already on record"}
+                {c.in_patient_record && !c.history_prior_applied && " · already on record (does not change the score)"}
               </span>
             </div>
           ))}
@@ -155,7 +158,7 @@ export default function PatientDashboard() {
         {showPipeline && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
-              <AgentActivityPanel agentResults={latestWorkflow.agent_results || {}} />
+              <AgentActivityPanel agentResults={latestWorkflow.agent_results || {}} corrected={latestWorkflow.verification?.corrected_summaries || {}} />
               <ConsensusPanel consensus={latestWorkflow.consensus} />
               <PersonalizationPanel agentResults={latestWorkflow.agent_results || {}} />
             </div>

@@ -55,17 +55,22 @@ def test_fall_score_is_capped_at_one():
 
 
 def test_seizure_score_hand_cases_and_adherence_boundary():
-    def seizure(adh, recent=0, urgency=None):
+    def seizure(adh, recent=0, urgency=None, families=None):
         st = PatientState(patient_id="p", medication_state=MedicationState(adherence_pct_30d=adh),
                           seizure_history=[{"recent": True}] * recent)
-        up = {"data_intake_agent": {"raw_payload": {"urgency": urgency}}} if urgency else {}
+        payload = {"urgency": urgency, "emergency_families": families or []}
+        up = {"data_intake_agent": {"raw_payload": payload}} if (urgency or families) else {}
         return _risk(st, **up).raw_payload["heuristic_scores"]["seizure_risk"]
     assert seizure(0.79) == 0.35                       # below 0.8
     assert seizure(0.80) == 0.0                        # exactly 0.8 is NOT below the threshold
     assert seizure(0.79, recent=2) == 0.55             # .35 + .1*2
     assert seizure(0.79, recent=9) == 0.75             # recent-seizure term capped at .4 -> .35 + .4
-    assert seizure(0.79, recent=2, urgency="high") == 0.85   # + .3
-    assert seizure(1.0, urgency="critical") == 0.3
+    # 2026-12-22 audit F13: urgency alone (e.g. one symptom called "severe") no longer adds to the SEIZURE score ...
+    assert seizure(0.79, recent=2, urgency="high") == 0.55
+    assert seizure(1.0, urgency="critical") == 0.0
+    # ... only a match of the epilepsy emergency family does (+ .3, unchanged weight)
+    assert seizure(0.79, recent=2, urgency="critical", families=["epilepsy"]) == 0.85
+    assert seizure(1.0, urgency="critical", families=["stroke"]) == 0.0
 
 
 def test_deterioration_score_hand_cases():
@@ -73,7 +78,26 @@ def test_deterioration_score_hand_cases():
         lg = {"raw_payload": {"deteriorating_metrics": ["m"] if deteriorating else []}, "findings": [1]}
         dg = {"raw_payload": {"candidate_conditions": [{"confidence": conf}]}}
         return _risk(longitudinal_agent=lg, neuro_diagnostic_agent=dg).raw_payload["heuristic_scores"]["deterioration_risk"]
-    assert det(0.51) == 0.75 and det(0.50) == 0.5 and det(0.9, deteriorating=False) == 0.25
+    # 2026-12-22 audit F12: a retrieval score is not deterioration evidence. Only measured deterioration counts (.5).
+    assert det(0.51) == 0.5 and det(0.50) == 0.5 and det(0.9, deteriorating=False) == 0.0
+
+
+def test_generic_symptom_description_no_longer_yields_medium_risk():
+    # The live defect: every description gave deterioration .25 -> "medium". With only a diagnostic result and no
+    # measured input, the agent must now say it cannot assess, not "medium" and not a reassuring "low".
+    dg = {"raw_payload": {"candidate_conditions": [{"confidence": 0.59}]}}
+    r = _risk(neuro_diagnostic_agent=dg)
+    assert r.raw_payload["heuristic_scores"]["deterioration_risk"] == 0.0
+    assert r.raw_payload["insufficient_information"] is True and "does not mean the risk is low" in r.reasoning_summary
+
+
+def test_reported_worsening_is_surfaced_not_scored():
+    intake = {"raw_payload": {"observations": [{"modality": "symptom", "name": "right arm weakness", "status": "present",
+                                                "progression": "worsening"}]}}
+    r = _risk(data_intake_agent=intake)
+    assert r.raw_payload["reported_worsening"] == ["right arm weakness"]
+    assert r.raw_payload["heuristic_scores"] == {"fall_risk": 0.0, "seizure_risk": 0.0, "deterioration_risk": 0.0}
+    assert r.requires_human_review is True and any(f.label == "patient_reports_worsening" for f in r.findings)
 
 
 def test_risk_confidence_is_input_coverage_not_probability():

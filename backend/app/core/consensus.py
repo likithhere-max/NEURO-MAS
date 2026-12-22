@@ -68,6 +68,13 @@ class ConsensusOutcome:
     ties: list[str] = field(default_factory=list)
     caveats: list[str] = field(default_factory=list)
     non_voting_agents: dict[str, str] = field(default_factory=dict)
+    # 2026-12-22 audit F15. `disagreement` is kept for the safety gate but is 1 - (top rank score), which is NOT a
+    # disagreement between sources: with one source there is nothing to disagree with. `source_spread` is the honest
+    # between-source quantity (max - min strength of the leader's independent supporting groups), None when the
+    # leader has fewer than two independent sources.
+    disagreement_meaning: str = "1 - top rank score (safety-gate input); not a disagreement between sources"
+    source_spread: float | None = None
+    independent_sources_for_leader: int = 0
 
 
 def _evidence_strength(result: AgentResult) -> float:
@@ -160,6 +167,12 @@ TIE_EPSILON = 0.02
 MIN_DATA_QUALITY_FOR_ACTION = 0.4
 
 
+def _floor3(x: float) -> float:
+    """Rounded DOWN to 3 decimals: the value is compared with the 0.6 and 0.4 autonomy gates, and ordinary rounding let
+    0.5996 pass as 0.6 (M4, 22 Dec 2026). The 1e-9 keeps exact values such as 0.7*3/3 from being cut by float error."""
+    return math.floor(x * 1000 + 1e-9) / 1000
+
+
 def _key(name: str) -> str:
     return " ".join(str(name).split()).casefold()
 
@@ -217,13 +230,21 @@ def compute_evidence_consensus(
                 excluded[k].append({"agent": ev.source_agent, "type": ev.evidence_type.value, "reason": why})
                 continue
             w = _clip01(reliability_weights.get(ev.source_agent, 0.5))
+            if w <= 0.0:
+                # Math audit 2026-12-22: a source with zero/invalid weight adds nothing to the mean, so it must not count
+                # as an independent corroborating source either (it used to lift a single source to "2 sources").
+                excluded[k].append({"agent": ev.source_agent, "type": ev.evidence_type.value,
+                                    "reason": "zero_or_invalid_reliability_weight"})
+                continue
             bucket = sup if ev.direction.value == "supports" else con
             bucket[k].setdefault(ev.group, []).append((float(ev.strength), w, ev.source_agent))
 
     hyps: list[HypothesisConsensus] = []
     for k, name in names.items():
         groups = sup.get(k, {})
-        sg = [(max(i[0] for i in items), max(i[1] for i in items), sorted({i[2] for i in items}))
+        # The strongest item of a group stands for it WITH ITS OWN weight. Until 22 Dec 2026 the strongest value was paired
+        # with the largest weight of any item, so a weak source's 0.9 could carry another source's weight (M5).
+        sg = [(*max((i[0], i[1]) for i in items), sorted({i[2] for i in items}))
               for items in groups.values()]
         wsum = sum(w for _, w, _ in sg)
         support = (sum(s * w for s, w, _ in sg) / wsum) if wsum > 0 else 0.0
@@ -243,7 +264,7 @@ def compute_evidence_consensus(
         rank = max(0.0, support - contra) if status == "supported" else 0.0
         agents = sorted({a for _, _, ags in sg for a in ags})
         hyps.append(HypothesisConsensus(
-            hypothesis=name, contributing_agents=agents, consensus_score=round(rank, 3),
+            hypothesis=name, contributing_agents=agents, consensus_score=_floor3(rank),
             per_agent_support={a: round(max(i[0] for items in groups.values() for i in items if i[2] == a), 3) for a in agents},
             abstained_agents=sorted(non_voting), status=status, contradiction_index=round(contra, 3),
             independent_sources=len(sg), excluded_evidence=excluded.get(k, []), notes=notes,
@@ -273,7 +294,15 @@ def compute_evidence_consensus(
     caveats.append("voter reliability is unvalidated: the index orders hypotheses, it is NOT a probability")
 
     disagreement = round(1 - top.consensus_score, 3) if top else 1.0
-    action_permitted = bool(top) and not low_dq and disagreement <= settings.consensus_disagreement_threshold
+    leader_groups = sorted(max(i[0] for i in items) for items in sup.get(_key(top.hypothesis), {}).values()) if top else []
+    source_spread = round(leader_groups[-1] - leader_groups[0], 3) if len(leader_groups) >= 2 else None
+    single_source = bool(top) and len(leader_groups) < 2
+    if single_source:
+        caveats.append("one independent source only: no between-source agreement can be measured, and autonomous "
+                       "action is not permitted on uncorroborated evidence")
+    # Stricter than before (F15): an uncorroborated single heuristic source can no longer permit autonomous action.
+    action_permitted = (bool(top) and not low_dq and not single_source
+                        and disagreement <= settings.consensus_disagreement_threshold)
     if top is None:
         reason = ("; ".join(c for c in caveats if "tie" in c or "no " in c)
                   or "no unique supported hypothesis") + ": autonomous action NOT permitted."
@@ -286,5 +315,5 @@ def compute_evidence_consensus(
         hypotheses=hyps, disagreement=disagreement, top_hypothesis=top.hypothesis if top else None,
         action_permitted=action_permitted, reason=reason, margin=margin, agent_level_support=False,
         score_kind=SCORE_KIND, calibrated=False, probability=None, ties=ties, caveats=caveats,
-        non_voting_agents=non_voting,
+        non_voting_agents=non_voting, source_spread=source_spread, independent_sources_for_leader=len(leader_groups),
     )

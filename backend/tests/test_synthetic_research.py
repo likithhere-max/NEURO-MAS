@@ -186,6 +186,8 @@ def test_chat_never_receives_research_output(system, monkeypatch, channel):
     client, db, mail = system
     _save_report(client)
     client.post("/api/v1/workflows/symptom-assessment/p1", json={"free_text": "My hand shakes at rest and I am stiff."})
+    for w in db["workflows"]:              # the chat asks the model only about an assessment whose AI review completed
+        w["result_json"]["verification"] = {"outcome": "PASS", "ai": {"status": "completed"}}
     prompts = []
 
     def capture(prompt, schema, **kw):

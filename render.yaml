@@ -11,6 +11,32 @@ services:
     envVars:
       - key: OPENFDA_ENABLED
         value: "true"
+      # Owner decision (2026-12-22, evening): a college prototype with INVENTED patients only, AI on by default.
+      # AI_PROCESSING_ENABLED=false is the one switch that stops every external AI request. For anything but invented
+      # patients set REQUIRE_PATIENT_CONSENT=true and PROTOTYPE_FICTIONAL_DATA_ONLY=false: each call then needs the patient's
+      # own consent. The server refuses to start in production without either.
+      - key: AI_PROCESSING_ENABLED
+        value: "true"
+      - key: PROTOTYPE_FICTIONAL_DATA_ONLY
+        value: "true"
+      - key: REQUIRE_PATIENT_CONSENT
+        value: "false"
+      - key: SYMPTOM_READER_FALLBACK
+        value: "true"
+      - key: EXTERNAL_PROCESSING_MODE
+        value: redacted
+      - key: AI_OUTPUT_VERIFICATION_ENABLED
+        value: "true"
+      - key: AI_RECOVERY_ENABLED
+        value: "true"
+      - key: AI_SYNTHESIS_ENABLED
+        value: "true"
+      - key: AGENT_AI_SUMMARIES_ENABLED
+        value: "false"      # one reviewed explanation at the end instead of eight separate requests per assessment
+      - key: KB_INCLUDE_PROPOSALS
+        value: "false"      # unreviewed knowledge-base entries stay off
+      - key: AI_CONSENT_VALID_FROM
+        sync: false         # the release time, e.g. 2026-12-23T10:00:00+05:30: consent recorded under the old wording is asked again
       - key: ENVIRONMENT
         value: production
       - key: TRUSTED_PROXY_COUNT

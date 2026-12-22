@@ -40,9 +40,31 @@ class Settings(BaseSettings):
     # whole abstraction). Revisit later if desired.
     llm_provider: str = "template"  # "template" | "anthropic"
     anthropic_api_key: str | None = None
+    # --- AI layer (owner decision, 22 Dec 2026 evening): the agents, models, rules and retrieval stay primary; AI checks their
+    # work, helps recover what they could not read, and writes the final explanation. ---
+    # MASTER SWITCH. false: no external AI request of any kind (text, embedding, retry, knowledge-base ingestion). Everything
+    # deterministic keeps working with fixed text. Checked in app/core/privacy.py immediately before every request.
+    ai_processing_enabled: bool = True
+    # This server is an experimental prototype holding invented records only. Required to run production without per-patient
+    # consent; it also switches on the notice on every screen and the "invented data only" confirmation at sign-up.
+    prototype_fictional_data_only: bool = False
+    ai_synthesis_enabled: bool = True            # final explanation written by AI from checked evidence (ai_synthesis.py)
+    ai_synthesis_timeout_s: float = 25.0
+    ai_recovery_enabled: bool = True             # AI help when retrieval finds nothing supported (ai_recovery.py)
+    ai_recovery_timeout_s: float = 10.0
+    # One AI-written paragraph per agent (8 calls). The final explanation replaces them; false saves those calls.
+    agent_ai_summaries_enabled: bool = True
     # --- Safety / consensus tuning (explicitly NOT claimed to be clinically validated) ---
     consensus_disagreement_threshold: float = 0.4
     min_confidence_for_autonomous_action: float = 0.6
+    # Research only (2026-12-22): include data/kb_proposals/*.json (unreviewed). Must stay false in production.
+    kb_include_proposals: bool = False
+    # AI output verification (P0, 2026-12-22). Runs only for patients with recorded external_ai_consent=true, in
+    # "redacted" processing mode, with a model key configured. If it does not complete, for ANY reason, model-written text is
+    # replaced by fixed templates (app/services/safe_presentation.py).
+    ai_output_verification_enabled: bool = True
+    ai_verifier_timeout_s: float = 20.0
+    ai_verifier_model: str = ""          # empty -> gemini_default_model
     # Per-agent wall-clock limit (seconds). An agent that exceeds it is recorded as FAILED,
     # never allowed to stall the emergency path indefinitely.
     agent_timeout_seconds: float = 60.0
@@ -70,17 +92,24 @@ class Settings(BaseSettings):
     synthetic_research_enabled: bool = False
     synthetic_research_dir: str = "ml/research_artifacts"
     # Read symptoms with the built-in phrase reader when the language model is unavailable or not permitted
-    # (app/services/symptom_extraction.py). Off by default: without it the request fails with a clear message.
-    symptom_reader_fallback: bool = False
+    # (app/services/symptom_extraction.py). On by default since 22 Dec 2026: REQUIRE_PATIENT_CONSENT=true needs it, or a
+    # patient without consent could not be assessed at all (the pair is checked at startup below).
+    symptom_reader_fallback: bool = True
     # --- External (LLM) processing policy: see app/core/privacy.py ---
     # disabled   : nothing leaves the system; every narrative uses the deterministic template
     # redacted   : (default) best-effort masking of identifiers before sending
     # unredacted : send as-is (only for synthetic data / explicit owner decision)
     external_processing_mode: str = "redacted"
-    # Owner decision (2026-10-24): AI is always on. A patient-scoped external call does NOT need patients.external_ai_consent.
-    # Set REQUIRE_PATIENT_CONSENT=true to restore the per-patient consent gate (fail closed unless external_ai_consent = true).
-    # Redaction (EXTERNAL_PROCESSING_MODE=redacted) still applies.
-    require_patient_consent: bool = False
+    # Owner decision (2026-12-22, option B; replaces "AI is always on" of 2026-10-24): EVERY patient-data AI call needs the
+    # patient's own explicit consent, re-read immediately before each request (app/core/consent.py). Redaction
+    # (EXTERNAL_PROCESSING_MODE=redacted) still applies.
+    # Owner decision later the same day: the exhibition prototype runs with false, AI on by default, invented records only.
+    # Production accepts false ONLY together with PROTOTYPE_FICTIONAL_DATA_ONLY=true. A patient's recorded "no" is still
+    # respected, and nothing is ever recorded as consent.
+    require_patient_consent: bool = True
+    # Consent recorded before this moment (ISO 8601 with time zone) no longer counts and is asked for again. Set it to the
+    # release time when the consent wording changes. Empty = no limit.
+    ai_consent_valid_from: str = ""
     # --- Notifications (app/services/notification_dispatch.py) ---
     # "none" (default): nothing is ever sent and actions stay 'proposed'. "smtp": real e-mail via the settings below.
     notification_channel: str = "none"
@@ -111,6 +140,12 @@ class Settings(BaseSettings):
     # True: the account is kept and the user is signed in at once. Passwords, roles, RLS and data isolation are unchanged;
     # what is lost is proof that the user owns the address. Clinician sign-up still needs the invite code.
     allow_unverified_email_signup: bool = False
+    # Session revocation (post-launch hardening 2026-12-22). Tokens are verified locally (signature, expiry, issuer).
+    # True: each token is also checked against Supabase Auth, so a signed-out session stops working at once instead of
+    # at expiry. Results are cached per token for SESSION_CHECK_TTL_SECONDS. If Supabase Auth cannot be reached the
+    # request is refused (fail closed), unless the token was confirmed active within the cache window.
+    verify_session_with_auth_server: bool = False
+    session_check_ttl_seconds: int = 30
     auth_rate_limit_per_minute: int = 10
     # --- Change-classification thresholds (app/core/metric_semantics.py). PROVISIONAL conventions, not clinical standards.
     metric_stable_band: float = 0.05
@@ -150,6 +185,17 @@ class Settings(BaseSettings):
         if self.auto_confirm_email and self.environment.lower() != "development":
             raise ValueError("AUTO_CONFIRM_EMAIL=true is only allowed when ENVIRONMENT=development "
                              "(it disables email verification)")
+        if self.require_patient_consent and not self.symptom_reader_fallback:
+            raise ValueError("REQUIRE_PATIENT_CONSENT=true needs SYMPTOM_READER_FALLBACK=true "
+                             "(otherwise patients without consent cannot be assessed)")
+        if self.ai_consent_valid_from:
+            from datetime import datetime
+            try:
+                ok = datetime.fromisoformat(self.ai_consent_valid_from.replace("Z", "+00:00")).tzinfo is not None
+            except ValueError:
+                ok = False
+            if not ok:
+                raise ValueError("AI_CONSENT_VALID_FROM must be an ISO 8601 time with a time zone, e.g. 2026-12-23T00:00:00+05:30")
         if self.notification_channel.lower() == "smtp" and not (self.smtp_host and self.smtp_from):
             raise ValueError("NOTIFICATION_CHANNEL=smtp requires SMTP_HOST and SMTP_FROM")
         if not (0.0 <= self.metric_stable_band < self.metric_adverse_threshold <= 10.0):
@@ -181,6 +227,9 @@ class Settings(BaseSettings):
                                        or self.cors_origin_regex.startswith("^https://.*")
                                        or self.cors_origin_regex.count(".*") > 0):
             problems.append("CORS_ORIGIN_REGEX must be anchored, start with ^https:// and name a fixed host (no \".*\")")
+        if not self.require_patient_consent and not self.prototype_fictional_data_only:
+            problems.append("REQUIRE_PATIENT_CONSENT=false is only allowed in production together with "
+                            "PROTOTYPE_FICTIONAL_DATA_ONLY=true (invented records only)")
         if self.external_processing_mode.lower() == "unredacted":
             problems.append("EXTERNAL_PROCESSING_MODE=unredacted is not allowed in production")
         if not self.frontend_url.startswith("https://"):

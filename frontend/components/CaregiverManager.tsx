@@ -55,7 +55,7 @@ export function CaregiverManager({ patientId }: { patientId: string }) {
     }
   }
 
-  const field = "input";
+  const field = "input max-w-full";       // the long access-level options used to widen the page on a phone
   const isPatient = role === "patient";
   return (
     <div className="card text-sm space-y-3">

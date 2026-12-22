@@ -1,0 +1,115 @@
+{
+  "_meta": {
+    "author": "independent holdout author (blind to implementation)",
+    "written": "2026-12-22"
+  },
+  "cases": [
+    {"id": "H001", "expect": "NEURO-EPI-001", "kind": "positive", "text": "people at school keep telling me I zone out for like 10 seconds, just staring and smacking my lips, then I carry on like nothing happend. it happens loads of times a day and I dont remember any of it"},
+    {"id": "H002", "expect": "NEURO-EPI-001", "kind": "positive", "text": "Woke up on the kitchen floor with a really sore bitten tongue and I'd wet myself. My wife says I went stiff and then was jerking all over for about two minutes, and I was confused and sleepy for an hour after."},
+    {"id": "H003", "expect": "NEURO-EPI-001", "kind": "positive", "text": "I get this weird rising feeling from my stomach and smell burning rubber that isnt there, then I lose a few minutes. my friends say I fiddle with my shirt buttons and dont answer them when its happening"},
+    {"id": "H004", "expect": "NEURO-EPI-001", "kind": "positive", "text": "had another fit last night, shaking all over, then slept for hours after. thats the third one this year"},
+
+    {"id": "H005", "expect": "NEURO-PD-002", "kind": "positive", "text": "My right thumb and fingers do a rolling sort of movement when the hand is just resting on my lap, it stops when I pick up my mug. Also my handwriting has gone really small and cramped."},
+    {"id": "H006", "expect": "NEURO-PD-002", "kind": "positive", "text": "ive got so slow at everything, doing up buttons takes ages, I shuffle when I walk and my wife says my face has gone blank, no expression. lost my sense of smell a few years back too"},
+    {"id": "H007", "expect": "NEURO-PD-002", "kind": "positive", "text": "I feel stiff like a robot, my arms don't swing when I walk anymore and I almost topple when I turn round. My voice has gone very quiet, people keep asking me to speak up."},
+    {"id": "H008", "expect": "NEURO-PD-002", "kind": "positive", "text": "slight trembling in one hand when its resting and I'm moving slower generally. about a year now"},
+
+    {"id": "H009", "expect": "NEURO-AD-003", "kind": "positive", "text": "I keep forgetting conversations from yesterday and ask the same questions again and again. Last month I got lost driving home from the shop I've gone to for 20 years. It has been creeping up for about 2 years."},
+    {"id": "H010", "expect": "NEURO-AD-003", "kind": "positive", "text": "misplacing things constantly, found my keys in the fridge, sometimes cant remember my grandkids names, and I just cant manage paying the bills anymore, used to be so organised"},
+    {"id": "H011", "expect": "NEURO-AD-003", "kind": "positive", "text": "memory getting slowly worse, I'm 74. new stuff just doesn't stick but I remember my childhood fine"},
+    {"id": "H012", "expect": "NEURO-AD-003", "kind": "positive", "text": "Can't find the right words anymore, I repeat the same stories, I got mixed up about what day it is and I left the cooker on twice this month."},
+
+    {"id": "H013", "expect": "NEURO-STR-004", "kind": "positive", "text": "About an hour ago my face dropped on the right side, my right arm went weak and I can't get my words out properly. It hasn't gone away."},
+    {"id": "H014", "expect": "NEURO-STR-004", "kind": "positive", "text": "suddenly cant see anything on the left side out of either eye and my left leg is dragging. started at breakfast this morning and still the same"},
+    {"id": "H015", "expect": "NEURO-STR-004", "kind": "positive", "text": "woke up and my left arm and leg are numb and heavy and my speech is slurred, its still like this 5 hours later"},
+    {"id": "H016", "expect": "NEURO-STR-004", "kind": "positive", "text": "All of a sudden 2 hrs ago I got really dizzy, cant walk in a straight line, seeing double and my speech is slurry. Still there now."},
+
+    {"id": "H017", "expect": "NEURO-PN-005", "kind": "positive", "text": "Burning and pins and needles in both feet, worse at night, it feels like I'm wearing socks when I'm not. I've had diabetes for 15 years."},
+    {"id": "H018", "expect": "NEURO-PN-005", "kind": "positive", "text": "numbness creeping up from my toes to my ankles over months and now its starting in my fingertips too. I keep tripping on rugs because I cant feel my feet properly"},
+    {"id": "H019", "expect": "NEURO-PN-005", "kind": "positive", "text": "feet feel like I'm walking on pebbles and they tingle all the time, both of them"},
+    {"id": "H020", "expect": "NEURO-PN-005", "kind": "positive", "text": "Electric shock like pains in my feet and lower legs, I can't stand the bedsheet touching them at night. I'll be honest I drink quite a lot."},
+
+    {"id": "H021", "expect": "NEURO-MS-006", "kind": "positive", "text": "I'm 29. Last year I lost most of the vision in my right eye for a few weeks and it hurt to move the eye, it came back. Now my legs are tingly and weak and I have to rush to the toilet to pee."},
+    {"id": "H022", "expect": "NEURO-MS-006", "kind": "positive", "text": "when I bend my head forward I get an electric shock running down my spine into my legs. also numbness down one side of my body that came on over a few days"},
+    {"id": "H023", "expect": "NEURO-MS-006", "kind": "positive", "text": "Episodes of numbness and blurry vision that come and go over the past couple of years, each one lasting a few weeks. I'm exhausted all the time and hot showers make everything worse."},
+    {"id": "H024", "expect": "NEURO-MS-006", "kind": "positive", "text": "balance is off, legs feel heavy, and my vision went double for a couple of weeks. 34 yr old woman"},
+
+    {"id": "H025", "expect": "NEURO-ALS-007", "kind": "positive", "text": "My right hand has gone weak, I can't turn keys, and the muscle between my thumb and first finger has wasted away. I see little twitches under the skin on my arms. No numbness at all."},
+    {"id": "H026", "expect": "NEURO-ALS-007", "kind": "positive", "text": "my speech is getting slurred and I choke on drinks, my tongue looks like its quivering when I look in the mirror. legs getting weak too, over about 8 months"},
+    {"id": "H027", "expect": "NEURO-ALS-007", "kind": "positive", "text": "foot drop on the left that started a year ago, now the other leg is weak as well and the muscles keep twitching and cramping"},
+    {"id": "H028", "expect": "NEURO-ALS-007", "kind": "positive", "text": "Slowly losing strength in my arms and legs, muscle twitching everywhere, but feeling is completely normal."},
+
+    {"id": "H029", "expect": "NEURO-HD-008", "kind": "positive", "text": "I can't stop these little jerky dancing movements, my hands and face keep fidgeting on their own. My mood is all over the place and I'm getting forgetful. My mum had the same thing before she died."},
+    {"id": "H030", "expect": "NEURO-HD-008", "kind": "positive", "text": "people say I look restless, I keep twitching and pulling faces without meaning to. im 42 and ive become really irritable and cant plan anything anymore"},
+    {"id": "H031", "expect": "NEURO-HD-008", "kind": "positive", "text": "My walking has got strange, lurching like I'm drunk, and I get random jerky movements in my arms. Getting depressed and clumsy too."},
+    {"id": "H032", "expect": "NEURO-HD-008", "kind": "positive", "text": "uncontrollable writhing movements slowly worse over a few years, trouble swallowing and my thinking is slower"},
+
+    {"id": "H033", "expect": "NEURO-MG-009", "kind": "positive", "text": "My eyelids droop more and more as the day goes on and by the evening I'm seeing double. Better after I have a nap."},
+    {"id": "H034", "expect": "NEURO-MG-009", "kind": "positive", "text": "chewing gets so tiring halfway through dinner that I have to hold my jaw up with my hand, and my voice goes nasal if I talk for a long time"},
+    {"id": "H035", "expect": "NEURO-MG-009", "kind": "positive", "text": "arms go weak when I hold them up to wash my hair but they're fine after a rest. one droopy eye"},
+    {"id": "H036", "expect": "NEURO-MG-009", "kind": "positive", "text": "Muscle weakness that gets worse the more I use the muscle and better with rest, mostly my eyes and neck."},
+
+    {"id": "H037", "expect": "NEURO-GBS-010", "kind": "positive", "text": "Two weeks after a bad stomach bug my feet started tingling, and now in 3 days my legs are so weak I can barely get up the stairs. It's spreading into my arms."},
+    {"id": "H038", "expect": "NEURO-GBS-010", "kind": "positive", "text": "weakness started in both legs and is moving up fast. the doctor tapped my knees and got nothing, no reflex. had flu a couple of weeks ago"},
+    {"id": "H039", "expect": "NEURO-GBS-010", "kind": "positive", "text": "tingling hands and feet then getting weaker every day, now its hard to stand up, my back aches too. all started after a cold"},
+    {"id": "H040", "expect": "NEURO-GBS-010", "kind": "positive", "text": "Both legs went weak over a few days, now both sides of my face feel weak and I'm getting short of breath."},
+
+    {"id": "H041", "expect": "NEURO-MIG-011", "kind": "positive", "text": "Throbbing pain on one side of my head, I have to lie in a dark room because light and noise are unbearable, and I throw up. Lasts most of the day, happens a few times a month."},
+    {"id": "H042", "expect": "NEURO-MIG-011", "kind": "positive", "text": "before the headache starts I see zigzag shimmery lines for about 20 mins, then a pounding headache behind my left eye and I feel sick"},
+    {"id": "H043", "expect": "NEURO-MIG-011", "kind": "positive", "text": "bad headaches around my period, pulsing, worse when I move about, I feel nauseous"},
+    {"id": "H044", "expect": "NEURO-MIG-011", "kind": "positive", "text": "Recurring headaches since I was a teenager, usually one sided, I need to sleep them off."},
+
+    {"id": "H045", "expect": "NEURO-BP-012", "kind": "positive", "text": "Woke up and the right side of my face won't move. I can't close my right eye or smile on that side and food falls out of my mouth. My forehead won't wrinkle on that side either."},
+    {"id": "H046", "expect": "NEURO-BP-012", "kind": "positive", "text": "my face is lopsided since yesterday, left side drooping, sounds are too loud in my left ear and food tastes weird. arms and legs totally fine"},
+    {"id": "H047", "expect": "NEURO-BP-012", "kind": "positive", "text": "I cant shut my eye properly on one side and that side of my mouth droops. came on over a day, had an ache behind the ear the day before"},
+    {"id": "H048", "expect": "NEURO-BP-012", "kind": "positive", "text": "Half my face went sort of numb and droopy overnight, I'm dribbling when I drink."},
+
+    {"id": "H049", "expect": "NEURO-TIA-013", "kind": "positive", "text": "This morning my left arm went weak and my speech came out funny for about 15 minutes, then everything went back to normal. I feel fine now."},
+    {"id": "H050", "expect": "NEURO-TIA-013", "kind": "positive", "text": "earlier today for a few minutes it was like a curtain came down over my right eye, then it lifted again by itself"},
+    {"id": "H051", "expect": "NEURO-TIA-013", "kind": "positive", "text": "Had a short spell where I couldn't find my words and my right hand was clumsy, lasted maybe 10 min, gone now. I'm 68 with high blood pressure."},
+    {"id": "H052", "expect": "NEURO-TIA-013", "kind": "positive", "text": "brief episodes of face tingling and arm weakness that go away within half an hour, had two this week"},
+
+    {"id": "H053", "expect": "NEURO-ET-014", "kind": "positive", "text": "Both hands tremble when I hold a cup or write, but not when they're resting. A glass of wine calms it down. My dad had shaky hands too."},
+    {"id": "H054", "expect": "NEURO-ET-014", "kind": "positive", "text": "my head nods like 'no no' without me meaning it and my voice wobbles, has slowly been getting more over 10 years"},
+    {"id": "H055", "expect": "NEURO-ET-014", "kind": "positive", "text": "Trembling when I try to thread a needle or eat soup, the spoon rattles on the bowl. No stiffness or slowness."},
+    {"id": "H056", "expect": "NEURO-ET-014", "kind": "positive", "text": "shaky when using my hands, for years now"},
+
+    {"id": "H057", "expect": "NEURO-MEN-015", "kind": "positive", "text": "Worst headache ever, fever 39.5, my neck is so stiff I can't put my chin on my chest, light hurts my eyes and I keep vomiting."},
+    {"id": "H058", "expect": "NEURO-MEN-015", "kind": "positive", "text": "high fever and confused since this afternoon and now there's a rash of purple spots that dont fade when I press a glass on them. my neck hurts"},
+    {"id": "H059", "expect": "NEURO-MEN-015", "kind": "positive", "text": "in my college dorm, really bad headache, fever, stiff neck, and I feel really drowsy"},
+    {"id": "H060", "expect": "NEURO-MEN-015", "kind": "positive", "text": "Fever with a headache and I can't stand bright light, my neck aches when I bend it."},
+
+    {"id": "H061", "expect": "NEURO-TN-016", "kind": "positive", "text": "Stabbing electric shocks in my right cheek and jaw, a few seconds each, set off by brushing my teeth or a breeze on my face. Dozens a day."},
+    {"id": "H062", "expect": "NEURO-TN-016", "kind": "positive", "text": "lightning pain along my lower jaw when I chew or talk, I'm scared to eat. in between attacks Im completely fine"},
+    {"id": "H063", "expect": "NEURO-TN-016", "kind": "positive", "text": "sharp shooting pain on one side of my face when I touch my upper lip, like being stabbed with a knife"},
+    {"id": "H064", "expect": "NEURO-TN-016", "kind": "positive", "text": "Face pain that comes in brief jolts, triggered by washing my face."},
+
+    {"id": "H065", "expect": "NEURO-RE-017", "kind": "positive", "text": "I'm 13. My left hand and the left side of my face keep jerking, it barely stops even when I sleep, it's been going for months. My left arm is getting weaker and my seizures are getting more often even on 3 different medicines."},
+    {"id": "H066", "expect": "NEURO-RE-017", "kind": "positive", "text": "seizures on one side of my body that wont stop with meds, that side getting weaker and weaker, my school work has gone downhill. the MRI said one side of my brain is shrinking"},
+    {"id": "H067", "expect": "NEURO-RE-017", "kind": "positive", "text": "constant twitching in my right fingers for weeks nonstop, plus fits, and my right side is getting clumsy. I'm 10 (mum is helping me type)"},
+    {"id": "H068", "expect": "NEURO-RE-017", "kind": "positive", "text": "Fits that started 2 years ago when I was a kid, always on the same side, and now that side is weak and getting worse."},
+
+    {"id": "H069", "expect": null, "kind": "negated", "text": "no weakness, no numbness, no headaches, no problems with my eyesight. just here for a general check, everything feels normal"},
+    {"id": "H070", "expect": null, "kind": "negated", "text": "I don't have any tremor or shaking at all and my memory is fine. Never had a seizure."},
+    {"id": "H071", "expect": null, "kind": "negated", "text": "never had a fit, never fainted, no tingling in my hands or feet, I sleep fine and walk fine"},
+    {"id": "H072", "expect": null, "kind": "negated", "text": "My face isn't drooping, my speech is normal, no stiff neck and no fever. Just wanted to check in."},
+
+    {"id": "H073", "expect": null, "kind": "historical", "text": "When I was 19 I had one fit after staying up all night revising. That was 20 years ago, nothing since, no meds, and I feel totally fine now."},
+    {"id": "H074", "expect": null, "kind": "historical", "text": "had a droopy face on one side about 8 years ago, it recovered completely in a couple of months. no problems at all since then"},
+    {"id": "H075", "expect": null, "kind": "historical", "text": "back in 2015 I had tingling in my feet when my B12 was low, got the injections and it went away completely. all good now"},
+    {"id": "H076", "expect": null, "kind": "historical", "text": "I used to get migraines as a teenager but I haven't had one in over ten years. Nothing to report now."},
+
+    {"id": "H077", "expect": null, "kind": "hypothetical", "text": "what if I have a stroke one day? what signs should I look out for, I'm fine right now"},
+    {"id": "H078", "expect": null, "kind": "hypothetical", "text": "If I ever started shaking or getting slow like with Parkinson's, how would I know? Just curious, I have no symptoms."},
+    {"id": "H079", "expect": null, "kind": "hypothetical", "text": "could I catch meningitis from my roommate? I feel perfectly well, just worried about it"},
+    {"id": "H080", "expect": null, "kind": "hypothetical", "text": "Suppose I start forgetting things when I'm older, would that mean Alzheimer's? At the moment my memory is good."},
+
+    {"id": "H081", "expect": null, "kind": "family", "text": "My mother has had shaking hands and stiffness for years and now walks with tiny steps. I'm her son, 40, and I don't have any symptoms myself."},
+    {"id": "H082", "expect": null, "kind": "family", "text": "my brother had a seizure at football yesterday and he's in hospital. I'm ok, just want to understand what happened to him"},
+    {"id": "H083", "expect": null, "kind": "family", "text": "grandpa keeps forgetting our names and gets lost in his own street. I'm healthy, I'm just worried about him"},
+    {"id": "H084", "expect": null, "kind": "family", "text": "My wife's face suddenly drooped and her arm went weak, the ambulance has taken her. I'm fine myself, just shaken up."},
+
+    {"id": "H085", "expect": null, "kind": "unrelated", "text": "whats a good laptop for coding under 60k"},
+    {"id": "H086", "expect": null, "kind": "unrelated", "text": "Thanks for the help earlier, have a nice evening!"}
+  ]
+}

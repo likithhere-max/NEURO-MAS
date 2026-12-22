@@ -24,6 +24,15 @@ class ExtractedSymptom(BaseModel):
     frequency: Optional[str] = None
     severity: Optional[str] = None  # "mild" | "moderate" | "severe" | None if not stated
     context: Optional[str] = None  # e.g. "primarily at rest", "worse in the evening"
+    # 2026-12-22 audit F1: laterality, progression, status and the exact supporting words. Optional for compatibility
+    # with stored rows; validated after extraction against the patient's text (see symptom_extraction.ground_profile).
+    laterality: Optional[str] = None      # "left" | "right" | "bilateral" | None if not stated
+    progression: Optional[str] = None     # "worsening" | "improving" | "stable" | None if not stated
+    status: Optional[str] = None          # "present" (default) | "denied" | "past" | "hypothetical" | "uncertain"
+    evidence_quote: Optional[str] = None  # the patient's exact words this symptom was read from
+    evidence_in_text: Optional[bool] = None   # set by validation, never by the model
+    origin: Optional[str] = None          # "reported" (patient's words) | "inferred" (interpretation) -- set by validation
+    source: Optional[str] = None          # "extraction" | "built_in_reader" | "gap_recognition"
 
 
 class ExtractedSymptomProfile(BaseModel):

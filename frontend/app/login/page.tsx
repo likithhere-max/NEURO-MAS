@@ -7,6 +7,8 @@ import Link from "next/link";
 import { api, setSession } from "@/lib/api";
 import { EXPIRED_NOTE } from "@/lib/expiry";
 import AuthLayout from "@/components/AuthLayout";
+import { ServerWake } from "@/components/ServerWake";
+import { useAiSettings } from "@/lib/ai";
 import { useDemo, type DemoAccount } from "@/lib/demo";
 
 export default function LoginPage() {
@@ -18,6 +20,8 @@ export default function LoginPage() {
   const [fullName, setFullName] = useState("");
   const [role, setRole] = useState("clinician");
   const [inviteCode, setInviteCode] = useState("");
+  const ai = useAiSettings();
+  const [invented, setInvented] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -35,7 +39,7 @@ export default function LoginPage() {
     setNotice(null);
     try {
       if (mode === "register") {
-        const created = await api.register(email, password, fullName, role, inviteCode);
+        const created = await api.register(email, password, fullName, role, inviteCode, invented);
         if (created && created.status === "confirmation_required") {
           // Email verification is enforced: no session exists until the address is confirmed.
           setNotice("Account created. Check your email and confirm your address, then sign in.");
@@ -71,6 +75,7 @@ export default function LoginPage() {
   return (
     <AuthLayout>
       <div className="card p-7">
+        <ServerWake />
         <h1 className="mb-1">{mode === "login" ? "Welcome back" : "Create an account"}</h1>
         <p className="mb-5 text-sm text-neuro-muted">
           {mode === "login" ? "Sign in to your NEURO-MAS workspace." : "Clinicians, patients and caregivers each see only what their role allows."}
@@ -112,6 +117,12 @@ export default function LoginPage() {
           </label>
           {mode === "login" && (
             <p className="text-right"><Link href="/forgot-password" className="link text-xs">Forgot password?</Link></p>
+          )}
+          {mode === "register" && ai?.fictional_data_only && (
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" required className="mt-1" checked={invented} onChange={(e) => setInvented(e.target.checked)} />
+              <span>I will use an invented name and invented health information only.</span>
+            </label>
           )}
           {error && <div role="alert" className="notice notice-critical">{error}</div>}
           {notice && <div role="status" className="notice notice-info">{notice}</div>}

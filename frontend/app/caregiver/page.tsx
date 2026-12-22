@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api, clearSession, loadSession } from "@/lib/api";
+import { api, clearSession, loadSession, signOutEverywhereHere } from "@/lib/api";
 import { parseApiError, friendlyMessage } from "@/lib/errors";
 
 export default function CaregiverPage() {
@@ -46,7 +46,7 @@ export default function CaregiverPage() {
     <div className="max-w-2xl space-y-4 text-sm">
       <div className="flex justify-between items-center">
         <h1>Caregiver view</h1>
-        <button className="underline" onClick={() => { clearSession(); router.push("/login"); }}>Sign out</button>
+        <button className="underline" onClick={async () => { await signOutEverywhereHere(); router.push("/login"); }}>Sign out</button>
       </div>
       <form className="card flex flex-wrap gap-2"
             onSubmit={(e) => { e.preventDefault(); run(async () => { await api.acceptCaregiverCode(code.trim()); setCode(""); }); }}>

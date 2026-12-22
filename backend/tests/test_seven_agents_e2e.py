@@ -77,7 +77,8 @@ def system(monkeypatch):
     start = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=90)
     db = {
         "patients": [{"id": "p1", "full_name": "Asha Rao", "age": 66, "sex": "female", "preferred_language": None,
-                      "user_id": "patient-user", "clinician_id": "doctor-user", "external_ai_consent": True}],
+                      "user_id": "patient-user", "clinician_id": "doctor-user", "external_ai_consent": True,
+                      "external_ai_consent_at": "2026-12-22T00:00:00+00:00", "external_ai_consent_by": "patient-user"}],
         "metric_readings": [{"patient_id": "p1", "metric": "gait_speed_m_s", "value": 1.2 - i * 0.02,
                              "recorded_at": (start + dt.timedelta(days=4 * i)).isoformat()} for i in range(22)],
     }

@@ -24,7 +24,7 @@ async def test_no_assessment_non_emergency_gets_static_reply():
     assert r["warnings"] == ["no_assessment_yet"]
 
 
-CTX = {"has_assessment": True, "patient": {}, "diagnostic_candidates": [], "risk_overall_bucket": "low", "is_emergency": False}
+CTX = {"has_assessment": True, "model_text_allowed": True, "patient": {}, "diagnostic_candidates": [], "risk_overall_bucket": "low", "is_emergency": False}
 
 
 @pytest.mark.parametrize("bad", ["Take 500 mg of levodopa twice daily.", "You have Parkinson's disease.", "you definitely have epilepsy"])
@@ -38,6 +38,7 @@ async def test_safe_answer_passes_through(monkeypatch):
     monkeypatch.setattr(ca, "generate_structured", lambda *a, **k: ca._ChatAnswer(answer="The system considered essential tremor because of the action tremor you described."))
     r = await ca.answer_patient_question(question="why essential tremor?", context=CTX, history=[])
     assert r["warnings"] == [] and "essential tremor" in r["answer"]
+    assert "not been checked by a second AI step or by a clinician" in r["answer"] and r["answer_source"] == "ai_unverified"
 
 
 async def test_user_text_is_delimited_and_length_capped(monkeypatch):

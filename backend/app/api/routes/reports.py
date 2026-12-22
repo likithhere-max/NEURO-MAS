@@ -50,8 +50,8 @@ async def _read_body(request: Request) -> bytes:
 
 @router.post("/{patient_id}/reports/extract", dependencies=[Depends(_limit)])
 async def extract_report(patient_id: str, request: Request, user: dict = Depends(get_current_user)):
-    client = get_authed_client(user["_access_token"])
-    patient = _patient_or_404(client, patient_id)   # authorise BEFORE reading or parsing the upload
+    client = await run_in_threadpool(get_authed_client, user["_access_token"])
+    patient = await run_in_threadpool(_patient_or_404, client, patient_id)   # authorise BEFORE reading or parsing the upload
     data = await _read_body(request)
     try:
         pages = await run_in_threadpool(report_text.read_report, data)
@@ -60,12 +60,12 @@ async def extract_report(patient_id: str, request: Request, user: dict = Depends
     except report_text.ReportReadError as exc:
         raise HTTPException(422, str(exc))
 
-    result = report_intake.extract(pages)
+    result = await run_in_threadpool(report_intake.extract, pages)
     sha = hashlib.sha256(data).hexdigest()
     result["sha256"] = sha
     result["pages"] = [{"page": p.number, "method": p.method, "ocr_confidence": p.ocr_confidence} for p in pages]
-    result["already_saved"] = any(r.get("sha256") == sha for r in _saved_reports(client, patient_id))
-    _mark_recorded(client, patient_id, result)
+    result["already_saved"] = any(r.get("sha256") == sha for r in await run_in_threadpool(_saved_reports, client, patient_id))
+    await run_in_threadpool(_mark_recorded, client, patient_id, result)
     result["warnings"] = report_intake.mismatch_warnings(result["demographics"], patient) + result["warnings"]
     return result
 

@@ -5,8 +5,8 @@ All Gemini traffic goes through app/ai/gemini_service.py; that module calls `aut
 sending anything. The decision depends on
 
   * EXTERNAL_PROCESSING_MODE  disabled | redacted (default) | unredacted
-  * REQUIRE_PATIENT_CONSENT   default FALSE since 2026-10-24 (owner decision: AI always on); when true, a patient-scoped call is blocked unless that patient's record says
-                              `external_ai_consent = true` (default false; fail closed)
+  * REQUIRE_PATIENT_CONSENT   default TRUE since 2026-12-22 (owner decision, option B): every patient-data call needs the
+                              patient's own consent (app/core/consent.py), re-read before each request; fail closed
   * the ProcessingContext     set by whoever knows the patient (orchestrator, chat, symptom-assessment route)
 
 A call made with NO context is blocked while consent is required, so a forgotten `processing_scope(...)` cannot leak
@@ -25,7 +25,7 @@ import contextlib
 import contextvars
 import re
 from dataclasses import dataclass, field
-from typing import Iterator
+from typing import Callable, Iterator
 
 from app.core.config import get_settings
 
@@ -39,6 +39,9 @@ class ProcessingContext:
     system: bool = False                   # explicitly non-patient (e.g. KB ingestion)
     identifiers: list[str] = field(default_factory=list)
     events: list[dict] = field(default_factory=list)
+    # Re-reads the patient's CURRENT consent from the record (2026-12-22). Called by decide() immediately before a
+    # consent-requiring external request, so a revocation made while a run is in progress stops later sends.
+    consent_probe: "Callable[[], bool] | None" = None
 
 
 @dataclass
@@ -53,8 +56,10 @@ _ctx: contextvars.ContextVar[ProcessingContext | None] = contextvars.ContextVar(
 
 
 @contextlib.contextmanager
-def processing_scope(*, purpose: str, consent: bool | None, identifiers: list[str] | None = None) -> Iterator[ProcessingContext]:
-    ctx = ProcessingContext(purpose=purpose, consent=bool(consent), identifiers=[i for i in (identifiers or []) if i])
+def processing_scope(*, purpose: str, consent: bool | None, identifiers: list[str] | None = None,
+                     consent_probe: Callable[[], bool] | None = None) -> Iterator[ProcessingContext]:
+    ctx = ProcessingContext(purpose=purpose, consent=bool(consent), identifiers=[i for i in (identifiers or []) if i],
+                            consent_probe=consent_probe)
     token = _ctx.set(ctx)
     try:
         yield ctx
@@ -76,19 +81,33 @@ def current_context() -> ProcessingContext | None:
     return _ctx.get()
 
 
-def decide(kind: str) -> Decision:
+def decide(kind: str, *, require_consent: bool = False) -> Decision:
+    """`require_consent=True`: this call needs the patient's own consent whatever REQUIRE_PATIENT_CONSENT says (used by
+    the AI output verifier and the gap model pass). When consent is required and the scope has a consent probe, the
+    record is re-read here, immediately before the request; a revoked or unreadable consent blocks the call."""
     s = get_settings()
     mode = str(getattr(s, "external_processing_mode", "redacted")).lower()
     if mode not in MODES:
         return Decision(False, f"invalid_external_processing_mode:{mode}", mode, True)     # unknown policy -> closed
+    if not getattr(s, "ai_processing_enabled", True):          # master switch: also stops retries, embeddings, ingestion
+        return Decision(False, "ai_processing_switched_off", mode, True)
     if mode == "disabled":
         return Decision(False, "external_processing_disabled_by_policy", mode, True)
     ctx = current_context()
-    if getattr(s, "require_patient_consent", False):
+    # A patient scope always says whether that patient may be processed (consent.processing_allowed), under either policy.
+    if getattr(s, "require_patient_consent", False) or require_consent or (ctx is not None and not ctx.system):
         if ctx is None:
             return Decision(False, "no_processing_scope: caller did not declare patient consent or a system purpose", mode, True)
         if not ctx.system and not ctx.consent:
             return Decision(False, "patient_consent_not_recorded", mode, True)
+        if not ctx.system and ctx.consent_probe is not None:
+            try:
+                still = bool(ctx.consent_probe())
+            except Exception:  # noqa: BLE001 - cannot confirm consent -> do not send
+                return Decision(False, "patient_consent_recheck_failed", mode, True)
+            if not still:
+                ctx.consent = False                      # every later call in this scope is refused without a re-read
+                return Decision(False, "patient_consent_revoked", mode, True)
     return Decision(True, "allowed", mode, mode == "redacted")
 
 
@@ -98,8 +117,17 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("url", re.compile(r"https?://\S+|www\.\S+")),
     ("ssn_like", re.compile(r"(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)")),
     ("date", re.compile(r"(?<!\d)(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})(?!\d)")),
-    ("phone", re.compile(r"(?<![\d.])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}(?![\d.])|\+\d{8,15}")),
-    ("long_id", re.compile(r"(?<![\d.])\d{7,}(?![\d.])")),
+    # 2026-12-22: "(?!\.?\d)" instead of "(?![\d.])", so a number at the END OF A SENTENCE ("call 555-123-4567.") is
+    # masked too; a decimal continuation ("...4567.5") still is not treated as a phone number.
+    ("phone", re.compile(r"(?<![\d.])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}(?!\.?\d)|\+\d{8,15}")),
+    ("long_id", re.compile(r"(?<![\d.])\d{7,}(?!\.?\d)")),
+    # 2026-12-22 privacy audit: spaced or hyphenated forms were not masked -- "+44 7700 900123", "1234 5678 9012"
+    # (national ID numbers), and street addresses / UK-style postcodes.
+    ("phone", re.compile(r"(?<![\w+])\+\d{1,3}(?:[\s.-]?\d){7,14}(?![\d])")),
+    ("long_id", re.compile(r"(?<![\d.])\d{3,4}(?:[\s-]\d{3,4}){2,4}(?!\.?\d)")),
+    ("address", re.compile(r"\b\d{1,5}[a-z]?\s+(?:[A-Z][a-z]+\s+){1,3}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|"
+                           r"Close|Way|Place|Court|Crescent|Terrace|Nagar|Marg|Layout|Main|Cross)\b\.?")),
+    ("postcode", re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}\b|\b\d{3}\s?\d{3}\b(?=\s*(?:,|$|\.|\)))")),
 ]
 
 
@@ -120,9 +148,10 @@ def redact_text(text: str, identifiers: list[str] | None = None) -> tuple[str, d
     return out, counts
 
 
-def authorize_external_call(kind: str, texts: list[str | None], *, model: str = "") -> tuple[Decision, list[str | None]]:
+def authorize_external_call(kind: str, texts: list[str | None], *, model: str = "",
+                            require_consent: bool = False) -> tuple[Decision, list[str | None]]:
     """Returns the decision and the (possibly redacted) texts to send. Records an audit event with counts only."""
-    d = decide(kind)
+    d = decide(kind, require_consent=require_consent)
     ctx = current_context()
     redactions: dict[str, int] = {}
     out: list[str | None] = list(texts)

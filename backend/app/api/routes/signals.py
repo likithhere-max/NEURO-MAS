@@ -69,8 +69,8 @@ def spiral(patient_id: str, payload: SpiralIn, user: dict = Depends(get_current_
 
 @router.post("/{patient_id}/voice", dependencies=[Depends(_limit)])
 async def voice(patient_id: str, request: Request, save: bool = False, user: dict = Depends(get_current_user)):
-    client = get_authed_client(user["_access_token"])
-    _check_patient(client, patient_id)
+    client = await run_in_threadpool(get_authed_client, user["_access_token"])
+    await run_in_threadpool(_check_patient, client, patient_id)
     buf = bytearray()
     async for chunk in request.stream():
         buf += chunk
@@ -80,4 +80,4 @@ async def voice(patient_id: str, request: Request, save: bool = False, user: dic
         result = await run_in_threadpool(signals.voice, bytes(buf))
     except ValueError as exc:
         raise HTTPException(422, str(exc))
-    return _store(client, patient_id, result, save)
+    return await run_in_threadpool(_store, client, patient_id, result, save)

@@ -57,7 +57,7 @@ def test_chat_citations_come_from_stored_data_and_invented_links_are_removed(mon
     monkeypatch.setattr(chat_assistant, "generate_structured", lambda *a, **k: chat_assistant._ChatAnswer(
         answer="Background: see https://made-up.example/paper for details."))
     r = asyncio.run(chat_assistant.answer_patient_question(
-        question="what is parkinson's disease", history=[], context={"has_assessment": True, "patient": {}}))
+        question="what is parkinson's disease", history=[], context={"has_assessment": True, "model_text_allowed": True, "patient": {}}))
     assert "made-up.example" not in r["answer"] and "unverified_link_removed" in r["warnings"]
     assert r["citations"] and "ninds.nih.gov" in r["citations"][0]["source_url"]
 

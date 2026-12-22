@@ -5,7 +5,7 @@ const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 const login = vi.fn();
 const register = vi.fn();
-vi.mock("@/lib/api", () => ({ api: { login: (...a: any[]) => login(...a), register: (...a: any[]) => register(...a) }, setSession: vi.fn() }));
+vi.mock("@/lib/api", () => ({ API_BASE: "http://api.test/api/v1", api: { login: (...a: any[]) => login(...a), register: (...a: any[]) => register(...a) }, setSession: vi.fn() }));
 
 import LoginPage from "../app/login/page";
 

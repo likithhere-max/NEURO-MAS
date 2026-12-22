@@ -27,8 +27,9 @@ from app.core import privacy
 from app.core.actions import ProposedAction, build_action
 from app.core.config import get_settings
 from app.core.consensus import ConsensusOutcome, compute_evidence_consensus
+from app.services import ai_output_verification, ai_recovery, ai_synthesis, output_verification, safe_presentation
 from app.core.messaging import AgentMessage, MessageType, Priority
-from app.schemas.agent import AgentResult, AgentStatus, AgentTask
+from app.schemas.agent import CONFIDENCE_KIND, AgentResult, AgentStatus, AgentTask
 from app.schemas.patient_state import PatientState
 from app.services.clinical_rules import detect_emergency_detailed
 
@@ -55,6 +56,7 @@ class WorkflowState:
     degraded: bool = False
     deadline_exceeded: bool = False
     emergency_screen: dict[str, Any] = field(default_factory=dict)
+    verification: dict[str, Any] = field(default_factory=dict)     # output_verification (research 2026-12-22)
 
 
 def _log(state: WorkflowState, event: str, detail: dict[str, Any]) -> None:
@@ -113,6 +115,7 @@ async def _run_agents(state: WorkflowState, per_agent_timeout: float, deadline_s
             payload["observations"] = (intake.raw_payload.get("observations", [])
                                        if intake is not None else input_payload.get("symptoms", []))
             payload["upstream_results"] = _upstream_view(state, agent_name)
+            payload["is_emergency"] = state.is_emergency         # from the pre-scan: optional AI help is skipped then
             task = AgentTask(workflow_id=state.workflow_id, patient_id=state.patient_id, agent_name=agent_name,
                              reason=f"stage participant for trigger '{state.trigger_reason}'", input_payload=payload)
             state.messages.append(AgentMessage(
@@ -149,6 +152,8 @@ async def _run_agents(state: WorkflowState, per_agent_timeout: float, deadline_s
                         # the text of an exception can quote the patient's words, so only its type is recorded
                         _log(state, "agent_failed", {"agent": agent_name, "error": type(exc).__name__})
             result.duration_ms = round((loop.time() - started) * 1000, 1)
+            if result.confidence_kind is None:
+                result.confidence_kind = CONFIDENCE_KIND.get(agent_name, "unspecified_not_a_probability")
 
             if estimates := (result.raw_payload or {}).get("ml_estimates"):
                 # Audit record of every model inference: which model version saw which inputs (not streamed).
@@ -300,6 +305,51 @@ async def _run_workflow(
                       if state.consensus else (diagnostic.confidence if diagnostic and str(diagnostic.status) == "completed" else 0.0))
     disagreement = state.consensus.disagreement if state.consensus else 0.0
 
+    # --- Verification, layer 1: deterministic rules (always). ---------------------------------------------------------
+    progress.stage("rule_checks", "started")
+    try:
+        deterministic = output_verification.verify_content(state)
+    except Exception as exc:  # noqa: BLE001 - a verifier crash must never pass as "verified"
+        deterministic = output_verification.not_completed(type(exc).__name__)
+
+    progress.stage("rule_checks", "completed" if deterministic.get("completed") else "failed")
+
+    # --- Emergency escalation is built and checkpointed BEFORE the (slow, optional) model review, so it never waits
+    # for it and does not depend on it. Its safety rule ignores consensus/verification inputs.
+    if state.is_emergency:
+        emergency_action = build_action(
+            patient_id=patient_id,
+            workflow_id=workflow_id,
+            plan_item="emergency escalation",
+            action_type="emergency_escalation",
+            reason="Deterministic emergency detector matched a known red-flag phrase.",
+            evidence=(state.agent_results["emergency_escalation_agent"].raw_payload.get("matched_phrases", [])
+                      if "emergency_escalation_agent" in state.agent_results else state.emergency_screen.get("matched", [])),
+            is_emergency=True,
+            disagreement=disagreement,
+            top_confidence=top_confidence,
+            data_quality=data_quality,
+            clinician_restricted_actions=patient_state.clinician_constraints.restricted_actions,
+        )
+        state.proposed_actions.insert(0, emergency_action)
+        _log(state, "emergency_action_proposed", {"action_id": emergency_action.action_id})
+        await _checkpoint(state, on_checkpoint, "emergency_action")
+
+    # --- Verification, layer 2: independent AI review (consent-gated, bounded, validated; never lowers anything). ----
+    progress.stage("ai_review", "started")
+    ai_layer = await ai_output_verification.run(state, deterministic)
+    progress.stage("ai_review", ai_layer["status"])
+    state.verification = ai_output_verification.combine(deterministic, ai_layer)
+    _log(state, "ai_output_verification", {"status": ai_layer["status"], "outcome": ai_layer.get("layer_outcome"),
+                                           "findings": len(ai_layer["findings"]), "rejected": len(ai_layer["rejected"]),
+                                           "duration_ms": ai_layer.get("duration_ms")})
+    # Final gate: BLOCKED or NOT_COMPLETED (either layer, when required) -> every non-emergency action needs a human.
+    if state.verification["outcome"] in ("BLOCKED", "NOT_COMPLETED"):
+        top_confidence = 0.0
+        _log(state, "verification_failed_closed", {"outcome": state.verification["outcome"],
+                                                   "blocking": [c["check"] for c in state.verification.get("blocking", [])],
+                                                   "model_review": ai_layer["status"]})
+
     if personalization:
         plan_items = personalization.raw_payload.get("monitoring_plan", [])
         reasons = personalization.raw_payload.get("personalization_reasons", [])
@@ -319,23 +369,46 @@ async def _run_workflow(
             state.proposed_actions.append(action)
             _log(state, "action_proposed", {"action_type": action.action_type, "status": action.status})
 
-    if state.is_emergency:
-        emergency_action = build_action(
-            patient_id=patient_id,
-            workflow_id=workflow_id,
-            plan_item="emergency escalation",
-            action_type="emergency_escalation",
-            reason="Deterministic emergency detector matched a known red-flag phrase.",
-            evidence=(state.agent_results["emergency_escalation_agent"].raw_payload.get("matched_phrases", [])
-                      if "emergency_escalation_agent" in state.agent_results else state.emergency_screen.get("matched", [])),
-            is_emergency=True,
-            disagreement=disagreement,
-            top_confidence=top_confidence,
-            data_quality=data_quality,
-            clinician_restricted_actions=patient_state.clinician_constraints.restricted_actions,
-        )
-        state.proposed_actions.insert(0, emergency_action)
-        _log(state, "emergency_action_proposed", {"action_id": emergency_action.action_id})
+
+    if deterministic.get("completed"):
+        try:
+            deterministic = output_verification.verify_emergency(state, deterministic)
+        except Exception as exc:  # noqa: BLE001
+            deterministic = output_verification.not_completed(type(exc).__name__)
+    state.verification = ai_output_verification.combine(deterministic, ai_layer)
+    _log(state, "output_verification", {"outcome": state.verification.get("outcome"),
+                                        "method": state.verification.get("method"),
+                                        "checks": [c["check"] for c in state.verification.get("checks", [])]})
+
+    # --- Fixed templates when the AI review did not complete (owner decision 2, 22 Dec 2026). After the escalation has been
+    # recorded, before anything is stored or returned. The gate decisions above are not touched.
+    # Final AI explanation: only over a review that completed without blocking; every sentence is checked by rules.
+    state.verification["recovery"] = ai_recovery.collect(state, state.verification)
+    synthesis = None
+    if safe_presentation.model_text_allowed(state.verification):
+        progress.stage("explanation", "started")
+        synthesis = await ai_synthesis.run(state, state.verification)
+        progress.stage("explanation", synthesis["status"])
+        _log(state, "ai_synthesis", {"status": synthesis["status"], "removed": [x["fault"] for x in synthesis["removed"]],
+                                     "duration_ms": synthesis["duration_ms"]})
+    else:
+        progress.stage("explanation", "fixed_text")
+    state.verification["synthesis"] = {k: v for k, v in (synthesis or {"status": "not_run"}).items() if k not in ("sections", "sources")}
+    presentation, withheld = safe_presentation.apply(state, state.verification, synthesis)
+    if withheld:
+        try:                                    # wording corrections must refer to the text that is now shown
+            fresh = output_verification.verify_content(state)["corrected_summaries"]
+        except Exception:  # noqa: BLE001
+            fresh = {}
+        state.verification["corrected_summaries"] = fresh
+        for key in ("checks", "blocking"):      # keep every finding, but not the withheld sentence itself
+            state.verification[key] = [{**{k: v for k, v in c.items() if k != "sentence"}, "text_withheld": True}
+                                       if c.get("agent") in withheld and "sentence" in c else c
+                                       for c in state.verification.get(key, [])]
+    state.verification["presentation"] = presentation
+    state.verification["model_text_withheld"] = withheld
+    _log(state, "presentation", {"kind": presentation["kind"] if presentation else "reviewed_text",
+                                 "reason": ai_layer["status"], "model_text_withheld": withheld})
 
     state.degraded = bool(state.failed_agents) or state.deadline_exceeded
     state.status = "completed"  # kept for DB/API compatibility; use `degraded` / `failed_agents` for run health
@@ -368,11 +441,13 @@ async def run_workflow(
     patient_state: PatientState,
     workflow_id: str | None = None,
     on_checkpoint: Callable[[WorkflowState, str], Awaitable[None]] | None = None,
+    consent_probe: Callable[[], bool] | None = None,
 ) -> WorkflowState:
     """Runs the workflow inside a privacy scope derived from the patient's recorded consent; every external model
-    call made by any agent is authorised/redacted by app/core/privacy.py and summarised (counts only) in the audit trail."""
+    call made by any agent is authorised/redacted by app/core/privacy.py and summarised (counts only) in the audit trail.
+    `consent_probe` re-reads the consent from the record immediately before consent-requiring external calls."""
     with privacy.processing_scope(purpose="workflow", consent=patient_state.external_ai_consent,
-                                  identifiers=patient_state.redaction_identifiers) as pctx:
+                                  identifiers=patient_state.redaction_identifiers, consent_probe=consent_probe) as pctx:
         state = await _run_workflow(patient_id=patient_id, trigger_reason=trigger_reason, input_payload=input_payload,
                                     patient_state=patient_state, workflow_id=workflow_id, on_checkpoint=on_checkpoint)
         _log(state, "external_processing_summary", _external_summary(pctx.events))

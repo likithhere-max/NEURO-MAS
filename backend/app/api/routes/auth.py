@@ -54,6 +54,8 @@ def signup(payload: UserCreate, response: Response):
         _check_clinician_signup_allowed(payload)
 
     settings = get_settings()
+    if settings.prototype_fictional_data_only and not payload.fictional_data_confirmed:
+        raise HTTPException(422, "this prototype is for invented information only; confirm that before creating an account")
     admin = get_supabase_admin_client()
     public = new_public_client()  # per-request: sign-in state must not be shared across requests
 
@@ -179,6 +181,24 @@ def _set_password_and_end_sessions(token: str, new_password: str) -> dict:
         logger.error("password_changed_but_signout_failed status=%s code=%s", exc.status, exc.code)
         ended = False
     return {"status": "password_changed", "other_sessions_ended": ended}
+
+
+@router.post("/logout")
+def logout(user: dict = Depends(get_current_user)):
+    """End this sign-in on the server (post-launch hardening 2026-12-22). The browser also forgets its token. With
+    VERIFY_SESSION_WITH_AUTH_SERVER=true the old token is refused by this API at once; otherwise it stays usable until
+    it expires, and the answer says so."""
+    from app.services.auth import forget_session
+    token = user["_access_token"]
+    try:
+        gotrue.sign_out_session(token)
+        ended = True
+    except gotrue.AuthServiceError as exc:
+        logger.error("logout_server_session_not_ended status=%s code=%s", exc.status, exc.code)
+        ended = False
+    forget_session(token)
+    return {"status": "signed_out", "server_session_ended": ended,
+            "token_refused_immediately": ended and get_settings().verify_session_with_auth_server}
 
 
 @router.post("/forgot-password", status_code=202, dependencies=[Depends(rate_limit_auth)])

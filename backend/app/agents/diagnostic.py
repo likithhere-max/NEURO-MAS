@@ -30,6 +30,8 @@ from app.services import diagnosis_model, symptom_features, synthetic_research
 from app.services.knowledge_base import get_knowledge_base
 from app.core.messaging import EvidenceItem
 from app.rag import knowledge_retriever
+from app.core import progress
+from app.services import ai_recovery, clinical_text
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
 from app.schemas.patient_state import PatientState
 
@@ -54,8 +56,8 @@ async def _explain_diagnosis_with_gemini(candidates: list[dict], red_flags: list
     crash the agent or cause it to invent a candidate or confidence number.
     """
     candidate_lines = "\n".join(
-        f"- {c['preferred_name']} (confidence={c['confidence']}, "
-        f"matched symptoms: {', '.join(c['matched_terms']) or 'none'})"
+        f"- {c['preferred_name']} (similarity score={c.get('similarity', c.get('retrieval_score'))}, "
+        f"shared reported symptoms: {', '.join(c.get('matched_concepts') or c['matched_terms']) or 'none'})"
         for c in candidates
     )
     # These are the knowledge base's generic "warning signs to check for" for the candidate conditions. They
@@ -69,13 +71,15 @@ async def _explain_diagnosis_with_gemini(candidates: list[dict], red_flags: list
 
     prompt = (
         f"A symptom-retrieval heuristic (not you) produced these candidate neurological "
-        f"conditions, ranked by confidence (capped at {MAX_HEURISTIC_CONFIDENCE} since this is "
-        f"a retrieval heuristic, not a validated diagnostic model):\n{candidate_lines}\n\n{red_flag_line}\n\n"
+        f"conditions, ordered by a similarity score (closeness of wording between the reported symptoms and the "
+        f"knowledge-base entry; not a probability and not a confidence):\n{candidate_lines}\n\n{red_flag_line}\n\n"
         "Write a 2-4 sentence plain-language explanation for a clinician of what this candidate "
         "list suggests and why, based only on the information above. Do not add new candidate "
-        "conditions, do not change or invent confidence numbers, and do not state a definitive "
-        "diagnosis -- always make clear this requires clinician review."
+        "conditions, do not quote or change the scores, never call a score a confidence, probability or likelihood, "
+        "and do not state a definitive diagnosis -- always make clear this requires clinician review."
     )
+    if not get_settings().agent_ai_summaries_enabled:      # the final explanation covers all agents in one call
+        return None
     try:
         result = await asyncio.to_thread(
             generate_structured,
@@ -84,7 +88,7 @@ async def _explain_diagnosis_with_gemini(candidates: list[dict], red_flags: list
             system_instruction=(
                 "You explain already-computed differential-diagnosis candidates from a symptom "
                 "retrieval heuristic in plain language for a clinician. You never add new "
-                "candidates, never change confidence scores, and never assert a definitive "
+                "candidates, never quote or change scores, and never assert a definitive "
                 "diagnosis. This is a demo system, not medical advice, and all output requires "
                 "clinician review."
             ),
@@ -141,14 +145,23 @@ class NeuroDiagnosticAgent(BaseNeuroAgent):
         # Audit fix (High): `name or free_text` meant the placeholder name "patient-reported symptoms
         # (verbatim)" (see symptom_extraction) was used as the retrieval query while the patient's actual
         # words in free_text were IGNORED. Query with the real name AND the free text, never the placeholder.
+        # Only CURRENT symptoms go into the query (audit F10): an observation whose status says it was denied, is in the
+        # past, is hypothetical or belongs to someone else is left out, and free text is reduced to its current clauses
+        # so "no headache" does not pull headache conditions. Laterality/location travel with the symptom name.
         symptom_terms = []
+        excluded_from_query = []
         for o in observations:
             if not isinstance(o, dict) or o.get("modality") != "symptom":
                 continue
+            status = str(o.get("status") or "present")
             name = (o.get("name") or "").strip()
+            if status not in ("present", "uncertain"):
+                excluded_from_query.append({"name": name, "status": status})
+                continue
             if name and name.lower() not in PLACEHOLDER_SYMPTOM_NAMES:
-                symptom_terms.append(name)
-            free_text = (o.get("free_text") or "").strip()
+                where = " ".join(x for x in (o.get("laterality"), o.get("location")) if x and x not in ("one_side",))
+                symptom_terms.append(f"{name} ({where})" if where and where.lower() not in name.lower() else name)
+            free_text = clinical_text.current_text((o.get("free_text") or "").strip())
             if free_text and free_text not in symptom_terms:
                 symptom_terms.append(free_text)
         symptom_terms = [t for t in symptom_terms if t]
@@ -166,21 +179,38 @@ class NeuroDiagnosticAgent(BaseNeuroAgent):
                 raw_payload={"candidate_conditions": [], "missing_information": ["symptoms"]},
             )
 
-        candidates = await knowledge_retriever.match_symptoms(symptom_terms, known_conditions, top_k=5)
+        retrieval = await knowledge_retriever.match_symptom_profile(symptom_terms, known_conditions, top_k=5)
+        # Recovery (22 Dec 2026): nothing supported -> AI may map the patient's phrases to EXISTING knowledge-base terms; the
+        # rules check each mapping and the same retrieval runs again. The first result is kept in the payload.
+        recovery = None
+        if retrieval["no_match"] and any(t.strip() for t in symptom_terms):
+            progress.stage("recovery", "started")
+            recovery = await ai_recovery.recover_retrieval(". ".join(symptom_terms), urgent=bool((task.input_payload or {}).get("is_emergency")))
+            if recovery["accepted"]:
+                recovery["first_result"] = {"no_match": True, "wording_only": [c["preferred_name"] for c in retrieval["unsupported_candidates"]]}
+                terms = [m["term"] for m in recovery["accepted"]]
+                retrieval = await knowledge_retriever.match_symptom_profile(symptom_terms + terms, known_conditions, top_k=5)
+                for c in retrieval["candidates"]:
+                    c["recovered_by_ai"] = True
+                    c["recovery_evidence"] = [m for m in recovery["accepted"]
+                                              if m["term"] in (get_knowledge_base().get(c["disease_id"]) or {}).get("symptoms", [])]
+                    c["confidence"] = c["retrieval_confidence"] = 0.0        # never helps an action run by itself
+                retrieval["candidates"] = [c for c in retrieval["candidates"] if c["recovery_evidence"]]
+                retrieval["no_match"] = not retrieval["candidates"]
+            progress.stage("recovery", "recovered_terms" if not retrieval["no_match"] else "nothing_found" if recovery["accepted"] else recovery["status"])
+        candidates = retrieval["candidates"]
+        unsupported = retrieval["unsupported_candidates"]
 
         evidence: list[EvidenceItem] = []
         red_flags: list[str] = []
         for c in candidates:
+            shared = ", ".join(c.get("matched_concepts") or c.get("matched_terms") or []) or "none"
             if c["retrieval_method"] == "semantic_embedding":
-                description = (
-                    f"Semantic similarity {c['retrieval_score']} with {c['preferred_name']} "
-                    f"(embedding-based retrieval)"
-                )
+                description = (f"Similarity score {c['similarity']} with {c['preferred_name']} (embedding cosine "
+                               f"similarity, not a probability); shared reported symptoms: {shared}")
             else:
-                description = (
-                    f"Symptom overlap with {c['preferred_name']}: {', '.join(c['matched_terms']) or 'none'} "
-                    f"(lexical fallback -- semantic search unavailable)"
-                )
+                description = (f"Share of reported words in {c['preferred_name']}'s symptom list {c['similarity']} "
+                               f"(lexical fallback -- semantic search unavailable); shared: {shared}")
             evidence.append(EvidenceItem(
                 source_type="knowledge_base",
                 description=description,
@@ -199,12 +229,19 @@ class NeuroDiagnosticAgent(BaseNeuroAgent):
         findings = [
             AgentFinding(
                 label=f"candidate:{c['preferred_name']}",
-                detail=f"confidence={c['confidence']}, matched={c['matched_terms']}",
+                detail=f"similarity score={c['similarity']} (not a probability), shared reported symptoms="
+                       f"{c.get('matched_concepts') or c['matched_terms']}",
                 severity="info",
-                value=c["confidence"],
+                value=c["similarity"],
             )
             for c in candidates
         ]
+        if retrieval["no_match"]:
+            findings.append(AgentFinding(
+                label="no_supported_candidate",
+                detail="No knowledge-base condition shares a current reported symptom; "
+                       f"{len(unsupported)} entr{'y' if len(unsupported) == 1 else 'ies'} resembled the wording only.",
+                severity="info"))
 
         model_output, model_problem = await asyncio.to_thread(
             _trained_model, ". ".join(symptom_terms), state.demographics.age)
@@ -215,12 +252,16 @@ class NeuroDiagnosticAgent(BaseNeuroAgent):
                 severity="info", value=r["probability"]))
 
         template_summary = (
-            f"Matched {len(candidates)} candidate condition(s) via symptom retrieval "
-            f"against the curated knowledge base. Top candidate confidence capped at "
-            f"{MAX_HEURISTIC_CONFIDENCE} to reflect that this is a retrieval heuristic, not a "
-            f"validated diagnostic model."
+            f"Matched {len(candidates)} candidate condition(s) that share at least one current reported symptom, "
+            f"ordered by a similarity score (closeness of wording, not a probability). This is a retrieval heuristic, "
+            f"not a validated diagnostic model."
+            if candidates else
+            "No condition in the knowledge base shares a current reported symptom, so no candidate is listed. "
+            "This does not mean nothing is wrong: the knowledge base covers a limited set of conditions."
         )
         warnings = ["heuristic_retrieval_only_not_a_clinical_diagnosis"]
+        if retrieval["no_match"]:
+            warnings.append("no_supported_candidate_in_knowledge_base")
         if model_problem:
             warnings.append(f"trained_model_not_used:{model_problem}")
         if model_output:
@@ -253,14 +294,15 @@ class NeuroDiagnosticAgent(BaseNeuroAgent):
                     direction=Direction.SUPPORTS,
                     # retrieval evidence only: the patient-history prior (+0.15) is NOT symptom evidence (Phase 3, D09)
                     strength=float(c.get("retrieval_confidence", c.get("confidence", 0.0))),
-                    score_kind="retrieval_confidence_capped",
+                    score_kind="cosine_similarity_x0.75_legacy_gate_scale",
                     # lexical and semantic retrieval read the SAME symptom text: one observation, not two
                     independence_group="symptom_text_retrieval",
-                    provenance=f"{c.get('retrieval_method', 'unknown')}; curated KB; heuristic, not a validated classifier"
-                               + ("; history_prior_excluded_from_strength" if c.get("history_prior_applied") else ""),
+                    provenance=f"{c.get('retrieval_method', 'unknown')}; curated KB; heuristic, not a validated classifier; "
+                               f"shared reported symptoms: {c.get('matched_concepts') or c.get('matched_terms')}"
+                               + ("; condition already in the patient record (no score change)" if c.get("in_patient_record") else ""),
                     validated=False,
                 )
-                for c in candidates[:3]
+                for c in candidates[:3] if not c.get("recovered_by_ai")       # recovered: shown, but no vote
             ],
             agent_version="diagnostic-retrieval-1.0",
             recommended_next_agents=["risk_stratification_agent", "longitudinal_agent"],
@@ -268,11 +310,17 @@ class NeuroDiagnosticAgent(BaseNeuroAgent):
             reasoning_summary=reasoning_summary,
             raw_payload={
                 "candidate_conditions": candidates,
+                "unsupported_candidates": unsupported,
+                "no_match": retrieval["no_match"],
+                "recovery": recovery,
+                "retrieval_query": retrieval["query_used"],
+                "excluded_from_query": excluded_from_query,
+                "score_label": knowledge_retriever.SCORE_LABEL,
                 "missing_information": missing_info,
                 "ask_about": _ask_about(candidates, symptom_terms),
                 "trained_model": model_output,
                 "red_flags": sorted(set(red_flags)),
-                "narrative_source": narrative_source,
+                "narrative_source": narrative_source, "template_summary": template_summary,
                 "retrieval_method": candidates[0]["retrieval_method"] if candidates else "n/a",
             },
         )

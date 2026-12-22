@@ -19,6 +19,7 @@ from pydantic import BaseModel
 
 from app.agents.base import BaseNeuroAgent
 from app.core.evidence import EvidenceType, HypothesisEvidence
+from app.core.config import get_settings
 from app.ai.gemini_service import GeminiServiceError, generate_structured
 from app.core.messaging import EvidenceItem
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
@@ -61,6 +62,8 @@ async def _explain_evidence_with_gemini(evidence_summaries: list[dict]) -> str |
         "diagnosis. Output only the summary text."
     )
 
+    if not get_settings().agent_ai_summaries_enabled:      # the final explanation covers all agents in one call
+        return None
     try:
         result = await asyncio.to_thread(
             generate_structured,
@@ -139,14 +142,13 @@ class KnowledgeAgent(BaseNeuroAgent):
         narrative = await _explain_evidence_with_gemini(evidence_summaries)
         warnings = ["knowledge_base_is_a_curated_prototype_subset_not_a_full_literature_index", "confidence_is_kb_coverage_not_probability",
                     "citations_are_url_lookups_no_passage_level_verification_of_claims"]
+        template_summary = (f"Retrieved {len(citations)} source-backed citation(s) for "
+                            f"{len(candidates[:3])} candidate condition(s).")
         if narrative:
             reasoning_summary = narrative
             narrative_source = "gemini"
         else:
-            reasoning_summary = (
-                f"Retrieved {len(citations)} source-backed citation(s) for "
-                f"{len(candidates[:3])} candidate condition(s)."
-            )
+            reasoning_summary = template_summary
             narrative_source = "template_fallback"
             warnings.append("gemini_narrative_unavailable_used_template_summary")
 
@@ -171,5 +173,5 @@ class KnowledgeAgent(BaseNeuroAgent):
                 )
                 for s in evidence_summaries
             ],
-            raw_payload={"citations": citations, "narrative_source": narrative_source},
+            raw_payload={"citations": citations, "narrative_source": narrative_source, "template_summary": template_summary},
         )

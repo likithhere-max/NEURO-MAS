@@ -17,7 +17,8 @@ from postgrest.exceptions import APIError
 
 # column defaults the real schema provides (backend/scripts/schema_reconstructed.sql)
 DEFAULTS = {
-    "patients": {"notification_opt_in": True, "user_id": None, "clinician_id": None},
+    "patients": {"notification_opt_in": True, "user_id": None, "clinician_id": None, "external_ai_consent": False,
+                 "external_ai_consent_at": None, "external_ai_consent_by": None},
     "medications": {"active": True, "schedule": None, "adherence_pct_30d": None},
     "longitudinal_metrics": {"window": "unspecified"},
     "alerts": {"status": "open", "acknowledged_by": None, "acknowledged_at": None},

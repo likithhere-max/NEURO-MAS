@@ -68,12 +68,26 @@ describe("assessment summary", () => {
       },
       proposed_actions: [{ action_id: "1", action_type: "monitoring_request", status: "pending_approval" }],
     }} />);
-    expect(screen.getByText("match score 0.31")).toBeTruthy();
+    // a result stored before 22 Dec 2026 carries only the older scaled score, shown under its own name
+    expect(screen.getByText("older match score 0.31")).toBeTruthy();
     expect(screen.getByText(/already on this record/)).toBeTruthy();
     expect(screen.getByText("A reduces B.")).toBeTruthy();
     expect(screen.getByText("Risk level: high")).toBeTruthy();
     expect(screen.getByText("awaiting clinician approval")).toBeTruthy();
     expect(document.body.textContent).not.toContain("%");
+  });
+});
+
+describe("candidate score wording (audit F6)", () => {
+  it("shows a new result's similarity score, never as a confidence or percentage", () => {
+    render(<AssessmentSummary workflow={{
+      agent_results: {
+        neuro_diagnostic_agent: { status: "completed", raw_payload: { candidate_conditions: [
+          { disease_id: "et", preferred_name: "Essential tremor", similarity: 0.742, confidence: 0.56, in_patient_record: false }] } },
+      },
+    }} />);
+    expect(screen.getByText("similarity score 0.74")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/confidence|probability of|%/i);
   });
 });
 

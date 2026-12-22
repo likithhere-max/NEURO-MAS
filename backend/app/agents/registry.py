@@ -6,7 +6,6 @@ and duplicated instantiation logic.
 from __future__ import annotations
 
 from app.agents.base import BaseNeuroAgent
-from app.agents.copilot import PatientCopilotAgent
 from app.agents.data_intake import DataIntakeAgent
 from app.agents.diagnostic import NeuroDiagnosticAgent
 from app.agents.emergency import EmergencyEscalationAgent
@@ -17,6 +16,9 @@ from app.agents.personalization import PersonalizationAgent
 from app.agents.risk import RiskStratificationAgent
 from app.agents.signal_analysis import SignalAnalysisAgent
 
+# PatientCopilotAgent (app/agents/copilot.py) is deliberately NOT registered (decision 22 Dec 2026): no workflow ran it,
+# its text passes neither output verification nor the narrative checks, and it reported a fixed confidence of 1.0.
+# /agents/status listed it as if it worked. See docs/release/COPILOT_DECISION.md before adding it back.
 _REGISTRY: dict[str, BaseNeuroAgent] = {
     a.name: a
     for a in [
@@ -29,7 +31,6 @@ _REGISTRY: dict[str, BaseNeuroAgent] = {
         PersonalizationAgent(),
         KnowledgeAgent(),
         EmergencyEscalationAgent(),
-        PatientCopilotAgent(),
     ]
 }
 

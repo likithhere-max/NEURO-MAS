@@ -29,7 +29,7 @@ unsupported until a clinician replaces or accepts them.
 ## System behaviour to review
 | ID | Area | Behaviour and question |
 |---|---|---|
-| WF-DIAG | Diagnosis workflow | Typed symptoms are matched to a short curated condition list; a match score (capped at 0.75) and supporting evidence are shown. Is this safe wording for a clinician? |
+| WF-DIAG | Diagnosis workflow | Typed symptoms are matched to a short curated condition list. A condition is shown only if it shares a current reported symptom with the entry; its similarity score (closeness of wording, 0 to 1, not a probability) and the shared symptoms are shown. Is this safe wording for a clinician? |
 | WF-SYM | Symptom interpretation | A language model may turn free text into symptom fields; emergency rules run in code on the text itself. Which symptoms or negations would be read wrongly? |
 | WF-ABST | Uncertainty and abstention | Missing data, ties, contradictions or no model give 'abstained' or 'unavailable', never 'normal'. Unknown data quality blocks automatic low-risk actions. Is this shown clearly enough? |
 | WF-MON | Monitoring alerts | Alerts compare a patient with their own earlier readings (thresholds TH-*). Which should alert, and how often is too often? |
@@ -37,6 +37,8 @@ unsupported until a clinician replaces or accepts them.
 | WF-WARN | User-facing warnings | Screens and reports say the output is not a diagnosis and models are not validated. Are the warnings visible where decisions are made? |
 | WF-RISK-EMPTY | Nothing to judge risk from | When no rule input and no matching condition exists, screens say 'not enough information' instead of LOW. Is that wording and the advice with it right? |
 | WF-URGENT | Emergency wording without the AI | Urgent wording is flagged by the rules even when the language model is down or blocked, and a warning shows before the analysis finishes. Is the warning text right for patients? |
+| WF-TEMPLATE | Fixed text when the AI check did not complete | Without a completed AI check, model-written text is withheld and fixed sentences are shown: the patient's own words, conditions that share words with them, the risk line, what was not understood, and what to do (all sentences: app/services/safe_presentation.py). An emergency message comes first. Is every sentence right and understandable for a patient? |
+| WF-CONSENT | What patients are told about AI | The consent card lists six uses of patient text by an outside AI service, what masking does not remove, what works less well without consent, and withdrawal (wording: app/core/consent.py). Is it understandable, and is anything missing? |
 | WF-PROV | Data provenance | Values from reports are saved only after a person ticks them; phone measurements are research values; typed input is unverified. Is the source visible enough? |
 | WF-FAIL | Failure scenarios | Database down gives an error; language model down falls back to rules and says so; a failed agent is reported as failed and the others continue. Is any fallback unsafe? |
 | WF-LIM | Known limitations | No patient model, no local validation, narrow condition and rule lists, English-centred text rules. What use must be forbidden until these change? |
@@ -47,15 +49,19 @@ unsupported until a clinician replaces or accepts them.
 | TH-URG | Intake urgency: any emergency match = critical; else a symptom marked severe/high = high; else any symptom = medium; else low |
 | TH-BUCKET | Risk score bands: >= 0.75 critical, >= 0.50 high, >= 0.25 medium, else low |
 | TH-FALL | Fall score: gait slowing 0.40 + tremor increase 0.25 + deteriorating trend 0.25 + 3 or more missed check-ins in 7 days 0.10 (max 1) |
-| TH-SEIZ | Seizure score: 30-day adherence below 80% 0.35 + 0.10 per recent seizure (max 0.40) + intake urgency high/critical 0.30 (max 1) |
-| TH-DET | Deterioration score: deteriorating trend 0.50 + top diagnostic match confidence above 0.5 0.25 |
+| TH-SEIZ | Seizure score: 30-day adherence below 80% 0.35 + 0.10 per recent seizure (max 0.40) + 0.30 when the emergency rules matched an epilepsy pattern (max 1). Urgency alone no longer adds (changed 2026-12-22) |
+| TH-DET | Deterioration score: deteriorating trend 0.50. A diagnostic match no longer adds (changed 2026-12-22). A patient report of worsening is shown and sent to review, not scored |
 | TH-ML | A trained model may raise low/medium to high (never lower, never critical) only when the lower end of its 5-95% range is at least 0.5 |
 | TH-TREM | Tremor increase: amplitude above 1.5 x the patient's baseline |
 | TH-GAIT | Gait slowing: speed below 0.8 x the patient's baseline |
 | TH-TREND | Trend flag: 20% adverse change from baseline |
 | TH-ANOM | Multivariate anomaly: stranger than 98% of the patient's own earlier days |
-| TH-CONF | Diagnosis retrieval confidence is capped at 0.75 and is not a probability |
+| TH-CONF | Diagnosis similarity score: cosine similarity of text embeddings (offline: share of the reported words and symptom concepts found in the entry, rarer ones counting more; changed 2026-12-22), 0 to 1, not a probability. For the autonomy gate only it is scaled by 0.75 and rounded down to 2 decimals; a condition already on record no longer gets +0.15 (changed 2026-12-22) |
+| TH-LAY | Everyday wording read as clinical terms for the condition search (app/services/lay_terms.py, 2026-12-22): e.g. drooping eyelids = ptosis, seeing double = diplopia, zoning out = absence. Is any equivalence wrong or missing? It names no condition |
+| TH-EMERG-ADD | Emergency wordings added 2026-12-22 (they only ADD alerts): spots that do not fade; fever with a rigid neck or a neck that hurts to bend, also in separate sentences; weakness climbing from the legs or reaching arms or hands; a curtain over an eye; wrong words coming out; an arm, leg or hand suddenly useless; half of the view missing. Are these right, and is any too broad? |
 | TH-PERS | Care-plan suggestions for falls or seizures start at a score of 0.50 |
+| TH-CONS | Consensus: autonomous low-risk action needs at least two independent evidence sources for the leading hypothesis, disagreement <= 0.4 and data quality >= the minimum (single-source rule added 2026-12-22; the index is rounded down and a group's strongest item keeps its own weight, 2026-12-22) |
+| TH-VERIFY | Output checks, two layers (2026-12-22). Rules (always): a condition not traceable to a shared current symptom, a symptom the patient denied/had in the past/mentioned hypothetically or about someone else shown as current, a quotation not in the patient's words, diagnosis wording, a dose instruction, or text playing down an emergency -> BLOCKED; omitted symptoms or attributes, contradictions, unsupported medication safety claims, false certainty, missing 'not a diagnosis' statement -> warning. AI review (only with the patient's recorded consent, redacted): findings must cite the patient's words, can only add review, never change scores, severity, emergency status or the record; corrections are proposals for a clinician. BLOCKED, or an AI review that was required but did not complete -> every non-emergency action needs human approval. Emergency escalation is built before the AI review and never depends on it |
 
 ## Report reference ranges (no source recorded in the code)
 | ID | Test | Unit | Flagged outside | Rejected as implausible outside |
@@ -125,7 +131,7 @@ sentence says "until now" or "like this". Please check these negation rules as w
 | EM-10 | emergency pattern (stroke) | \b(?:lost\|losing\|loss of\|lose)\b[^.;,]{0,12}\b(?:vision\|sight\|eyesight)\b |
 | EM-11 | emergency pattern (stroke) | (?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to)\s+see\b[^.;,]{0,20}\b(?:out of\|with\|in)\s+(?:one\|my left\|my right\|either)\b |
 | EM-12 | emergency pattern (stroke) | \b(?:thunderclap\|worst (?:headache\|pain\|head pain))\b |
-| EM-13 | emergency pattern (stroke) | \bsudden(?:ly)?\b[^.;,]{0,20}\b(?:confus\w+\|weak\w*\|numb\w*\|vision\|dizz\w+\|loss of balance\|trouble (?:walking\|seeing\|speaking))\b |
+| EM-13 | emergency pattern (stroke) | \bsudden(?:ly)?\b[^.;,]{0,20}\b(?:confus\w+\|weak\w*\|numb(?:ness\|ed\|ing)?\|vision\|dizz\w+\|loss of balance\|trouble (?:walking\|seeing\|speaking))\b |
 | EM-14 | emergency pattern (epilepsy) | \bstatus epilepticus\b |
 | EM-15 | emergency pattern (epilepsy) | \b(?:seizures?\|convulsions?\|convulsing)\b[^.;]{0,40}\b(?:5\|6\|7\|8\|9\|\d{2,}\|five\|six\|seven\|eight\|nine\|ten\|fifteen\|twenty\|thirty)\s*\+?\s*(?:min\|mins\|minutes)\b |
 | EM-16 | emergency pattern (epilepsy) | \b(?:seizures?\|convulsions?)\b[^.;]{0,30}\b(?:won't\|will not\|not\|isn't\|hasn't\|doesn't)\s+(?:stop\w*\|ended\|end)\b |
@@ -141,30 +147,44 @@ sentence says "until now" or "like this". Please check these negation rules as w
 | EM-26 | emergency pattern (breathing) | \bmyasthenic crisis\b |
 | EM-27 | emergency pattern (gbs) | \b(?:ascending\|rapidly (?:worsening\|progressing)\|spreading (?:upward\|up))\s+weakness\b\|\bweakness spreading\b |
 | EM-28 | emergency pattern (general) | \b(?:passed out\|blacked out\|black out\|fainted\|collaps\w+\|unconscious\|unresponsive\|not responding\|won't wake\|will not wake\|not waking\|can't wake\|cannot wake\|loss of consciousness\|lost consciousness\|not breathing\|stopped breathing\|severe head injury\|head trauma)\b |
-| EM-29 | emergency pattern (meningitis) | \b(?:fever\w*\|high temperature)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\b(?:stiff neck\|neck (?:is \|has become \|feels )?(?:very \|so )?(?:stiff\|rigid)\|stiffness (?:in\|of) (?:the \|my \|his \|her )?neck\|cannot bend (?:my\|his\|her) neck)\b |
-| EM-30 | emergency pattern (meningitis) | \b(?:stiff neck\|neck (?:is \|has become \|feels )?(?:very \|so )?(?:stiff\|rigid)\|stiffness (?:in\|of) (?:the \|my \|his \|her )?neck\|cannot bend (?:my\|his\|her) neck)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\b(?:fever\w*\|high temperature)\b |
-| EM-31 | emergency pattern (meningitis) | \brash\b[^.;,]{0,25}\b(?:does not\|doesn't\|won't\|will not) fade\b |
-| EM-32 | emergency pattern (epilepsy) | (?:(?:\b(?:a\|the\|his\|her\|my)\|'s) fit\b(?! of)\|\bfitting\b(?! (?:in\|into\|room)))[^.;]{0,40}\b(?:5\|6\|7\|8\|9\|\d{2,}\|five\|six\|seven\|eight\|nine\|ten\|fifteen\|twenty\|thirty)\s*\+?\s*(?:min\|mins\|minutes)\b |
-| EM-33 | emergency pattern (epilepsy) | (?:(?:\b(?:a\|the\|his\|her\|my)\|'s) fit\b(?! of)\|\bfitting\b(?! (?:in\|into\|room)))[^.;]{0,30}\b(?:won't\|will not\|not\|isn't\|hasn't\|doesn't)\s+(?:stop\w*\|ended\|end)\b |
-| EM-34 | emergency pattern (epilepsy) | \bkeeps? having (?:fits\|seizures\|convulsions)\b\|\b(?:fits?\|seizures?) (?:one after (?:the )?another\|back[- ]to[- ]back)\b |
-| EM-35 | emergency pattern (epilepsy) | \bfirst(?: ever\| time)?\b[^.;,]{0,8}\b(?:seizure\|convulsion\|a fit)\b\|\b(?:seizure\|convulsion\|a fit) for the first time\b |
-| EM-36 | emergency pattern (head_injury) | \b(?:hit\|banged\|struck\|injured\|bumped)\b[^.;]{0,25}\bhead\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\b(?:vomit\w*\|drows\w+\|sleepy\|confus\w+\|seizure\|bleed\w*\|blacked out\|unconscious)\b |
-| EM-37 | emergency pattern (head_injury) | \b(?:vomit\w*\|drows\w+\|confus\w+\|blacked out\|unconscious)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,40}\b(?:after\|since)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,30}\b(?:hit\|banged\|struck\|injured\|bumped)\b[^.;]{0,25}\bhead\b |
-| EM-38 | emergency pattern (general) | \b(?:hard\|difficult\|impossible) to wake (?:him\|her\|them)\b\|\b(?:drowsy\|sleepy)\b[^.;]{0,25}\bhard to wake\b |
-| EM-39 | emergency pattern (spine) | \b(?:no\|lost\|losing)\b[^.;,]{0,12}\b(?:control\|feeling\|sensation)\b[^.;,]{0,25}\b(?:bladder\|bowels?\|legs?\|below)\b |
-| EM-40 | emergency pattern (stroke) | \b(?:arm\|leg\|hand\|foot\|face\|side)s?\b[^.;]{0,30}\b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to) (?:move\|lift\|feel\|use) (?:it\|them)\b |
-| EM-41 | emergency pattern (stroke) | \b(?:half\|one side\|left side\|right side) of (?:my\|his\|her\|their) (?:body\|face)\b[^.;,]{0,25}\b(?:numb\w*\|weak\w*\|paraly\w+\|droop\w*\|stopped working)\b |
-| EM-42 | emergency pattern (stroke) | \b(?:arm\|leg\|hand\|foot\|face\|side)s?\b[^.;,]{0,20}\bstopped working\b |
-| EM-43 | emergency pattern (stroke) | \b(?:sudden(?:ly)?\|all of a sudden\|out of nowhere)\b[^.;]{0,30}\b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to)[^.;,]{0,10}\b(?:understand\|see\|walk\|stand\|speak\|grip\|grasp)\b |
-| EM-44 | emergency pattern (stroke) | \b(?:sudden(?:ly)?\|all of a sudden\|out of nowhere)\b[^.;]{0,30}\b(?:double vision\|seeing double\|heavy\|numb\w*\|weak\w*\|confus\w+)\b |
-| EM-45 | emergency pattern (stroke) | \bheadache\b[^.;]{0,30}\bworst\b[^.;]{0,12}\blife\b\|\bmost (?:violent\|severe\|intense\|painful) headache (?:i have\|i've\|of my)\b |
-| EM-46 | emergency pattern (stroke) | \bone eye\b[^.;,]{0,20}\b(?:went\|gone) (?:black\|dark\|blind)\b\|\b(?:black\|dark\|blind)\w*\b[^.;,]{0,12}\bin one eye\b |
-| EM-47 | emergency pattern (breathing) | \b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to) catch (?:my\|his\|her\|their) breath\b |
-| EM-48 | emergency pattern (breathing) | \bbreathing (?:is\|has become\|is getting) (?:very )?(?:hard\|difficult\|laboured\|labored)\b |
-| EM-49 | emergency pattern (breathing) | \bswallow(?:ing)?\b[^.;,]{0,20}\bimpossible\b |
-| EM-50 | emergency pattern (self_harm) | \b(?:want\|wants\|going\|planning) to (?:end (?:my\|his\|her\|their) (?:own )?life\|kill (?:myself\|himself\|herself\|themselves))\b\|\bwants? to die\b |
-| EM-51 | emergency pattern (self_harm) | \b(?:don't\|dont\|do not\|no longer) want(?:s)? to (?:be alive\b\|live(?: any ?more\b\|(?=\s*(?:$\|[.;,!?]))))\|\b(?:doesn't\|does not) want to (?:be alive\b\|live(?: any ?more\b\|(?=\s*(?:$\|[.;,!?])))) |
-| EM-52 | emergency pattern (self_harm) | \b(?:thinking (?:about\|of)\|thoughts of) (?:suicide\|killing myself\|ending my life\|ending it all)\b\|\bsuicidal\b |
+| EM-29 | emergency pattern (meningitis) | \b(?:fever\w*\|high temperature\|(?:temperature\|temp) (?:of \|is )?(?:3[89]\|4[0-2])(?:\.\d)?)(?![\d])(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\b(?:stiff neck\|neck (?:is \|has become \|feels \|was \|got )?(?:very \|so \|too \|really \|extremely \|quite )?(?:stiff\|rigid)\|stiffness (?:in\|of) (?:the \|my \|his \|her )?neck\|(?:cannot\|can't\|cant\|unable to\|can not) (?:bend\|move\|turn) (?:my\|his\|her\|their) neck)\b |
+| EM-30 | emergency pattern (meningitis) | \b(?:stiff neck\|neck (?:is \|has become \|feels \|was \|got )?(?:very \|so \|too \|really \|extremely \|quite )?(?:stiff\|rigid)\|stiffness (?:in\|of) (?:the \|my \|his \|her )?neck\|(?:cannot\|can't\|cant\|unable to\|can not) (?:bend\|move\|turn) (?:my\|his\|her\|their) neck)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\b(?:fever\w*\|high temperature\|(?:temperature\|temp) (?:of \|is )?(?:3[89]\|4[0-2])(?:\.\d)?)(?![\d]) |
+| EM-31 | emergency pattern (meningitis) | \b(?:rash\|spots\|blotches)\b[^.;,]{0,25}\b(?:does not\|doesn't\|doesnt\|do not\|don't\|dont\|won't\|wont\|will not\|not) fad(?:e\|es\|ing)\b |
+| EM-32 | emergency pattern (meningitis) | \b(?:fever\w*\|high temperature\|(?:temperature\|temp) (?:of \|is )?(?:3[89]\|4[0-2])(?:\.\d)?)(?![\d])(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\bneck (?:aches\|hurts\|is sore\|is painful\|pain)\b[^.;,]{0,12}\b(?:when\|if\|to)\b[^.;,]{0,10}\b(?:bend\|move\|turn\|look down)\b |
+| EM-33 | emergency pattern (meningitis) | \bneck (?:aches\|hurts\|is sore\|is painful\|pain)\b[^.;,]{0,12}\b(?:when\|if\|to)\b[^.;,]{0,10}\b(?:bend\|move\|turn\|look down)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\b(?:fever\w*\|high temperature\|(?:temperature\|temp) (?:of \|is )?(?:3[89]\|4[0-2])(?:\.\d)?)(?![\d]) |
+| EM-34 | emergency pattern (epilepsy) | (?:(?:\b(?:a\|the\|his\|her\|my)\|'s) fit\b(?! of)\|\bfitting\b(?! (?:in\|into\|room)))[^.;]{0,40}\b(?:5\|6\|7\|8\|9\|\d{2,}\|five\|six\|seven\|eight\|nine\|ten\|fifteen\|twenty\|thirty)\s*\+?\s*(?:min\|mins\|minutes)\b |
+| EM-35 | emergency pattern (epilepsy) | (?:(?:\b(?:a\|the\|his\|her\|my)\|'s) fit\b(?! of)\|\bfitting\b(?! (?:in\|into\|room)))[^.;]{0,30}\b(?:won't\|will not\|not\|isn't\|hasn't\|doesn't)\s+(?:stop\w*\|ended\|end)\b |
+| EM-36 | emergency pattern (epilepsy) | \bkeeps? having (?:fits\|seizures\|convulsions)\b\|\b(?:fits?\|seizures?) (?:one after (?:the )?another\|back[- ]to[- ]back)\b |
+| EM-37 | emergency pattern (epilepsy) | \bfirst(?: ever\| time)?\b[^.;,]{0,8}\b(?:seizure\|convulsion\|a fit)\b\|\b(?:seizure\|convulsion\|a fit) for the first time\b |
+| EM-38 | emergency pattern (head_injury) | \b(?:hit\|banged\|struck\|injured\|bumped)\b[^.;]{0,25}\bhead\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,80}\b(?:vomit\w*\|drows\w+\|sleepy\|confus\w+\|seizure\|bleed\w*\|blacked out\|unconscious)\b |
+| EM-39 | emergency pattern (head_injury) | \b(?:vomit\w*\|drows\w+\|confus\w+\|blacked out\|unconscious)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,40}\b(?:after\|since)\b(?:(?!\b(?:no\|not\|without)\b)[^.;!?]){0,30}\b(?:hit\|banged\|struck\|injured\|bumped)\b[^.;]{0,25}\bhead\b |
+| EM-40 | emergency pattern (general) | \b(?:hard\|difficult\|impossible) to wake (?:him\|her\|them)\b\|\b(?:drowsy\|sleepy)\b[^.;]{0,25}\bhard to wake\b |
+| EM-41 | emergency pattern (spine) | \b(?:no\|lost\|losing)\b[^.;,]{0,12}\b(?:control\|feeling\|sensation)\b[^.;,]{0,25}\b(?:bladder\|bowels?\|legs?\|below)\b |
+| EM-42 | emergency pattern (stroke) | \b(?:arm\|leg\|hand\|foot\|face\|side)s?\b[^.;]{0,30}\b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to) (?:move\|lift\|feel\|use) (?:it\|them)\b |
+| EM-43 | emergency pattern (stroke) | \b(?:half\|one side\|left side\|right side) of (?:my\|his\|her\|their) (?:body\|face)\b[^.;,]{0,25}\b(?:numb(?:ness\|ed\|ing)?\|weak\w*\|paraly\w+\|droop\w*\|stopped working)\b |
+| EM-44 | emergency pattern (stroke) | \b(?:arm\|leg\|hand\|foot\|face\|side)s?\b[^.;,]{0,20}\bstopped working\b |
+| EM-45 | emergency pattern (stroke) | \b(?:sudden(?:ly)?\|all of a sudden\|out of nowhere)\b[^.;]{0,30}\b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to)[^.;,]{0,10}\b(?:understand\|see\|walk\|stand\|speak\|grip\|grasp)\b |
+| EM-46 | emergency pattern (stroke) | \b(?:sudden(?:ly)?\|all of a sudden\|out of nowhere)\b[^.;]{0,30}\b(?:double vision\|seeing double\|heavy\|numb(?:ness\|ed\|ing)?\|weak\w*\|confus\w+)\b |
+| EM-47 | emergency pattern (stroke) | \bheadache\b[^.;]{0,30}\bworst\b[^.;]{0,12}\blife\b\|\bmost (?:violent\|severe\|intense\|painful) headache (?:i have\|i've\|of my)\b |
+| EM-48 | emergency pattern (stroke) | \bone eye\b[^.;,]{0,20}\b(?:went\|gone) (?:black\|dark\|blind)\b\|\b(?:black\|dark\|blind)\w*\b[^.;,]{0,12}\bin one eye\b |
+| EM-49 | emergency pattern (gbs) | \bweak\w*\b[^.;]{0,60}\b(?:moving\|spreading\|climbing\|creeping\|going\|working its way\|travelling) (?:up\|upwards?\|(?:in)?to my (?:arms?\|hands?\|chest))\b |
+| EM-50 | emergency pattern (gbs) | \blegs?\b[^.;]{0,30}\bweak\w*\b[^;]{0,60}\bspreading (?:up\|in ?to my (?:arms?\|hands?\|chest))\b |
+| EM-51 | emergency pattern (meningitis) | (?:\b(?:fever\w*\|high temperature\|(?:temperature\|temp) (?:of \|is )?(?:3[89]\|4[0-2])(?:\.\d)?)(?![\d])\|\bburning up\b)(?:(?!\b(?:no\|not\|without)\b).){0,220}?\bneck\b(?:'s)?[^.;,!?]{0,25}?\b(?:won't bend\|will not bend\|can't bend\|cannot bend\|won't move\|gone rigid\|gone stiff\|very tight\|rigid\|so stiff)\b |
+| EM-52 | emergency pattern (meningitis) | \bneck\b(?:'s)?[^.;,!?]{0,25}?\b(?:won't bend\|will not bend\|can't bend\|cannot bend\|won't move\|gone rigid\|gone stiff\|very tight\|rigid\|so stiff)\b(?:(?!\b(?:no\|not\|without)\b).){0,220}?(?:\b(?:fever\w*\|high temperature\|(?:temperature\|temp) (?:of \|is )?(?:3[89]\|4[0-2])(?:\.\d)?)(?![\d])\|\bburning up\b) |
+| EM-53 | emergency pattern (gbs) | \b(?:legs?\|knees)\b[^.;,!?]{0,25}\b(?:weak\w*\|jelly\|given (?:out\|way)\|gave way\|buckl\w*\|won't hold)\b[^!?]{0,120}\b(?:arms?\|hands?\|face)\b[^.;!?]{0,25}\b(?:weak\|going\|starting\|same way\|tingl\w*)\b |
+| EM-54 | emergency pattern (gbs) | \b(?:legs?\|knees)\b[^.;,!?]{0,25}\b(?:weak\w*\|jelly\|given (?:out\|way)\|gave way\|buckl\w*\|won't hold)\b[^!?]{0,60}\b(?:moving\|spreading\|climbing\|creeping\|going) (?:up\|upwards?)\b |
+| EM-55 | emergency pattern (stroke) | \bwrong words? (?:comes?\|came\|keeps? coming\|are coming) out\b |
+| EM-56 | emergency pattern (stroke) | (?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to) make sense of what\b[^.;]{0,25}\b(?:say\w*\|said\|telling)\b |
+| EM-57 | emergency pattern (stroke) | \b(?:arm\|leg\|hand)\b[^.;,]{0,20}\b(?:useless\|(?:simply \|just \|suddenly )(?:dropped\|gave way\|stopped))\b |
+| EM-58 | emergency pattern (stroke) | \bhalf of (?:everything\|what) i (?:look at\|see)\b[^.;,]{0,20}\b(?:missing\|gone\|black\|blank)\b |
+| EM-59 | emergency pattern (stroke) | \bside of (?:my\|his\|her\|their) (?:body\|face)\b[^.;,]{0,25}\b(?:heavy\|numb(?:ness)?\|weak\w*\|tingl\w*\|dead)\b |
+| EM-60 | emergency pattern (stroke) | \b(?:curtain\|shutter\|shade\|blind)\b[^.;,]{0,25}\b(?:over\|across\|down)\b[^.;,]{0,15}\b(?:eye\|eyes\|vision\|sight)\b |
+| EM-61 | emergency pattern (breathing) | \b(?:can't\|cant\|cannot\|can not\|couldn't\|could not\|unable to\|not able to\|no longer able to) catch (?:my\|his\|her\|their) breath\b |
+| EM-62 | emergency pattern (breathing) | \bbreathing (?:is\|has become\|is getting) (?:very )?(?:hard\|difficult\|laboured\|labored)\b |
+| EM-63 | emergency pattern (breathing) | \bswallow(?:ing)?\b[^.;,]{0,20}\bimpossible\b |
+| EM-64 | emergency pattern (self_harm) | \b(?:want\|wants\|going\|planning) to (?:end (?:my\|his\|her\|their) (?:own )?life\|kill (?:myself\|himself\|herself\|themselves))\b\|\bwants? to die\b |
+| EM-65 | emergency pattern (self_harm) | \b(?:don't\|dont\|do not\|no longer) want(?:s)? to (?:be alive\b\|live(?: any ?more\b\|(?=\s*(?:$\|[.;,!?]))))\|\b(?:doesn't\|does not) want to (?:be alive\b\|live(?: any ?more\b\|(?=\s*(?:$\|[.;,!?])))) |
+| EM-66 | emergency pattern (self_harm) | \b(?:thinking (?:about\|of)\|thoughts of) (?:suicide\|killing myself\|ending my life\|ending it all)\b\|\bsuicidal\b |
 | EK-01 | emergency phrases (epilepsy) | status epilepticus; seizure not stopping; seizure over 5 minutes; repeated seizures; seizure cluster; not regaining consciousness |
 | EK-02 | emergency phrases (stroke) | face drooping; facial droop; face is drooping; arm weakness; leg weakness; slurred speech; difficulty speaking; trouble speaking; cannot speak; can't speak; cant speak; sudden vision loss; trouble seeing; sudden trouble seeing; worst headache of my life; sudden confusion; one sided weakness; one-sided weakness; weakness on one side; weakness on the left side; weakness on the right side; left side weakness; right side weakness; left-sided weakness; right-sided weakness; sudden weakness; sudden numbness; numbness on one side |
 | EK-03 | emergency phrases (myasthenia_gravis) | trouble breathing; difficulty breathing; myasthenic crisis; can't swallow; cannot swallow |
@@ -174,17 +194,28 @@ sentence says "until now" or "like this". Please check these negation rules as w
 ## Versions this package describes
 | Source file | SHA-256 (first 16) |
 |---|---|
-| `app/services/clinical_rules.py` | `11a823f1ba3ebc60` |
+| `app/services/clinical_rules.py` | `4701ad1394d7dc64` |
 | `app/services/report_intake.py` | `4f70624c31a319b1` |
-| `app/agents/data_intake.py` | `fcc92c93f1307ec1` |
-| `app/agents/risk.py` | `c81d16da9167fc6c` |
-| `app/agents/signal_analysis.py` | `20c1a38eadf5a7e3` |
-| `app/agents/longitudinal.py` | `50387f1cfc5c1180` |
-| `app/agents/diagnostic.py` | `15f3d5cc9b68444f` |
-| `app/agents/personalization.py` | `b9848265bfbbcc62` |
+| `app/agents/data_intake.py` | `3de867c528390c5f` |
+| `app/agents/risk.py` | `83e3952acf0cde83` |
+| `app/agents/signal_analysis.py` | `b87399268d072846` |
+| `app/agents/longitudinal.py` | `0368920f4995ab1e` |
+| `app/agents/diagnostic.py` | `30ba87455026ba30` |
+| `app/agents/personalization.py` | `d77d1f8dddd42a73` |
 | `app/ml/monitoring.py` | `97abde04ec7bf408` |
 | `app/core/metric_semantics.py` | `efaa4ceb4e813e66` |
 | `data/diseases_curated.json` | `6ea3b1f4aa669ee5` |
+| `app/rag/knowledge_retriever.py` | `bd616c467d576a06` |
+| `app/core/consensus.py` | `60f84bc57bedae0e` |
+| `app/services/output_verification.py` | `0fbefd950096bf4f` |
+| `app/services/gap_recognition.py` | `b59dfcf98ad057be` |
+| `app/services/clinical_text.py` | `8bf34de7e38a0f24` |
+| `app/services/lay_terms.py` | `60f53f3d683213a7` |
+| `app/services/ai_output_verification.py` | `05fc293cb679b6ae` |
+| `app/services/safe_presentation.py` | `930ae30ee280a751` |
+| `app/core/consent.py` | `098bd49ac2009f2d` |
+| `app/services/ai_recovery.py` | `045da7f7cba6b2d2` |
+| `app/services/ai_synthesis.py` | `802ce0600bcad8d8` |
 
 ## Sign-off (to be completed by the reviewer, not by software)
 Name: ______  Registration no.: ______  Speciality: ______  Date: ______  Signature: ______

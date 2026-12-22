@@ -48,7 +48,8 @@ with sync_playwright() as p:
         return route.abort()
 
     def new_page():
-        context = browser.new_context(viewport={"width": 1366, "height": 860})
+        video = {"record_video_dir": os.environ["DEMO_VIDEO"], "record_video_size": {"width": 1366, "height": 860}} if os.environ.get("DEMO_VIDEO") else {}
+        context = browser.new_context(viewport={"width": 1366, "height": 860}, **video)
         context.route("**/*", offline)
         page = context.new_page()
         page.set_default_timeout(15000)
@@ -75,10 +76,11 @@ with sync_playwright() as p:
         patient.get_by_role("link", name="Assess symptoms").first.click()
         patient.get_by_role("button", name="Use the demo example").click()
         patient.get_by_role("button", name="Analyze Symptoms").click()
-        expect(patient.get_by_text("Conditions worth considering")).to_be_visible()
+        expect(patient.get_by_text("Conditions a clinician could consider")).to_be_visible()
+        expect(patient.get_by_text("AI verification was not completed").first).to_be_visible()      # fixed text, never presented as AI-checked
         expect(patient.locator('[data-agent="medication_safety_agent"]')).to_have_attribute("data-status", "completed")
         expect(patient.get_by_text("built-in phrase reader")).to_be_visible()
-        expect(patient.get_by_text("Risk level:")).to_be_visible()
+        expect(patient.get_by_text("not a validated medical measure").or_(patient.get_by_text("Risk could not be assessed"))).to_be_visible()
         shot(patient, "03-result")
 
     def replay():
@@ -122,8 +124,29 @@ with sync_playwright() as p:
         patient.get_by_role("textbox").first.fill("My face is drooping and I cannot speak properly")
         patient.get_by_role("button", name="Update Assessment").click()
         expect(patient.get_by_role("alert").filter(has_text="emergency").first).to_be_visible()
-        expect(patient.get_by_text("Conditions worth considering")).to_be_visible()
+        expect(patient.get_by_text("What was described can be a sign of an emergency").first).to_be_visible()
         shot(patient, "09-emergency")
+
+    def chat():
+        patient.goto(f"{WEB}/")
+        patient.get_by_role("link", name="AI assistant").first.click()
+        patient.get_by_placeholder("Ask about your assessment").fill("What did the assessment find?")
+        patient.get_by_role("button", name="Send").click()
+        expect(patient.get_by_text("not a diagnosis").first).to_be_visible()
+        shot(patient, "10-chat")
+
+    def monitoring():
+        doctor.get_by_role("link", name="Monitoring").first.click()
+        doctor.wait_for_timeout(1500)
+        shot(doctor, "11-monitoring")
+
+    def consent():
+        patient.goto(f"{WEB}/")
+        patient.get_by_role("link", name="Assess symptoms").first.click()
+        patient.get_by_role("link", name="See or change this choice").click()
+        expect(patient.get_by_text("Creating an account or signing in does not count")).to_be_visible()
+        expect(patient.get_by_text("External AI is switched off on this server.")).to_be_visible()
+        shot(patient, "12-consent")
 
     def doctor_tabs():
         doctor.get_by_role("link", name="Medications").first.click()
@@ -135,8 +158,12 @@ with sync_playwright() as p:
                      ("clinician signs in", doctor_login), ("clinician opens the case", doctor_case),
                      ("clinician approves the proposed step", doctor_approves),
                      ("clinician sees medications", doctor_tabs),
+                     ("clinician sees monitoring", monitoring), ("chat answers from the record", chat),
+                     ("the consent choice is explained", consent),
                      ("stroke warning signs are flagged as an emergency", emergency)]:
         step(name, fn)
+    for page in (patient, doctor):
+        page.context.close()           # writes the video, if one was asked for
     browser.close()
 
 for state, name in results:

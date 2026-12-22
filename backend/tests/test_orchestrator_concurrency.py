@@ -260,13 +260,15 @@ async def test_prescan_checkpoint_fires_before_agents_run(monkeypatch):
     _settings(monkeypatch)
     rec = Recorder()
     _patch_all(monkeypatch, rec)
-    seen = {}
+    calls = []
 
     async def cb(state, name):
-        seen["name"], seen["emergency"], seen["agents_started"] = name, state.is_emergency, len(rec.start)
+        calls.append({"name": name, "emergency": state.is_emergency, "agents_started": len(rec.start)})
 
     await _run(on_checkpoint=cb, input_payload={"symptoms": [{"name": "x", "free_text": "he collapsed and is not responding"}]})
-    assert seen == {"name": "prescan", "emergency": True, "agents_started": 0}
+    assert calls[0] == {"name": "prescan", "emergency": True, "agents_started": 0}
+    # 2026-12-22: a second checkpoint records the escalation action before the optional AI review runs
+    assert [c["name"] for c in calls] == ["prescan", "emergency_action"]
 
 
 @pytest.mark.asyncio

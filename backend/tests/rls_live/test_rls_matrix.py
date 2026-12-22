@@ -91,7 +91,12 @@ def world():
         tok = pub.auth.sign_in_with_password({"email": email, "password": PW}).session.access_token
         c = create_client(URL, PUB)
         c.postgrest.auth(tok)
-        c.table("profiles").insert({"id": u.id, "full_name": role, "role": "clinician" if role.startswith("clin") else "patient"}).execute()
+        # Clinician profiles are created by the server (service role) after the invite check; a user may only create
+        # their own NON-clinician profile (policy profiles_insert_own). The fixture follows the real flow.
+        if role.startswith("clin"):
+            admin.table("profiles").insert({"id": u.id, "full_name": role, "role": "clinician"}).execute()
+        else:
+            c.table("profiles").insert({"id": u.id, "full_name": role, "role": "patient"}).execute()
         users[role] = c
 
     for r in ("clin_a", "clin_b", "pat_a", "stranger"):
@@ -99,7 +104,7 @@ def world():
     pa = users["clin_a"].table("patients").insert({"full_name": f"RLS-A-{tag}", "clinician_id": ids["clin_a"]}).execute().data[0]
     pb = users["clin_b"].table("patients").insert({"full_name": f"RLS-B-{tag}", "clinician_id": ids["clin_b"]}).execute().data[0]
     created_patients += [pa["id"], pb["id"]]
-    admin.table("conditions").insert({"patient_id": pb["id"], "preferred_name": "rls-secret-condition"}).execute()
+    admin.table("conditions").insert({"patient_id": pb["id"], "disease_id": "NEURO-ET-014", "preferred_name": "rls-secret-condition"}).execute()
     yield {"admin": admin, "users": users, "ids": ids, "pa": pa, "pb": pb, "anon": create_client(URL, PUB)}
     for pid in created_patients:                       # cleanup: only rows this run created
         for t in PATIENT_SCOPED_TABLES:
@@ -142,7 +147,7 @@ def test_child_tables_hide_other_patients_rows(world):
 def test_cannot_insert_child_rows_for_a_patient_you_do_not_own(world):
     a = world["users"]["clin_a"]
     with pytest.raises(Exception):
-        a.table("conditions").insert({"patient_id": world["pb"]["id"], "preferred_name": "planted"}).execute()
+        a.table("conditions").insert({"patient_id": world["pb"]["id"], "disease_id": "NEURO-ET-014", "preferred_name": "planted"}).execute()
     planted = world["admin"].table("conditions").select("*").eq("preferred_name", "planted").execute().data
     assert planted == []
 
@@ -188,3 +193,29 @@ def test_consent_flag_is_not_writable_by_unrelated_users(world):
         pass
     v = world["admin"].table("patients").select("external_ai_consent").eq("id", world["pa"]["id"]).execute().data[0]
     assert v.get("external_ai_consent") in (False, None)
+
+
+@live
+def test_user_cannot_create_a_clinician_profile_for_themselves(world):
+    from supabase import create_client
+    admin, tag = world["admin"], uuid.uuid4().hex[:8]
+    email = f"rls.selfclin.{tag}@example.com"
+    u = admin.auth.admin.create_user({"email": email, "password": PW, "email_confirm": True}).user
+    try:
+        pub = create_client(URL, PUB)
+        tok = pub.auth.sign_in_with_password({"email": email, "password": PW}).session.access_token
+        c = create_client(URL, PUB)
+        c.postgrest.auth(tok)
+        with pytest.raises(Exception):
+            c.table("profiles").insert({"id": u.id, "full_name": "self", "role": "clinician"}).execute()
+        assert admin.table("profiles").select("id").eq("id", u.id).execute().data == []
+    finally:
+        admin.auth.admin.delete_user(u.id)
+
+
+@live
+def test_patient_cannot_read_a_patient_record_that_is_not_theirs(world):
+    p = world["users"]["pat_a"]
+    for pid in (world["pa"]["id"], world["pb"]["id"]):
+        assert p.table("patients").select("id").eq("id", pid).execute().data == []
+        assert p.table("conditions").select("*").eq("patient_id", pid).execute().data == []

@@ -151,7 +151,7 @@ The code has ten analysis agents plus services. The seven you named map to them 
 | Orchestrator | `orchestrator/orchestrator.py` | Per-agent and whole-workflow time limits; a failed or timed-out agent is recorded and the rest continue in degraded mode; an exception text (which can quote patient words) is never logged, only its type. |
 | Chat | `copilot` agent + `services/chat_assistant.py` | Instructed never to diagnose or dose, a second pattern check on the output, and a safe fallback message when Gemini fails. |
 
-**Consent.** `REQUIRE_PATIENT_CONSENT` defaults to `false` (your recorded decision "AI always on") with the AI mode
+**Consent.** *(Superseded on 22 Dec 2026: consent is now required for every AI call; see `release/OWNER_DECISION_AI_CONSENT.md`.)* At the time of this audit `REQUIRE_PATIENT_CONSENT` defaulted to `false` (your recorded decision "AI always on") with the AI mode
 `redacted` (names and contact details removed before text goes to Gemini). The application reports this setting honestly in
 the consent screen. If you want AI processing to wait for each patient's consent before real use, set
 `REQUIRE_PATIENT_CONSENT=true`; this is a **policy decision for you and your clinical/legal reviewer, not a technical

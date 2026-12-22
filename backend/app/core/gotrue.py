@@ -50,3 +50,21 @@ def set_password(access_token: str, new_password: str) -> None:
 def sign_out_everywhere(access_token: str) -> None:
     """Revokes every refresh token. Access tokens already issued stay valid until they expire."""
     _call("POST", "/logout", token=access_token, params={"scope": "global"})
+
+
+def sign_out_session(access_token: str) -> None:
+    """Ends this sign-in only (scope=local): its refresh token is revoked and its session row is removed, so the
+    session check below refuses the access token from then on."""
+    _call("POST", "/logout", token=access_token, params={"scope": "local"})
+
+
+def session_is_active(access_token: str) -> bool:
+    """True when Supabase Auth still knows the session in this token. Supabase answers 401/403 (for example
+    `session_not_found`) once the session was signed out; that is a definite no. Other failures raise."""
+    try:
+        _call("GET", "/user", token=access_token)
+        return True
+    except AuthServiceError as exc:
+        if exc.status in (401, 403):
+            return False
+        raise

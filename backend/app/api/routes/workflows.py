@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
 
-from app.core import privacy, progress
+from app.core import consent, privacy, progress
 from app.services.clinical_rules import detect_emergency_detailed
 from app.core.supabase_client import get_authed_client
 from app.orchestrator.orchestrator import run_workflow
@@ -18,18 +18,22 @@ from app.schemas.api import WorkflowTriggerIn
 from app.schemas.api import SymptomIn
 from app.schemas.symptom_assessment import SymptomAssessmentIn, ExtractedSymptomProfile
 from app.services.auth import get_current_user
-from app.services import notification_service
+from app.services import notification_service, safe_presentation
 from app.services.repository import (
+    consent_probe,
     build_patient_state,
     consensus_to_dict,
     persist_workflow,
     record_emergency_checkpoint,
 )
+from app.services.gap_recognition import recognize_gaps
 from app.services.symptom_extraction import (
     SymptomExtractionError,
     extract_symptom_profile,
     extract_with_built_in_reader,
     extracted_profile_to_symptom_ins,
+    narrative_context,
+    patient_text,
 )
 
 from app.core.actions import shown_status
@@ -71,7 +75,7 @@ async def _deliver_notifications(client, workflow_state, patient: dict) -> None:
         admin = None
         if (get_settings().notification_channel or "none").lower() != "none":
             from app.core.supabase_client import get_supabase_admin_client
-            admin = get_supabase_admin_client()
+            admin = await asyncio.to_thread(get_supabase_admin_client)
         dispatcher = notification_service.build_dispatcher(
             admin, escalate=notification_service.make_alert_escalation(client),
             audit=lambda event: logger.info("notification_audit %s", event))
@@ -174,19 +178,19 @@ async def trigger_neurological_assessment(
     user: dict = Depends(get_current_user),
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ):
-    client = get_authed_client(user["_access_token"])
+    client = await asyncio.to_thread(get_authed_client, user["_access_token"])
     workflow_id = _workflow_id_for(patient_id, idempotency_key)
 
-    patient_result = client.table("patients").select("*").eq("id", patient_id).execute()
+    patient_result = await asyncio.to_thread(lambda: client.table("patients").select("*").eq("id", patient_id).execute())
     if not patient_result.data:
         raise HTTPException(404, "patient not found")
     patient = patient_result.data[0]
 
-    if _stored_complete_workflow(client, workflow_id):
-        return {"idempotent_replay": True, **_load_workflow(client, workflow_id)}
+    if await asyncio.to_thread(_stored_complete_workflow, client, workflow_id):
+        return {"idempotent_replay": True, **await asyncio.to_thread(_load_workflow, client, workflow_id)}
 
-    writer = _writer(client, patient_id)
-    patient_state = build_patient_state(client, patient)
+    writer = await asyncio.to_thread(_writer, client, patient_id)
+    patient_state = await asyncio.to_thread(build_patient_state, client, patient)
     input_payload = {
         "symptoms": [s.model_dump() for s in payload.observations.symptoms],
         "medication_logs": [ml.model_dump() for ml in payload.observations.medication_logs],
@@ -201,6 +205,7 @@ async def trigger_neurological_assessment(
         patient_state=patient_state,
         workflow_id=workflow_id,
         on_checkpoint=_emergency_checkpoint(writer),
+        consent_probe=consent_probe(client, patient_id),
     )
 
     # persist_workflow() must run BEFORE the observations insert below: unlike
@@ -208,7 +213,7 @@ async def trigger_neurological_assessment(
     # dependency within one flush/commit), each Supabase REST call is its own
     # immediate insert -- and observations.workflow_id has a foreign key to
     # workflows.id, so the workflows row has to exist first.
-    persisted = _persist_or_degrade(writer, workflow_state)
+    persisted = await asyncio.to_thread(_persist_or_degrade, writer, workflow_state)
     if not persisted:
         return _serialize_workflow(workflow_state, persisted=False)
 
@@ -229,7 +234,7 @@ async def trigger_neurological_assessment(
             "modality": "caregiver_report",
             "payload": {"note": payload.observations.caregiver_notes},
         })
-    observations_saved = _save_observations(client, observation_rows)
+    observations_saved = await asyncio.to_thread(_save_observations, client, observation_rows)
 
     await _deliver_notifications(writer, workflow_state, patient)
     return {**_serialize_workflow(workflow_state), "observations_saved": observations_saved}
@@ -253,10 +258,12 @@ async def trigger_symptom_assessment(
     This endpoint adds a real input layer -- it does not add a second
     diagnostic pipeline.
     """
-    client = get_authed_client(user["_access_token"])
+    client = await asyncio.to_thread(get_authed_client, user["_access_token"])
     workflow_id = _workflow_id_for(patient_id, idempotency_key)
 
-    patient_result = client.table("patients").select("*").eq("id", patient_id).execute()
+    # Blocking database calls run in a worker thread (performance audit 2026-12-22): on the event loop they serialised
+    # every concurrent request, emergency streams included.
+    patient_result = await asyncio.to_thread(lambda: client.table("patients").select("*").eq("id", patient_id).execute())
     if not patient_result.data:
         raise HTTPException(404, "patient not found")
     patient = patient_result.data[0]
@@ -264,19 +271,22 @@ async def trigger_symptom_assessment(
     if not payload.free_text or not payload.free_text.strip():
         raise HTTPException(422, "free_text is required")
 
-    if _stored_complete_workflow(client, workflow_id):      # replay BEFORE paying for another LLM extraction
-        stored = client.table("symptom_assessments").select("*").eq("workflow_id", workflow_id).limit(1).execute().data
+    if await asyncio.to_thread(_stored_complete_workflow, client, workflow_id):   # replay BEFORE another LLM extraction
+        stored = await asyncio.to_thread(lambda: client.table("symptom_assessments").select("*").eq(
+            "workflow_id", workflow_id).limit(1).execute().data)
         return {"idempotent_replay": True, "assessment": stored[0] if stored else None,
                 "extracted": stored[0]["extracted_json"] if stored else None,
-                "workflow": _load_workflow(client, workflow_id)}
+                "workflow": await asyncio.to_thread(_load_workflow, client, workflow_id)}
 
     urgent = _sounds_urgent(payload)
+    progress.stage("reading", "started")
     extracted = None
     method = "language_model"
     failure: HTTPException | None = None
-    with privacy.processing_scope(purpose="symptom_extraction", consent=bool(patient.get("external_ai_consent", False)),
-                                  identifiers=[patient.get("full_name")]):
-        gate = privacy.decide("generate")
+    with privacy.processing_scope(purpose="symptom_extraction", consent=consent.processing_allowed(patient),
+                                  identifiers=[patient.get("full_name")],
+                                  consent_probe=consent_probe(client, patient_id)):   # only read when consent is required
+        gate = await asyncio.to_thread(privacy.decide, "generate")
         if not gate.allowed:
             failure = HTTPException(403, f"external AI processing is not permitted for this patient ({gate.reason}).{SEEK_CARE}")
         else:
@@ -287,6 +297,9 @@ async def trigger_symptom_assessment(
                 failure = HTTPException(502, f"{exc}{SEEK_CARE}")
     if extracted is None and get_settings().symptom_reader_fallback:
         extracted, method = extract_with_built_in_reader(payload), "built_in_reader"
+        if extracted is None:          # the reader did run: say that, not that AI is not permitted
+            failure = HTTPException(502, "The built-in reader did not recognise a symptom in this description. That does not "
+                                         f"mean nothing is wrong. Try describing what happens, where and how often.{SEEK_CARE}")
     # Without any reader there is nothing to run, so say why instead of returning a misleading result.
     if extracted is None and not urgent:
         raise failure or HTTPException(502, f"The description could not be read.{SEEK_CARE}")
@@ -295,19 +308,33 @@ async def trigger_symptom_assessment(
         method = "safety_rules_only"
         extracted = ExtractedSymptomProfile(missing_information=["symptom details could not be read automatically"])
 
+    progress.stage("reading", "completed" if extraction_available else "failed")
+    # Gap recognition (research 2026-12-22): what the patient said that the profile does not carry. Deterministic first;
+    # an optional model pass only for still-uncovered clauses, only with permission, never for urgent text.
+    # The gap model pass needs the PATIENT's own consent (not only the global policy), re-read right before sending.
+    patient_consents = consent.processing_allowed(patient)
+    with privacy.processing_scope(purpose="gap_recognition", consent=patient_consents,
+                                  identifiers=[patient.get("full_name")],
+                                  consent_probe=consent_probe(client, patient_id)):
+        gap_report = await recognize_gaps(
+            patient_text(payload), extracted,
+            model_permitted=patient_consents,       # also after the built-in reader: that is when help is needed most
+            urgent=urgent, model_configured=bool(get_settings().gemini_api_key))
     symptom_ins = extracted_profile_to_symptom_ins(payload.free_text, extracted)
     answers = _follow_up_answers(payload)
     if answers:                      # the emergency rules must see these even if extraction drops them
         symptom_ins.insert(1, SymptomIn.model_construct(name="patient answers to guided questions", free_text=". ".join(answers)))
 
-    writer = _writer(client, patient_id)
-    patient_state = build_patient_state(client, patient)
+    writer = await asyncio.to_thread(_writer, client, patient_id)
+    patient_state = await asyncio.to_thread(build_patient_state, client, patient)
     input_payload = {
         "symptoms": [s.model_dump() for s in symptom_ins],
         "medication_logs": [],
         "wearable": {},
         "vitals": {},
         "caregiver_notes": None,
+        "narrative_context": {**narrative_context(extracted), "gap_recognition": gap_report.as_dict(),
+                              "extraction": {"method": method, "primary_failed": failure is not None}},
     }
     workflow_state = await run_workflow(
         patient_id=patient_id,
@@ -316,12 +343,13 @@ async def trigger_symptom_assessment(
         patient_state=patient_state,
         workflow_id=workflow_id,
         on_checkpoint=_emergency_checkpoint(writer),
+        consent_probe=consent_probe(client, patient_id),
     )
 
     # Same ordering requirement as trigger_neurological_assessment above:
     # persist_workflow() must run before the observations insert, since
     # observations.workflow_id has a foreign key to workflows.id.
-    persisted = _persist_or_degrade(writer, workflow_state)
+    persisted = await asyncio.to_thread(_persist_or_degrade, writer, workflow_state)
     if not persisted:
         return {"assessment": None, "extracted": extracted.model_dump(), "workflow": _serialize_workflow(workflow_state, persisted=False)}
 
@@ -334,7 +362,7 @@ async def trigger_symptom_assessment(
         }
         for s in symptom_ins
     ]
-    observations_saved = _save_observations(client, observation_rows)
+    observations_saved = await asyncio.to_thread(_save_observations, client, observation_rows)
 
     assessment_row = {
         "patient_id": patient_id,
@@ -343,7 +371,7 @@ async def trigger_symptom_assessment(
         "extracted_json": extracted.model_dump(),
     }
     try:
-        assessment_result = writer.table("symptom_assessments").insert(assessment_row).execute()
+        assessment_result = await asyncio.to_thread(lambda: writer.table("symptom_assessments").insert(assessment_row).execute())
         assessment = assessment_result.data[0] if assessment_result.data else None
     except Exception as exc:
         logger.error("symptom_assessment_save_failed emergency=%s error_class=%s",
@@ -360,6 +388,7 @@ async def trigger_symptom_assessment(
         "observations_saved": observations_saved,
         "extraction_available": extraction_available,
         "extraction_method": method,
+        "gap_recognition": gap_report.as_dict(),
     }
 
 
@@ -376,7 +405,7 @@ async def stream_symptom_assessment(
 
     async def work():
         try:
-            if _sounds_urgent(payload) and _can_read_patient(user, patient_id):
+            if _sounds_urgent(payload) and await asyncio.to_thread(_can_read_patient, user, patient_id):
                 queue.put_nowait({"event": "urgent"})          # shown at once, not after the whole analysis
             with progress.listen(queue.put_nowait):
                 body = await trigger_symptom_assessment(patient_id, payload, user, idempotency_key)
@@ -448,8 +477,10 @@ def _load_workflow(client, workflow_id: str) -> dict:
         "failed_agents": wf["result_json"].get("failed_agents", []),
         "timed_out_agents": wf["result_json"].get("timed_out_agents", []),
         "deadline_exceeded": wf["result_json"].get("deadline_exceeded", False),
+        # stored runs from before 22 Dec 2026 have no verification: shown as "not run", never as passed
+        "verification": wf["result_json"].get("verification") or {"outcome": "NOT_RUN", "completed": False},
         "agent_events": [
-            {"agent_name": e["agent_name"], "status": e["status"], "confidence": e["confidence"], "result": e["result_json"]}
+            {"agent_name": e["agent_name"], "status": e["status"], "confidence": e["confidence"], "result": safe_presentation.withhold(e["result_json"], wf["result_json"].get("verification"))}
             for e in events
         ],
         "actions": [{
@@ -468,6 +499,7 @@ def _serialize_workflow(state, persisted: bool = True) -> dict:
         "timed_out_agents": getattr(state, "timed_out_agents", []),
         "deadline_exceeded": getattr(state, "deadline_exceeded", False),
         "emergency_screen": getattr(state, "emergency_screen", {}),
+        "verification": getattr(state, "verification", {}),
         "workflow_id": state.workflow_id,
         "patient_id": state.patient_id,
         "status": state.status,

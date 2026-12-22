@@ -17,6 +17,7 @@ import math
 from pydantic import BaseModel
 
 from app.agents.base import BaseNeuroAgent
+from app.core.config import get_settings
 from app.ai.gemini_service import GeminiServiceError, generate_structured
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
 from app.schemas.patient_state import PatientState
@@ -64,6 +65,8 @@ async def _explain_signal_findings_with_gemini(
         "severities, or values. Do NOT diagnose a condition or suggest a "
         "clinical action. Keep it to 2-4 sentences."
     )
+    if not get_settings().agent_ai_summaries_enabled:      # the final explanation covers all agents in one call
+        return None
     try:
         result = await asyncio.to_thread(
             generate_structured,
@@ -207,6 +210,6 @@ class SignalAnalysisAgent(BaseNeuroAgent):
             recommended_next_agents=["longitudinal_agent", "risk_stratification_agent"],
             requires_human_review=any(f.severity in {"high", "critical"} for f in findings),
             reasoning_summary=reasoning_summary,
-            raw_payload={"model_not_available": model_not_available, "narrative_source": narrative_source,
+            raw_payload={"model_not_available": model_not_available, "narrative_source": narrative_source, "template_summary": template_summary,
                          "evaluated_metrics": evaluated, "recorded_only_metrics": recorded_only, "metrics_with_baseline": compared},
         )

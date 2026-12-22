@@ -13,8 +13,10 @@
 - The two shipped demo models were evaluated only technically, on held-out subjects of one dataset.
 
 ## Functional
+- **Without AI consent the app is weaker, and says so:** symptoms are read by a phrase list, conditions found by matching words, text and chat answers are fixed sentences, and no second AI check runs. Emergency checks are the same.
+- Consent is enforced by the application. A clinician using the database API directly could forge a consent record until `migration_phase13_consent_guard.sql` is applied.
 - **No outbound alerts.** `NOTIFICATION_CHANNEL` is `none`: emergency escalations and clinician alerts appear inside the app only. No e-mail or SMS reaches anyone. SMTP delivery exists in code and tests but is not configured.
-- `patient_copilot_agent` is registered and listed by `/agents/status`, but the orchestrator never schedules it, and it has no tests. Plain-language explanations and chat come from `services/chat_assistant.py` and the LLM provider (tested). The agent listing therefore overstates by one.
+- `patient_copilot_agent` was removed from the agent registry on 22 Dec 2026 (never scheduled, no tests, output not verified): `release/COPILOT_DECISION.md`.
 - Knowledge retrieval needs Gemini embeddings plus production's `match_knowledge_chunks`. If either fails, it falls back to keyword matching (lower quality, still works). The function's definition is not in the repository, and its search path is mutable.
 - Workflows written by the October backend can stay in state `persisting`. They remain readable; nothing repairs them automatically.
 - Free Render plan: the instance sleeps after about 15 minutes; the first request after that takes 30 to 60 s.

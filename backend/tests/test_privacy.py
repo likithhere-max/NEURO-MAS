@@ -47,15 +47,16 @@ def policy(monkeypatch, **kw):
 
 
 # ------------------------------------------------------------------ decisions
-def test_default_policy_allows_external_ai_without_consent(monkeypatch, sent):
-    """Owner decision 2026-10-24: AI is always on by default; the consent gate is opt-in (REQUIRE_PATIENT_CONSENT=true).
-    Redaction (default mode 'redacted') still applies."""
+def test_default_policy_needs_consent_for_every_patient_call(monkeypatch, sent):
+    """Owner decision 2026-12-22 (option B), replacing "AI always on" of 2026-10-24."""
     s = policy(monkeypatch)
-    assert s.require_patient_consent is False and s.external_processing_mode == "redacted"
-    gs.generate_structured("hello", Out)                       # no scope at all: allowed
+    assert s.require_patient_consent is True and s.symptom_reader_fallback is True and s.external_processing_mode == "redacted"
+    with pytest.raises(gs.ExternalProcessingBlockedError, match="no_processing_scope"):
+        gs.generate_structured("hello", Out)
     with privacy.processing_scope(purpose="t", consent=False):
-        gs.generate_structured("hello again", Out)             # no consent recorded: allowed
-    assert len(sent.calls) == 2
+        with pytest.raises(gs.ExternalProcessingBlockedError, match="consent_not_recorded"):
+            gs.generate_structured("hello again", Out)
+    assert sent.calls == []
 
 
 def test_disabled_mode_still_blocks_everything_by_default_consent_setting(monkeypatch, sent):
@@ -207,6 +208,11 @@ client = TestClient(app)
 PATIENT = {"id": "pat1", "full_name": "Jane Doe", "age": 60, "sex": "female", "user_id": "u", "clinician_id": "doc"}
 
 
+def _recorded(consent: bool) -> dict:
+    """The patient's own choice, as the consent endpoint stores it."""
+    return {"external_ai_consent": consent, "external_ai_consent_at": "2026-12-22T12:00:00+00:00", "external_ai_consent_by": "u"}
+
+
 class _Res:
     def __init__(self, d): self.data = d
 
@@ -228,10 +234,10 @@ class _C:
     def table(self, name): return _Q([self.patient] if name == "patients" else [])
 
 
-def _symptom_post(monkeypatch, consent, gate=True):
+def _symptom_post(monkeypatch, consent):
     app.dependency_overrides[get_current_user] = lambda: {"sub": "doc", "_access_token": "t"}
-    monkeypatch.setattr(wf_routes, "get_authed_client", lambda t: _C({**PATIENT, "external_ai_consent": consent}))
-    policy(monkeypatch, require_patient_consent=gate)
+    monkeypatch.setattr(wf_routes, "get_authed_client", lambda t: _C({**PATIENT, **_recorded(consent)}))
+    policy(monkeypatch)
     called = []
 
     async def fake_extract(payload):
@@ -245,37 +251,36 @@ def _symptom_post(monkeypatch, consent, gate=True):
     return r, called
 
 
-def test_symptom_assessment_without_consent_is_403_and_extraction_never_runs(monkeypatch):
+def test_symptom_assessment_without_consent_uses_the_built_in_reader_and_extraction_never_runs(monkeypatch, sent):
     r, called = _symptom_post(monkeypatch, consent=False)
-    assert r.status_code == 403 and "consent_not_recorded" in r.text and called == []
-
-
-def test_symptom_assessment_reaches_extraction_without_consent_by_default(monkeypatch):
-    r, called = _symptom_post(monkeypatch, consent=False, gate=False)
-    assert called == [1] and r.status_code == 502        # default policy: the gate does not stop extraction
+    assert r.status_code == 200 and r.json()["extraction_method"] == "built_in_reader" and called == [] and sent.calls == []
 
 
 def test_symptom_assessment_with_consent_reaches_extraction(monkeypatch):
     r, called = _symptom_post(monkeypatch, consent=True)
-    assert called == [1] and r.status_code == 502        # our stub raised SymptomExtractionError after the gate passed
+    assert called == [1]                                 # the gate passed; our stub then failed ...
+    assert r.status_code == 200 and r.json()["extraction_method"] == "built_in_reader"        # ... and the reader took over
 
 
 # ------------------------------------------------------------------ consent endpoint
 class _UpdQ(_Q):
     log = []
     def update(self, p): _UpdQ.log.append(p); return self
+    def single(self): return self
 
 
-def _consent_put(monkeypatch, rows):
+def _consent_put(monkeypatch, rows, caller="u", body=None, role="clinician"):
     import app.api.routes.patients as pr
-    app.dependency_overrides[get_current_user] = lambda: {"sub": "doc", "_access_token": "t"}
+    from app.core.consent import CONSENT_TEXT_VERSION
+    app.dependency_overrides[get_current_user] = lambda: {"sub": caller, "_access_token": "t"}
 
     class C:
-        def table(self, name): return _UpdQ(rows)
+        def table(self, name): return _UpdQ([{"role": role}] if name == "profiles" else rows)
     monkeypatch.setattr(pr, "get_authed_client", lambda t: C())
     _UpdQ.log.clear()
     try:
-        return client.put("/api/v1/patients/pat1/ai-consent", json={"granted": True})
+        return client.put("/api/v1/patients/00000000-0000-4000-8000-000000000001/ai-consent",
+                          json=body or {"granted": True, "text_version": CONSENT_TEXT_VERSION})
     finally:
         app.dependency_overrides.clear()
 
@@ -284,7 +289,7 @@ def test_consent_endpoint_records_who_and_when(monkeypatch):
     r = _consent_put(monkeypatch, [PATIENT])
     assert r.status_code == 200 and r.json()["external_ai_consent"] is True
     row = _UpdQ.log[0]
-    assert row["external_ai_consent"] is True and row["external_ai_consent_by"] == "doc" and row["external_ai_consent_at"]
+    assert row["external_ai_consent"] is True and row["external_ai_consent_by"] == "u" and row["external_ai_consent_at"]
 
 
 def test_consent_endpoint_404_when_row_not_visible(monkeypatch):
@@ -297,3 +302,53 @@ def test_consent_payload_must_be_boolean(monkeypatch):
         assert client.put("/api/v1/patients/pat1/ai-consent", json={"granted": "maybe"}).status_code == 422
     finally:
         app.dependency_overrides.clear()
+
+
+# ------------------------------------------------------------------ post-launch hardening (2026-12-22): consent enforced
+def test_enforced_consent_with_reader_fallback_never_calls_the_model_and_still_answers(monkeypatch, sent):
+    """Production setting REQUIRE_PATIENT_CONSENT=true + SYMPTOM_READER_FALLBACK=true: a patient who has not agreed gets
+    the built-in phrase reader and the rule-based agents, and nothing is sent to the language model."""
+    s = policy(monkeypatch)
+    monkeypatch.setattr(wf_routes, "get_settings", lambda: s)
+    r, called = _symptom_post(monkeypatch, consent=False)
+    assert called == [] and sent.calls == []
+    assert r.status_code == 200, r.text[:300]
+
+
+def test_enforced_consent_granted_reaches_the_model(monkeypatch, sent):
+    s = policy(monkeypatch)
+    monkeypatch.setattr(wf_routes, "get_settings", lambda: s)
+    r, called = _symptom_post(monkeypatch, consent=True)
+    assert called == [1]                       # the extraction (language model) step was reached
+
+
+CHAT_CONTEXT = {"has_assessment": True, "model_text_allowed": True, "patient": {}, "workflow_id": "w", "assessed_at": "2026-12-22", "trigger_reason": "t",
+                "is_emergency": False, "reported_symptoms": ["tremor"], "risk_overall_bucket": "medium",
+                "diagnostic_candidates": [{"name": "Essential tremor", "similarity_score": 0.55, "matched_terms": ["tremor"]}]}
+
+
+@pytest.mark.asyncio
+async def test_chat_with_consent_refused_sends_nothing(monkeypatch, sent):
+    from app.services.chat_assistant import answer_patient_question
+    policy(monkeypatch, require_patient_consent=True)
+    with privacy.processing_scope(purpose="patient_chat", consent=False, identifiers=["Jane Doe"]):
+        out = await answer_patient_question(question="What does it show?", context=CHAT_CONTEXT, history=[])
+    assert sent.calls == []
+    assert "AI processing is not enabled for this record" in out["answer"] and "Essential tremor" in out["answer"]
+
+
+@pytest.mark.asyncio
+async def test_chat_with_consent_sends_match_score_not_confidence(monkeypatch, sent):
+    from app.services import chat_assistant as ca
+    policy(monkeypatch, require_patient_consent=True)
+
+    class A(BaseModel):
+        answer: str = "Essential tremor was considered with a confidence of 0.55."
+    monkeypatch.setattr(ca, "generate_structured", lambda prompt, schema, system_instruction=None: (sent.calls.append(
+        {"contents": prompt, "system": system_instruction}) or A()))
+    with privacy.processing_scope(purpose="patient_chat", consent=True, identifiers=["Jane Doe"]):
+        out = await ca.answer_patient_question(question="What does it show?", context=CHAT_CONTEXT, history=[])
+    sent_prompt = sent.calls[0]["contents"]
+    assert "similarity score=0.55" in sent_prompt and "confidence=" not in sent_prompt
+    assert "never call it a confidence" in sent.calls[0]["system"] and "how closely the wording" in sent.calls[0]["system"]
+    assert "confidence of 0.55" not in out["answer"] and "similarity score of 0.55 (closeness of wording, not a probability)" in out["answer"]

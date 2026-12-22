@@ -92,7 +92,7 @@ EMERGENCY_PATTERNS: list[tuple[str, str]] = [
     ("stroke", r"\b(?:lost|losing|loss of|lose)\b[^.;,]{0,12}\b(?:vision|sight|eyesight)\b"),
     ("stroke", _CANT + r"\s+see\b[^.;,]{0,20}\b(?:out of|with|in)\s+(?:one|my left|my right|either)\b"),
     ("stroke", r"\b(?:thunderclap|worst (?:headache|pain|head pain))\b"),
-    ("stroke", r"\bsudden(?:ly)?\b[^.;,]{0,20}\b(?:confus\w+|weak\w*|numb\w*|vision|dizz\w+|loss of balance|trouble (?:walking|seeing|speaking))\b"),
+    ("stroke", r"\bsudden(?:ly)?\b[^.;,]{0,20}\b(?:confus\w+|weak\w*|numb(?:ness|ed|ing)?|vision|dizz\w+|loss of balance|trouble (?:walking|seeing|speaking))\b"),
     # --- epilepsy ---
     ("epilepsy", r"\bstatus epilepticus\b"),
     ("epilepsy", r"\b(?:seizures?|convulsions?|convulsing)\b[^.;]{0,40}\b" + _NUM_MIN + r"\s*\+?\s*(?:min|mins|minutes)\b"),
@@ -117,15 +117,27 @@ EMERGENCY_PATTERNS: list[tuple[str, str]] = [
 # breathing phrasings, and statements of suicidal intent. These only ADD alerts. NOT clinically reviewed.
 _SUDDEN = r"\b(?:sudden(?:ly)?|all of a sudden|out of nowhere)\b"
 _NO_DENIAL = r"(?:(?!\b(?:no|not|without)\b)[^.;!?])"          # filler that may not cross a denial
-_STIFF_NECK = (r"\b(?:stiff neck|neck (?:is |has become |feels )?(?:very |so )?(?:stiff|rigid)|stiffness (?:in|of) "
-               r"(?:the |my |his |her )?neck|cannot bend (?:my|his|her) neck)\b")
-_FEVER = r"\b(?:fever\w*|high temperature)\b"
+# 22 Dec 2026 (found by an independently written holdout case): "my neck is too stiff to bend" and "can't move my neck"
+# were missed. Added "too/really/extremely", "can't/unable to bend|move", and a stated temperature reading.
+_STIFF_NECK = (r"\b(?:stiff neck|neck (?:is |has become |feels |was |got )?(?:very |so |too |really |extremely |quite )?"
+               r"(?:stiff|rigid)|stiffness (?:in|of) (?:the |my |his |her )?neck|(?:cannot|can't|cant|unable to|can not) "
+               r"(?:bend|move|turn) (?:my|his|her|their) neck)\b")
+_FEVER = r"\b(?:fever\w*|high temperature|(?:temperature|temp) (?:of |is )?(?:3[89]|4[0-2])(?:\.\d)?)(?![\d])"
+_NECK_PAIN_BENDING = r"\bneck (?:aches|hurts|is sore|is painful|pain)\b[^.;,]{0,12}\b(?:when|if|to)\b[^.;,]{0,10}\b(?:bend|move|turn|look down)\b"
+_NO_DENIAL_LONG = r"(?:(?!\b(?:no|not|without)\b).){0,220}?"      # may cross sentences, never a denial
+_FEVER_LAY = r"(?:" + _FEVER + r"|\bburning up\b)"
+_NECK_RIGID = (r"\bneck\b(?:'s)?[^.;,!?]{0,25}?\b(?:won't bend|will not bend|can't bend|cannot bend|won't move|gone rigid|gone stiff|"
+               r"very tight|rigid|so stiff)\b")
+_LEGS_FAILING = r"\b(?:legs?|knees)\b[^.;,!?]{0,25}\b(?:weak\w*|jelly|given (?:out|way)|gave way|buckl\w*|won't hold)\b"
 _A_FIT = r"(?:(?:\b(?:a|the|his|her|my)|'s) fit\b(?! of)|\bfitting\b(?! (?:in|into|room)))"
 _LIMB = r"\b(?:arm|leg|hand|foot|face|side)s?\b"
 EMERGENCY_PATTERNS += [
     ("meningitis", _FEVER + _NO_DENIAL + r"{0,80}" + _STIFF_NECK),
     ("meningitis", _STIFF_NECK + _NO_DENIAL + r"{0,80}" + _FEVER),
-    ("meningitis", r"\brash\b[^.;,]{0,25}\b(?:does not|doesn't|won't|will not) fade\b"),
+    # 22 Dec 2026 (first retrieval holdout, H058/H060): "purple spots that dont fade", and fever with a neck that hurts to bend.
+    ("meningitis", r"\b(?:rash|spots|blotches)\b[^.;,]{0,25}\b(?:does not|doesn't|doesnt|do not|don't|dont|won't|wont|will not|not) fad(?:e|es|ing)\b"),
+    ("meningitis", _FEVER + _NO_DENIAL + r"{0,80}" + _NECK_PAIN_BENDING),
+    ("meningitis", _NECK_PAIN_BENDING + _NO_DENIAL + r"{0,80}" + _FEVER),
     ("epilepsy", _A_FIT + r"[^.;]{0,40}\b" + _NUM_MIN + r"\s*\+?\s*(?:min|mins|minutes)\b"),
     ("epilepsy", _A_FIT + r"[^.;]{0,30}\b(?:won't|will not|not|isn't|hasn't|doesn't)\s+(?:stop\w*|ended|end)\b"),
     ("epilepsy", r"\bkeeps? having (?:fits|seizures|convulsions)\b|\b(?:fits?|seizures?) (?:one after (?:the )?another|back[- ]to[- ]back)\b"),
@@ -138,12 +150,27 @@ EMERGENCY_PATTERNS += [
     ("general", r"\b(?:hard|difficult|impossible) to wake (?:him|her|them)\b|\b(?:drowsy|sleepy)\b[^.;]{0,25}\bhard to wake\b"),
     ("spine", r"\b(?:no|lost|losing)\b[^.;,]{0,12}\b(?:control|feeling|sensation)\b[^.;,]{0,25}\b(?:bladder|bowels?|legs?|below)\b"),
     ("stroke", _LIMB + r"[^.;]{0,30}\b" + _CANT + r" (?:move|lift|feel|use) (?:it|them)\b"),
-    ("stroke", r"\b(?:half|one side|left side|right side) of (?:my|his|her|their) (?:body|face)\b[^.;,]{0,25}\b(?:numb\w*|weak\w*|paraly\w+|droop\w*|stopped working)\b"),
+    ("stroke", r"\b(?:half|one side|left side|right side) of (?:my|his|her|their) (?:body|face)\b[^.;,]{0,25}\b(?:numb(?:ness|ed|ing)?|weak\w*|paraly\w+|droop\w*|stopped working)\b"),
     ("stroke", _LIMB + r"[^.;,]{0,20}\bstopped working\b"),
     ("stroke", _SUDDEN + r"[^.;]{0,30}\b" + _CANT + r"[^.;,]{0,10}\b(?:understand|see|walk|stand|speak|grip|grasp)\b"),
-    ("stroke", _SUDDEN + r"[^.;]{0,30}\b(?:double vision|seeing double|heavy|numb\w*|weak\w*|confus\w+)\b"),
+    ("stroke", _SUDDEN + r"[^.;]{0,30}\b(?:double vision|seeing double|heavy|numb(?:ness|ed|ing)?|weak\w*|confus\w+)\b"),
     ("stroke", r"\bheadache\b[^.;]{0,30}\bworst\b[^.;]{0,12}\blife\b|\bmost (?:violent|severe|intense|painful) headache (?:i have|i've|of my)\b"),
     ("stroke", r"\bone eye\b[^.;,]{0,20}\b(?:went|gone) (?:black|dark|blind)\b|\b(?:black|dark|blind)\w*\b[^.;,]{0,12}\bin one eye\b"),
+    # 22 Dec 2026 (H038, H037): weakness that climbs from the legs, and a curtain or shutter over the sight of an eye (H050).
+    ("gbs", r"\bweak\w*\b[^.;]{0,60}\b(?:moving|spreading|climbing|creeping|going|working its way|travelling) "
+            r"(?:up|upwards?|(?:in)?to my (?:arms?|hands?|chest))\b"),
+    ("gbs", r"\blegs?\b[^.;]{0,30}\bweak\w*\b[^;]{0,60}\bspreading (?:up|in ?to my (?:arms?|hands?|chest))\b"),
+    # 22 Dec 2026 (second retrieval holdout: 7 of 18 stroke, TIA and meningitis descriptions raised no alert). Only ADD alerts.
+    ("meningitis", _FEVER_LAY + _NO_DENIAL_LONG + _NECK_RIGID),
+    ("meningitis", _NECK_RIGID + _NO_DENIAL_LONG + _FEVER_LAY),
+    ("gbs", _LEGS_FAILING + r"[^!?]{0,120}\b(?:arms?|hands?|face)\b[^.;!?]{0,25}\b(?:weak|going|starting|same way|tingl\w*)\b"),
+    ("gbs", _LEGS_FAILING + r"[^!?]{0,60}\b(?:moving|spreading|climbing|creeping|going) (?:up|upwards?)\b"),
+    ("stroke", r"\bwrong words? (?:comes?|came|keeps? coming|are coming) out\b"),
+    ("stroke", _CANT + r" make sense of what\b[^.;]{0,25}\b(?:say\w*|said|telling)\b"),
+    ("stroke", r"\b(?:arm|leg|hand)\b[^.;,]{0,20}\b(?:useless|(?:simply |just |suddenly )(?:dropped|gave way|stopped))\b"),
+    ("stroke", r"\bhalf of (?:everything|what) i (?:look at|see)\b[^.;,]{0,20}\b(?:missing|gone|black|blank)\b"),
+    ("stroke", r"\bside of (?:my|his|her|their) (?:body|face)\b[^.;,]{0,25}\b(?:heavy|numb(?:ness)?|weak\w*|tingl\w*|dead)\b"),
+    ("stroke", r"\b(?:curtain|shutter|shade|blind)\b[^.;,]{0,25}\b(?:over|across|down)\b[^.;,]{0,15}\b(?:eye|eyes|vision|sight)\b"),
     ("breathing", r"\b" + _CANT + r" catch (?:my|his|her|their) breath\b"),
     ("breathing", r"\bbreathing (?:is|has become|is getting) (?:very )?(?:hard|difficult|laboured|labored)\b"),
     ("breathing", r"\bswallow(?:ing)?\b[^.;,]{0,20}\bimpossible\b"),
@@ -256,7 +283,9 @@ _SALT_OR_FORM = re.compile(
     r"\b(?:hydrochloride|hcl|sodium|potassium|sulfate|sulphate|tartrate|mesylate|maleate|er|xr|cr|sr|la|dr|odt|"
     r"bisulfate|bisulphate|besylate|besilate|oxalate|succinate|fumarate|phosphate|"
     r"chrono|retard|mr|xl|od|tablets?|capsules?|injection|oral|iv|im)\b|\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|units?)\b|\b\d+(?:\.\d+)?\b")
-_SPLIT_COMBO = re.compile(r"\s*(?:/|\+|,|;|\band\b|&)\s*")
+# 2026-12-22: "(" and ")" also split, so "Depakote (valproate)" maps to valproate (it previously matched nothing, and
+# its interactions were silently not checked).
+_SPLIT_COMBO = re.compile(r"\s*(?:/|\+|,|;|\band\b|&|\(|\)|\[|\])\s*")
 
 
 def fold_accents(text: str) -> str:

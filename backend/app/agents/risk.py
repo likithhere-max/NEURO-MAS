@@ -15,6 +15,8 @@ the architecture decision that safety-relevant scoring must stay deterministic.
 """
 from __future__ import annotations
 
+import math
+
 import asyncio
 import logging
 
@@ -64,6 +66,8 @@ async def _explain_risk_with_gemini(factors: dict[str, float], overall_bucket: s
         "for a clinician reviewing this patient. Do not invent new numbers, symptoms, "
         "or diagnoses -- only explain the scores given above."
     )
+    if not get_settings().agent_ai_summaries_enabled:      # the final explanation covers all agents in one call
+        return None
     try:
         result = await asyncio.to_thread(
             generate_structured,
@@ -92,6 +96,18 @@ class RiskStratificationAgent(BaseNeuroAgent):
 
         factors: dict[str, float] = {}
 
+        # Math audit 2026-12-22: inputs outside their domain are MISSING, not valid values. NaN adherence used to read as
+        # "not below 0.8" (no risk added, and counted as an available input); a negative value added seizure points.
+        invalid_inputs: list[str] = []
+        adherence = state.medication_state.adherence_pct_30d
+        if adherence is not None and not (isinstance(adherence, (int, float)) and math.isfinite(adherence) and 0.0 <= adherence <= 1.0):
+            invalid_inputs.append("adherence_pct_30d")
+            adherence = None
+        missed = state.adherence_state.missed_checkins_7d
+        if missed is not None and not (isinstance(missed, (int, float)) and math.isfinite(missed) and missed >= 0):
+            invalid_inputs.append("missed_checkins_7d")
+            missed = None
+
         # Fall risk: gait slowing + tremor increase + longitudinal deterioration
         fall_score = 0.0
         signal = upstream.get("signal_analysis_agent", {})
@@ -102,19 +118,22 @@ class RiskStratificationAgent(BaseNeuroAgent):
         longitudinal = upstream.get("longitudinal_agent", {})
         if longitudinal.get("raw_payload", {}).get("deteriorating_metrics"):
             fall_score += 0.25
-        if state.adherence_state.missed_checkins_7d and state.adherence_state.missed_checkins_7d >= 3:
+        if missed and missed >= 3:
             fall_score += 0.1
         fall_score = min(fall_score, 1.0)
 
         # Seizure risk: adherence + prior seizure history + intake urgency
         seizure_score = 0.0
-        if state.medication_state.adherence_pct_30d is not None and state.medication_state.adherence_pct_30d < 0.8:
+        if adherence is not None and adherence < 0.8:
             seizure_score += 0.35
         if state.seizure_history:
             recent = [e for e in state.seizure_history if e.get("recent")]
             seizure_score += min(0.1 * len(recent), 0.4)
         intake = upstream.get("data_intake_agent", {})
-        if intake.get("raw_payload", {}).get("urgency") in {"high", "critical"}:
+        # Audit F13 (2026-12-22): this used to fire on ANY high/critical urgency, and urgency is "high" whenever one
+        # symptom is called "severe" -- so a severe headache raised the seizure score. It now fires only when the
+        # deterministic emergency rules matched the epilepsy family (e.g. a seizure lasting over 5 minutes).
+        if "epilepsy" in (intake.get("raw_payload", {}).get("emergency_families") or []):
             seizure_score += 0.3
         seizure_score = min(seizure_score, 1.0)
 
@@ -122,11 +141,16 @@ class RiskStratificationAgent(BaseNeuroAgent):
         deterioration_score = 0.0
         if longitudinal.get("raw_payload", {}).get("deteriorating_metrics"):
             deterioration_score += 0.5
-        diagnostic = upstream.get("neuro_diagnostic_agent", {})
-        top_candidates = diagnostic.get("raw_payload", {}).get("candidate_conditions", [])
-        if top_candidates and top_candidates[0].get("confidence", 0) > 0.5:
-            deterioration_score += 0.25
+        # Audit F12 (2026-12-22): a further +0.25 used to be added whenever the top retrieval candidate scored above 0.5,
+        # i.e. an embedding cosine similarity above 0.667. That is closeness of wording to a knowledge-base entry, not
+        # evidence of deterioration, and almost any neurological description exceeds it, so every assessment showed
+        # "medium" risk. Removed. A worsening the PATIENT reports is surfaced below as a finding for clinician review;
+        # it is not converted into a number, because no validated weight for it exists.
         deterioration_score = min(deterioration_score, 1.0)
+        reported_worsening = sorted({
+            str(o.get("name")) for o in (intake.get("raw_payload", {}).get("observations") or [])
+            if isinstance(o, dict) and o.get("modality") == "symptom" and str(o.get("status") or "present") == "present"
+            and o.get("progression") == "worsening" and o.get("name")})
 
         factors = {
             "fall_risk": round(fall_score, 2),
@@ -144,20 +168,28 @@ class RiskStratificationAgent(BaseNeuroAgent):
             for name, score in factors.items()
         ]
 
+        if reported_worsening:
+            findings.append(AgentFinding(
+                label="patient_reports_worsening",
+                detail="The patient describes these as getting worse: " + ", ".join(reported_worsening)
+                       + ". Not scored (no validated weight); for clinician review.",
+                severity="medium"))
+
         overall = max(factors.values()) if factors else 0.0
-        # Honest data sufficiency instead of a constant: share of the 5 risk inputs actually available.
+        # Honest data sufficiency: share of the risk inputs actually available. Retrieval candidates are no longer an
+        # input (F12), so they no longer count as one.
         inputs_available = {
             "signal_analysis": bool(signal.get("findings")),
             "longitudinal": bool(longitudinal.get("findings")),
-            "adherence": state.medication_state.adherence_pct_30d is not None,
+            "adherence": adherence is not None,
             "seizure_history": bool(state.seizure_history),
-            "diagnostic": bool(top_candidates),
         }
         n_avail = sum(inputs_available.values())
         confidence = round(n_avail / len(inputs_available), 2)  # coverage, NOT a probability
         bucket = _bucket(overall)
 
         warnings = ["heuristic_score_not_a_validated_clinical_risk_score", "confidence_is_input_coverage_not_probability"]
+        warnings += [f"invalid_input_ignored:{k}" for k in invalid_inputs]
         if n_avail <= 1:
             warnings.append("risk_scores_low_may_reflect_missing_inputs_not_low_risk")
         # Trained models, kept apart from the rules. They may raise the level (never lower it), and only when the
@@ -194,16 +226,17 @@ class RiskStratificationAgent(BaseNeuroAgent):
         if insufficient:
             warnings.append("insufficient_information_to_assess_risk")
         narrative = None if insufficient else await _explain_risk_with_gemini(factors, rule_bucket)
+        template_summary = (f"Computed heuristic risk scores from available signal/longitudinal/diagnostic "
+                            f"inputs. Overall bucket: {bucket}.")
         if insufficient:
-            reasoning_summary = ("There was not enough information to assess risk. This does not mean the risk is low.")
+            reasoning_summary = ("There was not enough information to assess risk. This does not mean the risk is low."
+                                 + (" The patient reports worsening, which a clinician should review."
+                                    if reported_worsening else ""))
         elif narrative:
             reasoning_summary = narrative
         else:
             warnings.append("gemini_narrative_unavailable_used_template_summary")
-            reasoning_summary = (
-                f"Computed heuristic risk scores from available signal/longitudinal/diagnostic "
-                f"inputs. Overall bucket: {bucket}."
-            )
+            reasoning_summary = template_summary
 
         return AgentResult(
             agent_name=self.name,
@@ -213,17 +246,19 @@ class RiskStratificationAgent(BaseNeuroAgent):
             confidence=confidence,
             warnings=warnings,
             recommended_next_agents=["personalization_agent"],
-            requires_human_review=overall >= 0.5 or bool(raising),
+            requires_human_review=overall >= 0.5 or bool(raising) or bool(reported_worsening),
             reasoning_summary=reasoning_summary,
             raw_payload={
                 "heuristic_scores": factors,
+                "invalid_inputs": invalid_inputs,
                 "overall_bucket": bucket,
                 "insufficient_information": insufficient,
                 "rule_based_bucket": rule_bucket,
                 "level_raised_by_model": raising if bucket != rule_bucket else [],
                 "ml_estimates": estimates,
                 "inputs_available": inputs_available,
+                "reported_worsening": reported_worsening,
                 "score_type": "heuristic_score",  # explicitly not "validated_clinical_risk_score"
-                "narrative_source": "gemini" if narrative else "template_fallback",
+                "narrative_source": "gemini" if narrative else "template_fallback", "template_summary": template_summary,
             },
         )

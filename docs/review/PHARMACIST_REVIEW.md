@@ -135,12 +135,13 @@ names only some classes.
 ## Versions this package describes
 | Source file | SHA-256 (first 16) |
 |---|---|
-| `app/services/clinical_rules.py` | `11a823f1ba3ebc60` |
+| `app/services/clinical_rules.py` | `4701ad1394d7dc64` |
 | `app/services/medication_checks.py` | `5f52bcaee2b20dc6` |
 | `app/services/ddi.py` | `d68698b5cd684900` |
 | `app/services/dose_check.py` | `7fb7d092b332f465` |
 | `app/services/openfda.py` | `ded7aed8fc17ab71` |
 | `app/services/medication_files.py` | `534fa2b7da96b8fa` |
+| `app/agents/medication.py` | `5f82817ee50c4f94` |
 
 ## Sign-off (to be completed by the pharmacist, not by software)
 Name: ______  Registration no.: ______  Date: ______  Signature: ______

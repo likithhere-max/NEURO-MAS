@@ -25,3 +25,8 @@ def emit(event: str, detail: dict | None = None) -> None:
     safe = {k: str(v) for k, v in (detail or {}).items() if k in ("agent", "status", "duration_ms")}
     with contextlib.suppress(Exception):   # progress must never break a workflow
         cb({"event": event, **safe})
+
+
+def stage(name: str, status: str) -> None:
+    """A step of the run that is not an agent (reading, rule checks, AI review, explanation). Same rule: names only."""
+    emit("stage", {"agent": name, "status": status})

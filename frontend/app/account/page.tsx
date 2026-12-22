@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api, clearSession, loadSession } from "@/lib/api";
+import { api, clearSession, loadSession, signOutEverywhereHere } from "@/lib/api";
 import { friendlyMessage } from "@/lib/errors";
 import { PageHeader } from "@/components/ui";
 import NewPasswordFields, { inputClass } from "@/components/NewPasswordFields";
@@ -20,8 +20,8 @@ export default function AccountPage() {
     if (!loadSession().token) router.push("/login");
   }, [router]);
 
-  function signOut() {
-    clearSession();
+  async function signOut() {
+    await signOutEverywhereHere();
     router.push("/login");
   }
 

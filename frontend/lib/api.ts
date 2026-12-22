@@ -26,6 +26,12 @@ export function loadSession() {
   return { token: inMemoryToken, role: inMemoryRole };
 }
 
+/** Sign out: ask the server to end this sign-in (best effort), then always forget the token in this browser. */
+export async function signOutEverywhereHere() {
+  try { if (loadSession().token) await api.logout(); } catch { /* the browser session is cleared regardless */ }
+  clearSession();
+}
+
 export function clearSession() {
   inMemoryToken = null;
   inMemoryRole = null;
@@ -101,8 +107,10 @@ export const api = {
   getClusters: () => request("/cohort/clusters"),
   streamSymptomAssessment: (patientId: string, payload: any, onStep: (step: any) => void) =>
     streamRequest(`/workflows/symptom-assessment/${patientId}/stream`, payload, onStep),
-  register: (email: string, password: string, full_name: string, role: string, invite_code?: string) =>
-    request("/auth/signup", { method: "POST", body: JSON.stringify({ email, password, full_name, role, ...(invite_code ? { invite_code } : {}) }) }),
+  register: (email: string, password: string, full_name: string, role: string, invite_code?: string, fictional_data_confirmed?: boolean) =>
+    request("/auth/signup", { method: "POST", body: JSON.stringify({ email, password, full_name, role, ...(invite_code ? { invite_code } : {}), ...(fictional_data_confirmed ? { fictional_data_confirmed } : {}) }) }),
+  // Ends this sign-in on the server too. Callers clear the browser session whatever the answer is.
+  logout: () => request("/auth/logout", { method: "POST" }),
   forgotPassword: (email: string) => request("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
   changePassword: (current_password: string, new_password: string) =>
     request("/auth/change-password", { method: "POST", body: JSON.stringify({ current_password, new_password }) }),
@@ -179,8 +187,8 @@ export const api = {
   addAllergy: (id: string, substance: string) =>
     request(`/patients/${id}/allergies`, { method: "POST", body: JSON.stringify({ substance }) }),
   getAiConsent: (id: string) => request(`/patients/${id}/ai-consent`),
-  setAiConsent: (id: string, granted: boolean) =>
-    request(`/patients/${id}/ai-consent`, { method: "PUT", body: JSON.stringify({ granted }) }),
+  setAiConsent: (id: string, choice: { granted: boolean; text_version?: string; patient_agreed_in_person?: boolean }) =>
+    request(`/patients/${id}/ai-consent`, { method: "PUT", body: JSON.stringify(choice) }),
   exportRecord: (id: string) => request(`/patients/${id}/export`),
   agentsStatus: () => request("/agents/status"),
   addCondition: (patientId: string, payload: any) =>

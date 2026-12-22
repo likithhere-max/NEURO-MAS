@@ -63,5 +63,22 @@ class AgentResult(BaseModel):
     hypothesis_evidence: list["HypothesisEvidence"] = Field(default_factory=list)
     agent_version: Optional[str] = None
     duration_ms: Optional[float] = None
+    # What `confidence` measures for this agent (2026-12-22 audit D). None of them is a probability of being correct.
+    confidence_kind: Optional[str] = None
 
     model_config = {"use_enum_values": True}
+
+
+# The meaning of AgentResult.confidence per agent, set by the orchestrator when an agent leaves it empty.
+CONFIDENCE_KIND: dict[str, str] = {
+    "data_intake_agent": "share_of_supplied_values_that_passed_validation",
+    "emergency_escalation_agent": "rule_fired_1_or_0",
+    "neuro_diagnostic_agent": "legacy_scaled_similarity_not_a_probability",
+    "signal_analysis_agent": "share_of_metrics_with_a_baseline",
+    "longitudinal_agent": "share_of_metrics_that_could_be_evaluated",
+    "medication_safety_agent": "share_of_medications_covered_by_the_rule_table",
+    "knowledge_agent": "share_of_candidates_with_a_knowledge_base_entry",
+    "risk_stratification_agent": "share_of_risk_inputs_available",
+    "personalization_agent": "not_measured",
+    "patient_copilot_agent": "generation_succeeded_1_or_0",
+}

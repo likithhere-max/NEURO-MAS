@@ -207,17 +207,20 @@ async def test_D09_prior_diagnosis_boost_is_not_counted_as_symptom_evidence(monk
               "source_urls": [], "retrieval_score": 0.40, "retrieval_method": "semantic_embedding"}]
     async def fake_match(terms, known, top_k=5):
         return kr._apply_confidence([dict(c) for c in cands], known)
-    monkeypatch.setattr(dg.knowledge_retriever, "match_symptoms", fake_match)
+    monkeypatch.setattr(dg.knowledge_retriever, "match_symptom_profile", _as_profile(fake_match))
     obs = [{"modality": "symptom", "name": "tremor", "free_text": ""}, {"modality": "symptom", "name": "slow", "free_text": ""}]
     known = PatientState(patient_id="p"); known.disease_state.conditions = ["Parkinson's disease"]
     r_known = await NeuroDiagnosticAgent().execute(_task({"observations": obs}), known)
     r_new = await NeuroDiagnosticAgent().execute(_task({"observations": obs}), PatientState(patient_id="p"))
-    # the displayed confidence may include the history prior (+0.15, capped) ...
-    assert r_known.confidence == pytest.approx(0.45) and r_new.confidence == pytest.approx(0.30)
+    # 2026-12-22 audit F6: the record prior (+0.15) no longer changes ANY score or the order: a recorded diagnosis is not
+    # evidence from today's symptoms. Both runs therefore show the same value; the record is reported as a flag.
+    assert r_known.confidence == pytest.approx(0.30) and r_new.confidence == pytest.approx(0.30)
+    assert r_known.raw_payload["candidate_conditions"][0]["in_patient_record"] is True
+    assert r_new.raw_payload["candidate_conditions"][0]["in_patient_record"] is False
     # ... but the typed EVIDENCE strength (what the consensus uses) must be the retrieval evidence only: 0.40*0.75 = 0.30
     assert r_known.hypothesis_evidence[0].strength == pytest.approx(0.30)
     assert r_new.hypothesis_evidence[0].strength == pytest.approx(0.30)
-    assert "history_prior" in r_known.hypothesis_evidence[0].provenance or r_known.hypothesis_evidence[0].note
+    assert "already in the patient record" in r_known.hypothesis_evidence[0].provenance
 
 
 # ---------------------------------------------------------------------------------------------------- P3-D10
@@ -248,7 +251,9 @@ async def test_D11_personalization_confidence_is_declared_a_placeholder(monkeypa
     monkeypatch.setattr("app.agents.personalization._explain_personalization_with_gemini", none)
     r = await PersonalizationAgent().execute(AgentTask(workflow_id="w", patient_id="p", agent_name="personalization_agent", reason="t"),
                                              PatientState(patient_id="p"))
-    assert "confidence_is_a_fixed_placeholder_not_a_measure" in r.warnings
+    # 2026-12-22 audit: the placeholder 0.7 itself is gone; the value is declared not measured and is 0.0.
+    assert "confidence_not_measured" in r.warnings
+    assert r.confidence == 0.0 and r.confidence_kind == "not_measured"
 
 
 # ---------------------------------------------------------------------------------------------------- P3-D12
@@ -295,3 +300,12 @@ async def test_D12_unknown_data_quality_is_not_assumed_adequate(monkeypatch):
     acts = [a for a in r.proposed_actions if a.action_type != "emergency_escalation"]
     assert acts and all(a.requires_human_approval is True for a in acts)
     assert any("data quality" in str(a.safety_reasons).lower() for a in acts)
+
+
+def _as_profile(fake):
+    """The diagnostic agent now asks the retriever for candidates plus the rejected ones (2026-12-22 audit); wrap a
+    fake that returns a plain candidate list."""
+    async def profile(terms, known, top_k=5):
+        cands = await fake(terms, known, top_k)
+        return {"candidates": cands, "unsupported_candidates": [], "no_match": not cands, "query_used": " ".join(terms)}
+    return profile

@@ -1,0 +1,133 @@
+{
+  "_meta": {
+    "purpose": "PROPOSED knowledge-base changes from the 2026-12-22 research audit. NOT part of the live knowledge base: loaded only when KB_INCLUDE_PROPOSALS=true (default false; off in production). Structured summaries in our own words, no copied text.",
+    "review_status": "PENDING_CLINICIAN_REVIEW",
+    "proposed_on": "2026-12-22",
+    "to_go_live": [
+      "clinician review and sign-off of every entry and amendment below",
+      "verify ICD-10/ICD-11 and Orphanet codes against the official sources (left PENDING_VERIFICATION)",
+      "merge into data/diseases_curated.json, then re-embed knowledge_chunks in a reviewed, approved production change"
+    ]
+  },
+  "new_entries": [
+    {
+      "disease_id": "NEURO-RE-017",
+      "preferred_name": "Rasmussen's encephalitis",
+      "synonyms": [
+        "Rasmussen syndrome",
+        "Rasmussen subacute encephalitis",
+        "Chronic focal encephalitis"
+      ],
+      "parent_category": "Seizure disorders",
+      "sub_category": "Immune-mediated focal epilepsy",
+      "definition": "A rare, progressive, chronic inflammatory disease that usually affects one cerebral hemisphere, causing drug-resistant focal seizures, progressive weakness of the opposite side of the body and cognitive decline.",
+      "symptoms": [
+        "Focal motor seizures, usually affecting one side of the body",
+        "Epilepsia partialis continua (continuous or repeated jerking of one body part, such as one hand or one side of the face)",
+        "Progressive weakness of one side of the body (hemiparesis)",
+        "Speech or language difficulty when the dominant hemisphere is affected",
+        "Cognitive decline"
+      ],
+      "age_of_onset": "Mostly childhood (median around 6 years); adolescent and adult onset is less common",
+      "epidemiology": "Very rare; one published estimate of new cases is about 2.4 per 10 million people aged 18 or younger per year (verify before citing)",
+      "natural_history": "Typically described in three stages: prodromal (infrequent seizures, mild weakness), acute (frequent focal seizures, progressive one-sided weakness, cognitive decline) and residual (stable deficits with continuing seizures)",
+      "icd10_codes": [
+        "PENDING_VERIFICATION"
+      ],
+      "icd11_codes": [
+        "PENDING_VERIFICATION"
+      ],
+      "orpha_code": "PENDING_VERIFICATION",
+      "orpha_code_note": "Sources disagree (NCBI MedGen lists ORPHA:1929; another secondary source lists ORPHA:511). Must be checked against Orphanet before use.",
+      "diagnostic_methods": [
+        "Clinical history of focal seizures and one-sided deficits",
+        "EEG (one-hemisphere slowing with or without epileptiform activity)",
+        "Serial MRI brain (progressive one-hemisphere atrophy, signal change)",
+        "Published consensus diagnostic criteria (Bien et al. 2005); brain biopsy in selected cases"
+      ],
+      "differential_diagnoses": [
+        "Focal cortical dysplasia",
+        "Stroke",
+        "Brain tumour",
+        "Sturge-Weber syndrome",
+        "Other autoimmune or infectious encephalitis",
+        "Mitochondrial disease"
+      ],
+      "red_flags": [
+        "Focal seizure that does not stop, or seizures without recovery in between",
+        "New or progressive weakness of one side of the body",
+        "New speech or language difficulty"
+      ],
+      "emergency_criteria": "Prolonged or continuous seizures and new one-sided weakness need urgent medical assessment; NEURO-MAS escalates on red-flag wording and never makes a treatment decision.",
+      "monitoring": [
+        "Seizure diary",
+        "One-sided strength and function",
+        "Speech and cognition",
+        "Medication adherence"
+      ],
+      "treatment_status": "SPECIALIST_REQUIRED - options described in the literature include anti-seizure medication, immunotherapy and epilepsy surgery (hemispherectomy/hemispherotomy); choice belongs to a specialist team. NEURO-MAS does not recommend treatments or doses.",
+      "contraindications": "Treatment-specific; for a specialist team",
+      "prognosis": "Variable; most people are left with some lasting one-sided weakness, cognitive or speech difficulty",
+      "complications": [
+        "Drug-resistant epilepsy",
+        "Permanent one-sided weakness",
+        "Cognitive and language impairment"
+      ],
+      "source_urls": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC4005780",
+        "https://rarediseases.org/rare-diseases/rasmussen-encephalitis/",
+        "https://www.ncbi.nlm.nih.gov/medgen/418934",
+        "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11596482/"
+      ],
+      "source_notes": "Varadkar et al., Lancet Neurology 2014 (PMC4005780): stages, criteria, about half with epilepsia partialis continua, median onset 6 years. NORD (updated 2023): definition, affected populations, incidence estimate. MedGen/Orphanet: definition. Medicina 2024 review (PMC11596482).",
+      "review_status": "PENDING_CLINICIAN_REVIEW",
+      "last_verified": "2026-12-22"
+    }
+  ],
+  "amendments": [
+    {
+      "disease_id": "NEURO-EPI-001",
+      "add_symptoms": [
+        "Focal motor seizures (jerking or twitching of one part of the body, such as one hand)",
+        "Repetitive movements during a seizure, such as blinking, twitching or mouth movements"
+      ],
+      "reason": "Audit 2026-12-22: the entry listed focal seizures only in clinical terms ('Focal aware/impaired-awareness seizures'), so a patient's own description ('my right hand keeps jerking') shared no word with it.",
+      "source_urls": [
+        "https://www.ninds.nih.gov/health-information/disorders/epilepsy"
+      ],
+      "source_notes": "NINDS epilepsy page: focal seizures may involve movements of one part of the body (e.g. one hand) and automatisms such as blinking, twitching or mouth movements.",
+      "review_status": "PENDING_CLINICIAN_REVIEW"
+    },
+    {
+      "disease_id": "NEURO-MG-009",
+      "add_symptoms": [
+        "Drooping of one or both eyelids",
+        "Blurred or double vision",
+        "Difficulty swallowing",
+        "Impaired or slurred speech",
+        "Weakness of the arms, hands, fingers, legs or neck",
+        "Shortness of breath"
+      ],
+      "reason": "Evaluation 2026-12-22: the entry listed symptoms in clinical terms only (ptosis, diplopia, dysarthria/dysphagia); lay descriptions matched 1 of 5 fictional cases. NOTE: added AFTER seeing the evaluation, so its measured effect on that set is in-sample.",
+      "source_urls": [
+        "https://www.ninds.nih.gov/health-information/disorders/myasthenia-gravis"
+      ],
+      "source_notes": "NINDS myasthenia gravis page: drooping eyelids, blurred or double vision, impaired speech, difficulty swallowing, weakness of arms, hands, fingers, legs and neck, shortness of breath.",
+      "review_status": "PENDING_CLINICIAN_REVIEW"
+    },
+    {
+      "disease_id": "NEURO-HD-008",
+      "add_symptoms": [
+        "Clumsiness and balance problems",
+        "Mood swings and irritability",
+        "Trouble focusing, organising tasks or making decisions"
+      ],
+      "reason": "Evaluation 2026-12-22: lay descriptions shared few words with the entry. NOTE: added AFTER seeing the evaluation (in-sample).",
+      "source_urls": [
+        "https://www.ninds.nih.gov/health-information/disorders/huntingtons-disease"
+      ],
+      "source_notes": "NINDS Huntington's disease page: early symptoms include mild clumsiness and balance problems, mood swings and irritability, trouble focusing, organising tasks and making decisions.",
+      "review_status": "PENDING_CLINICIAN_REVIEW"
+    }
+  ]
+}

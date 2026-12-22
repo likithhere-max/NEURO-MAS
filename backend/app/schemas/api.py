@@ -52,6 +52,7 @@ class UserCreate(BaseModel):
     full_name: str = Field(default="", max_length=200)
     role: str = "patient"  # clinician | patient | caregiver
     invite_code: Optional[str] = Field(default=None, max_length=128)  # required for clinician signup in production
+    fictional_data_confirmed: bool = False  # required when PROTOTYPE_FICTIONAL_DATA_ONLY=true. Not consent to anything.
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -76,6 +77,17 @@ class SymptomIn(BaseModel):
     severity: Optional[str] = Field(default=None, max_length=50)
     onset: Optional[str] = Field(default=None, max_length=100)
     free_text: Optional[str] = Field(default=None, max_length=5000)
+    # 2026-12-22 audit F1/F2: what used to be dropped between extraction and the agents. All optional, so existing
+    # clients and stored rows stay valid. `status` defaults to present for callers that send structured symptoms.
+    laterality: Optional[str] = Field(default=None, max_length=20)      # left|right|bilateral|one_side|mixed
+    location: Optional[str] = Field(default=None, max_length=200)
+    frequency: Optional[str] = Field(default=None, max_length=200)
+    progression: Optional[str] = Field(default=None, max_length=50)     # worsening|improving|stable|...
+    status: Optional[str] = Field(default=None, max_length=20)          # present|denied|past|hypothetical|uncertain
+    evidence: Optional[str] = Field(default=None, max_length=1000)      # the patient's own words this was read from
+    evidence_in_text: Optional[bool] = None                             # evidence verified as a substring of the text
+    origin: Optional[str] = Field(default=None, max_length=40)          # reported|inferred
+    source: Optional[str] = Field(default=None, max_length=40)          # extraction|built_in_reader|gap_recognition|api
 class MedicationLogIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     taken: bool = True

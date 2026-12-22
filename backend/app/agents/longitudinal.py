@@ -27,6 +27,7 @@ from pydantic import BaseModel
 
 from app.agents.base import BaseNeuroAgent
 from app.services import synthetic_research
+from app.core.config import get_settings
 from app.ai.gemini_service import GeminiServiceError, generate_structured
 from app.core.metric_semantics import classify_change
 from app.schemas.agent import AgentFinding, AgentResult, AgentStatus, AgentTask
@@ -101,6 +102,8 @@ async def _explain_trends_with_gemini(trend_summaries: list[dict]) -> str | None
         "-- never invent a metric, a value, a classification, or a z-score not "
         "given to you. Do not make or imply a diagnosis. Output only the summary text."
     )
+    if not get_settings().agent_ai_summaries_enabled:      # the final explanation covers all agents in one call
+        return None
     try:
         result = await asyncio.to_thread(
             generate_structured,
@@ -214,12 +217,13 @@ class LongitudinalAgent(BaseNeuroAgent):
         # Not a probability: share of tracked metrics that could be evaluated (coverage).
         evaluable = sum(1 for t in trends if (t.baseline_value is not None and t.current_value is not None) or t.is_personal_anomaly or t.anomaly_method == 'z_score')
         confidence = round(evaluable / len(trends), 2) if findings else 0.0
+        names = lambda xs: ", ".join(xs) or "none"       # the screens replace metric keys with display names
         template_summary = (
             f"Compared {len(trends)} tracked metric(s) to patient baseline. "
-            f"Deteriorating: {deteriorating or 'none'}. Improving: {improving or 'none'}. "
-            f"Stable: {stable or 'none'}."
-            + (f" Changed but not classifiable (unregistered metric polarity or zero baseline; clinician review needed): {unclassified}." if unclassified else "")
-            + (f" Personal statistical anomalies detected in: {personal_anomalies}." if personal_anomalies else "")
+            f"Deteriorating: {names(deteriorating)}. Improving: {names(improving)}. "
+            f"Stable: {names(stable)}."
+            + (f" Changed but not classifiable (unregistered metric polarity or zero baseline; clinician review needed): {names(unclassified)}." if unclassified else "")
+            + (f" Personal statistical anomalies detected in: {names(personal_anomalies)}." if personal_anomalies else "")
         )
 
         warnings = ["confidence_is_metric_coverage_not_probability"]
@@ -257,6 +261,6 @@ class LongitudinalAgent(BaseNeuroAgent):
                 "personal_anomalies": personal_anomalies,
                 "insufficient_history_metrics": insufficient,
                 "anomaly_reports": {t.metric: t.anomaly_report for t in trends if t.anomaly_report},
-                "narrative_source": narrative_source,
+                "narrative_source": narrative_source, "template_summary": template_summary,
             },
         )

@@ -10,6 +10,7 @@ one place.
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from typing import TypeVar
 
@@ -59,6 +60,15 @@ def _get_client() -> genai.Client:
     return _client
 
 
+def _recheck_before_retry(retry_state) -> None:
+    """A retry is another external request: consent is read again before it (the first attempt was authorised by the
+    caller a moment earlier). A withdrawal during the back-off stops the retry."""
+    if retry_state.attempt_number > 1:
+        d = privacy.decide("retry")
+        if not d.allowed:
+            raise ExternalProcessingBlockedError(f"external processing blocked before a retry: {d.reason}")
+
+
 class GeminiServiceError(Exception):
     """Raised when Gemini fails after all retries. Callers must decide their
     own fallback behavior -- this module never silently returns fabricated
@@ -74,6 +84,7 @@ class ExternalProcessingBlockedError(GeminiServiceError):
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=1, max=8),
     retry=retry_if_exception(is_transient_error),
+    before=_recheck_before_retry,
     reraise=True,
 )
 def _call_gemini(model: str, contents: str, config: dict):
@@ -113,6 +124,8 @@ def generate_structured(
     started = time.monotonic()
     try:
         response = _call_gemini(chosen_model, prompt, config)
+    except ExternalProcessingBlockedError:
+        raise
     except Exception as exc:
         elapsed_ms = round((time.monotonic() - started) * 1000)
         logger.error(
@@ -141,6 +154,7 @@ def generate_structured(
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=1, max=8),
     retry=retry_if_exception(is_transient_error),
+    before=_recheck_before_retry,
     reraise=True,
 )
 def _call_embed(model: str, content: str, dimensions: int):
@@ -176,6 +190,8 @@ def embed_text(text: str, *, task_hint: str | None = None) -> list[float]:
     started = time.monotonic()
     try:
         result = _call_embed(settings.gemini_embedding_model, content, settings.gemini_embedding_dimensions)
+    except ExternalProcessingBlockedError:
+        raise
     except Exception as exc:
         elapsed_ms = round((time.monotonic() - started) * 1000)
         logger.error(
@@ -191,3 +207,114 @@ def embed_text(text: str, *, task_hint: str | None = None) -> list[float]:
         settings.gemini_embedding_model, elapsed_ms, len(vector),
     )
     return vector
+
+class RedactionFailedError(GeminiServiceError):
+    """Authorisation or redaction raised: nothing was sent. Callers that need a redacted call fail closed on it."""
+
+
+class CallCancelledError(GeminiServiceError):
+    """The caller stopped waiting before this request was sent: nothing was sent."""
+
+
+def generate_json_with_meta(
+    prompt: str,
+    response_model: type[BaseModel],
+    *,
+    model: str | None = None,
+    system_instruction: str | None = None,
+    require_redaction: bool = True,
+    require_consent: bool = True,
+    temperature: float | None = 0.0,
+    timeout_s: float | None = None,
+    cancel_event: "threading.Event | None" = None,
+    transient_retries: int = 0,
+) -> tuple[str, dict]:
+    """ONE request unless `transient_retries` allows more, for callers that run under their own deadline (AI output verifier, gap model pass).
+
+    Returns the model's RAW JSON text (the caller validates it strictly) and metadata (model, model_version, token usage,
+    elapsed_ms). Order inside the worker thread, all immediately before sending:
+      1. cancellation check (the caller may already have given up: then nothing is sent);
+      2. privacy authorisation with `require_consent` -> the patient's consent is RE-READ from the record when the scope
+         has a consent probe, so a revocation during the run stops the request;
+      3. redaction (refused unless the policy redacts, when `require_redaction`);
+      4. cancellation check again, then the single HTTP request with a per-request timeout of `timeout_s`.
+    `transient_retries` (22 Dec 2026: production logs show quick 503 answers): a further request only after a transient
+    error, only while at least half of `timeout_s` is left, never after cancellation, and only after the permission has been
+    read again. So no request can start after the caller's deadline.
+    Never logs prompt or response content."""
+    settings = get_settings()
+    chosen_model = model or settings.gemini_default_model
+    if cancel_event is not None and cancel_event.is_set():
+        raise CallCancelledError("caller stopped waiting before the request")
+    try:
+        decision, (prompt, system_instruction) = privacy.authorize_external_call(
+            "generate", [prompt, system_instruction], model=chosen_model, require_consent=require_consent)
+    except Exception as exc:  # redaction/authorisation crashed: nothing may be sent
+        logger.error("gemini_authorization_failed error=%s", type(exc).__name__)
+        raise RedactionFailedError(f"authorisation or redaction failed: {type(exc).__name__}") from exc
+    if not decision.allowed:
+        raise ExternalProcessingBlockedError(f"external processing blocked: {decision.reason}")
+    if require_redaction and not decision.redact:
+        raise ExternalProcessingBlockedError(f"external processing blocked: redaction required, policy mode is {decision.mode}")
+
+    config: dict = {"response_mime_type": "application/json", "response_schema": response_model}
+    if system_instruction:
+        config["system_instruction"] = system_instruction
+    if temperature is not None:
+        config["temperature"] = temperature
+    if timeout_s:
+        config["http_options"] = types.HttpOptions(timeout=max(1000, int(timeout_s * 1000)))
+    if cancel_event is not None and cancel_event.is_set():
+        raise CallCancelledError("caller stopped waiting before the request")
+    started, attempts = time.monotonic(), 0
+    try:
+        while True:
+            attempts += 1
+            try:
+                response = _call_gemini_once(chosen_model, prompt, config)
+                break
+            except Exception as exc:
+                used = time.monotonic() - started
+                if attempts > transient_retries or not is_transient_error(exc) or (timeout_s and used > timeout_s / 2):
+                    raise
+                time.sleep(0.4)
+                if cancel_event is not None and cancel_event.is_set():
+                    raise
+                again = privacy.decide("retry", require_consent=require_consent)
+                if not again.allowed:
+                    raise ExternalProcessingBlockedError(f"external processing blocked before a retry: {again.reason}") from exc
+                if timeout_s:
+                    left = timeout_s - (time.monotonic() - started)
+                    config["http_options"] = types.HttpOptions(timeout=max(1000, int(left * 1000)))
+    except ExternalProcessingBlockedError:
+        raise
+    except Exception as exc:
+        logger.error("gemini_call_failed model=%s elapsed_ms=%d error=%s", chosen_model,
+                     round((time.monotonic() - started) * 1000), type(exc).__name__)
+        raise GeminiServiceError(f"Gemini call failed: {type(exc).__name__}") from exc
+    elapsed_ms = round((time.monotonic() - started) * 1000)
+    usage = getattr(response, "usage_metadata", None)
+    meta = {
+        "model_name": chosen_model,
+        "model_version": getattr(response, "model_version", None),
+        "elapsed_ms": elapsed_ms,
+        "token_usage": None if usage is None else {
+            "prompt_tokens": getattr(usage, "prompt_token_count", None),
+            "output_tokens": getattr(usage, "candidates_token_count", None),
+            "total_tokens": getattr(usage, "total_token_count", None),
+        },
+        "redaction_mode": decision.mode,
+        "attempts": attempts,
+    }
+    logger.info("gemini_call_ok model=%s elapsed_ms=%d total_tokens=%s", chosen_model, elapsed_ms,
+                (meta["token_usage"] or {}).get("total_tokens", "?"))
+    text = getattr(response, "text", None)
+    if not text:
+        raise GeminiServiceError("Gemini returned no text")
+    return text, meta
+
+
+def _call_gemini_once(model: str, contents: str, config: dict):
+    """No retry decorator on purpose (see generate_json_with_meta)."""
+    client = _get_client()
+    return client.models.generate_content(model=model, contents=contents, config=config)

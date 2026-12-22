@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
 import { PageHeader } from "@/components/ui";
+import { AiStatusNote } from "@/components/AiStatusNote";
 
 const SUGGESTIONS = ["Why did the system consider this condition?", "What factors increased my risk?", "What should I do next?"];
 
@@ -27,6 +28,7 @@ export default function ChatPage() {
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="flex min-w-0 flex-col" style={{ minHeight: "60vh" }}>
       <PageHeader title="AI assistant" subtitle="Explains what has already been computed for this patient." />
+      <div className="mb-3"><AiStatusNote patientId={patientId} screen="chat" /></div>
       <div className="card mb-3 text-xs text-neuro-muted">
         This assistant explains your current assessment — it does not diagnose or prescribe. It only uses
         information already computed by NEURO-MAS&apos;s agents.
@@ -57,9 +59,10 @@ export default function ChatPage() {
               {m.citations?.length > 0 && (
                 <span className="block mt-2 pt-2 border-t border-neuro-border text-xs text-neuro-muted">
                   Background sources:{" "}
-                  {m.citations.map((c: any) => (
-                    <a key={c.source_url} href={c.source_url} target="_blank" rel="noreferrer" className="underline mr-2">{c.condition}</a>
-                  ))}
+                  {m.citations.map((c: any, k: number) => {
+                    const earlier = m.citations.slice(0, k).filter((x: any) => x.condition === c.condition).length;
+                    return <a key={c.source_url} href={c.source_url} target="_blank" rel="noreferrer" className="underline mr-2">{c.condition}{earlier ? ` (source ${earlier + 1})` : ""}</a>;
+                  })}
                 </span>
               )}
             </div>

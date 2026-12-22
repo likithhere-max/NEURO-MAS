@@ -12,9 +12,11 @@ from __future__ import annotations
 
 from supabase import Client
 
+from app.core import consent
 from app.core.metric_semantics import classify_change
 from app.ml.longitudinal import analyze_series
 from app.orchestrator.orchestrator import WorkflowState
+from app.services import safe_presentation
 from app.schemas.patient_state import (
     AdherenceState,
     BehavioralState,
@@ -142,7 +144,7 @@ def build_patient_state(client: Client, patient: dict) -> PatientState:
         # unless that column is added back -- flagged here rather than guessed.
         clinician_constraints=ClinicianConstraints(restricted_actions=[]),
     )
-    state.external_ai_consent = bool(patient.get("external_ai_consent", False))
+    state.external_ai_consent = consent.processing_allowed(patient)
     state.redaction_identifiers = [n for n in [patient.get("full_name")] if n]
     state.data_completeness = state.compute_completeness()
     return state
@@ -158,6 +160,9 @@ def consensus_to_dict(c) -> dict | None:
         # honest labelling of what the numbers are (docs/phase2/CONSENSUS_DESIGN.md)
         "score_kind": c.score_kind, "calibrated": c.calibrated, "probability": c.probability,
         "ties": c.ties, "caveats": c.caveats, "non_voting_agents": c.non_voting_agents,
+        "disagreement_meaning": getattr(c, "disagreement_meaning", None),
+        "source_spread": getattr(c, "source_spread", None),
+        "independent_sources_for_leader": getattr(c, "independent_sources_for_leader", None),
     }
 
 
@@ -179,6 +184,7 @@ def build_persist_payload(state: WorkflowState) -> dict:
             "timed_out_agents": getattr(state, "timed_out_agents", []),
             "deadline_exceeded": getattr(state, "deadline_exceeded", False),
             "emergency_screen": getattr(state, "emergency_screen", {}),
+            "verification": getattr(state, "verification", {}),
         },
     }
     events = [
@@ -332,7 +338,8 @@ def build_case_context(client: Client, patient_id: str, patient: dict | None = N
         .execute()
         .data
     )
-    by_agent = {e["agent_name"]: e["result_json"] for e in events}
+    verification = (wf.get("result_json") or {}).get("verification")
+    by_agent = {e["agent_name"]: safe_presentation.withhold(e["result_json"], verification) for e in events}
 
     assessment_result = (
         client.table("symptom_assessments")
@@ -353,6 +360,9 @@ def build_case_context(client: Client, patient_id: str, patient: dict | None = N
 
     context.update({
         "has_assessment": True,
+        # model-written answers about this assessment only if its AI review completed (safe_presentation)
+        "model_text_allowed": safe_presentation.model_text_allowed(verification),
+        "ai_review_status": ((verification or {}).get("ai") or {}).get("status"),
         "workflow_id": wf["id"],
         "assessed_at": wf["started_at"],
         "trigger_reason": wf["trigger_reason"],
@@ -364,7 +374,12 @@ def build_case_context(client: Client, patient_id: str, patient: dict | None = N
         "diagnostic_candidates": [
             {
                 "name": c.get("preferred_name"),
-                "confidence": c.get("confidence"),
+                # Similarity score (closeness of wording between the reported symptoms and the knowledge-base entry,
+                # 0-1). Not a probability and not a confidence in a diagnosis. Older stored runs have only the legacy
+                # scaled value, which is reported under its own name rather than mislabelled.
+                "similarity_score": c.get("similarity"),
+                "legacy_scaled_score": None if c.get("similarity") is not None else c.get("confidence"),
+                "shared_reported_symptoms": c.get("matched_concepts") or c.get("matched_terms"),
                 "matched_terms": c.get("matched_terms"),
             }
             for c in diagnostic.get("candidate_conditions", [])[:5]
@@ -389,3 +404,13 @@ def build_case_context(client: Client, patient_id: str, patient: dict | None = N
         },
     })
     return context
+
+
+def consent_probe(client, patient_id: str):
+    """Re-reads the patient's consent flag from the record. Used immediately before any consent-requiring external
+    request, so a revocation made while an assessment is running stops later sends. Errors propagate (the privacy layer
+    treats an unreadable consent as no consent)."""
+    def probe() -> bool:
+        rows = client.table("patients").select(consent.CONSENT_COLUMNS).eq("id", patient_id).limit(1).execute().data or []
+        return bool(rows) and consent.processing_allowed(rows[0])
+    return probe
