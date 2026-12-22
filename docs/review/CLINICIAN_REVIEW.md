@@ -222,7 +222,7 @@ sentence says "until now" or "like this". Please check these negation rules as w
 | `app/agents/data_intake.py` | `21c19d41f23cfbef` |
 | `app/agents/risk.py` | `04f3f72afbd1be44` |
 | `app/agents/signal_analysis.py` | `390076667be1b01b` |
-| `app/agents/longitudinal.py` | `a8730696be914766` |
+| `app/agents/longitudinal.py` | `e54c6927f6988877` |
 | `app/agents/diagnostic.py` | `30ba87455026ba30` |
 | `app/agents/personalization.py` | `d77d1f8dddd42a73` |
 | `app/ml/monitoring.py` | `97abde04ec7bf408` |

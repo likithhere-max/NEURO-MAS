@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { visitTime } from "@/lib/visit";
 import { usePatient } from "@/components/PatientContext";
 import { PageHeader } from "@/components/ui";
 import { AiStatusNote } from "@/components/AiStatusNote";
@@ -94,7 +95,7 @@ export default function ChatPage() {
           <dl className="space-y-3">
             <div>
               <dt className="field-label">Latest assessment</dt>
-              <dd>{latestAssessment?.created_at ? new Date(latestAssessment.created_at).toLocaleString() : "Recorded"}</dd>
+              <dd>{latestAssessment ? visitTime(latestAssessment) || "Recorded" : "Recorded"}</dd>
             </div>
             <div>
               <dt className="field-label">Saved assessments</dt>

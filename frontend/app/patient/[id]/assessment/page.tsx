@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePatient } from "@/components/PatientContext";
 import { applyStage, applyStep } from "@/lib/progress";
 import AgentPipeline from "@/components/AgentPipeline";
 import AssessmentSummary from "@/components/AssessmentSummary";
 import { useDemo } from "@/lib/demo";
+import { loadSession } from "@/lib/api";
 import { PageHeader } from "@/components/ui";
 import { AiStatusNote } from "@/components/AiStatusNote";
 
@@ -35,6 +36,10 @@ export default function SymptomAssessmentPage() {
   const [freeText, setFreeText] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [quick, setQuick] = useState<Record<string, string>>({});
+  const [visitDate, setVisitDate] = useState("");
+  const [synthetic, setSynthetic] = useState(false);
+  const [clinician, setClinician] = useState(false);
+  useEffect(() => setClinician(loadSession().role === "clinician"), []);
   const [showStructured, setShowStructured] = useState(false);
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState<any[]>([]);
@@ -61,6 +66,7 @@ export default function SymptomAssessmentPage() {
       const res = await runAssessment({
         free_text: freeText.trim(),
         ...(Object.keys(quick_check).length ? { quick_check } : {}),
+        ...(clinician && visitDate ? { visit_date: visitDate, ...(synthetic ? { record_origin: "synthetic" } : {}) } : {}),
         onset_answer: answers.onset || undefined,
         worsening_answer: answers.worsening || undefined,
         severity_answer: answers.severity || undefined,
@@ -77,6 +83,7 @@ export default function SymptomAssessmentPage() {
       setFreeText("");
       setAnswers({});
       setQuick({});
+      setVisitDate("");
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -127,6 +134,18 @@ export default function SymptomAssessmentPage() {
         <button onClick={() => setShowStructured((v) => !v)} className="mt-3 block text-xs text-neuro-accent">
           {showStructured ? "Hide" : "Add"} optional details {showStructured ? "▲" : "▼"}
         </button>
+        {showStructured && clinician && (
+          <div className="mt-3 flex flex-wrap items-end gap-4">
+            <label className="text-xs text-neuro-muted">
+              <span className="mb-1 block">Date of an earlier visit (leave empty for today)</span>
+              <input type="date" className="input" value={visitDate} onChange={(e) => setVisitDate(e.target.value)} />
+            </label>
+            <label className="flex items-center gap-2 pb-2 text-sm">
+              <input type="checkbox" checked={synthetic} onChange={(e) => setSynthetic(e.target.checked)} />
+              Synthetic record (invented history)
+            </label>
+          </div>
+        )}
         {showStructured && (
           <div className="grid sm:grid-cols-2 gap-3 mt-3">
             {FOLLOW_UPS.map(([key, label]) => (

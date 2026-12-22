@@ -5,6 +5,7 @@ import json
 import logging
 import re
 import uuid
+from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.encoders import jsonable_encoder
@@ -22,6 +23,7 @@ from app.services import notification_service, safe_presentation
 from app.services.repository import (
     assessment_history,
     consent_probe,
+    local_day,
     previous_assessments,
     risk_of,
     build_patient_state,
@@ -161,10 +163,27 @@ def _can_read_patient(user: dict, patient_id: str) -> bool:
         return False
 
 
-def _previous(client, patient_id: str) -> list[dict]:
+def _check_visit(client, payload: SymptomAssessmentIn, user: dict) -> dict:
+    """Visit date and origin of an entry. Only a clinician may enter a past visit; never a future one. In this prototype every
+    past visit is invented history and has to say so."""
+    if payload.visit_date is None:
+        return {"record_origin": payload.record_origin} if payload.record_origin else {}
+    today = date.fromisoformat(local_day(datetime.now(timezone.utc).isoformat()))
+    if payload.visit_date > today or payload.visit_date.year < 2000:
+        raise HTTPException(422, "the visit date must not be in the future")
+    profile = client.table("profiles").select("role").eq("id", user["sub"]).execute().data
+    if not profile or profile[0]["role"] != "clinician":
+        raise HTTPException(403, "only a clinician can enter a visit date")
+    if payload.visit_date < today and get_settings().prototype_fictional_data_only and payload.record_origin != "synthetic":
+        raise HTTPException(422, "this prototype holds invented patients only: mark a past visit as a synthetic record")
+    return {"visit_date": payload.visit_date.isoformat(), "record_origin": payload.record_origin,
+            "past_visit": payload.visit_date < today}
+
+
+def _previous(client, patient_id: str, before: str | None = None) -> list[dict]:
     """Earlier reports for the Monitoring Agent. The new report is assessed even if they cannot be read (logged)."""
     try:
-        return previous_assessments(client, patient_id)
+        return previous_assessments(client, patient_id, before)
     except Exception as exc:  # noqa: BLE001
         logger.error("previous_assessments_failed error_class=%s", type(exc).__name__)
         return []
@@ -283,6 +302,8 @@ async def trigger_symptom_assessment(
     if not payload.free_text or not payload.free_text.strip():
         raise HTTPException(422, "free_text is required")
 
+    visit = await asyncio.to_thread(_check_visit, client, payload, user)
+
     if await asyncio.to_thread(_stored_complete_workflow, client, workflow_id):   # replay BEFORE another LLM extraction
         stored = await asyncio.to_thread(lambda: client.table("symptom_assessments").select("*").eq(
             "workflow_id", workflow_id).limit(1).execute().data)
@@ -341,7 +362,8 @@ async def trigger_symptom_assessment(
     patient_state = await asyncio.to_thread(build_patient_state, client, patient)
     quick_check = payload.quick_check.model_dump(exclude_none=True) if payload.quick_check else {}
     input_payload = {
-        "previous_assessments": await asyncio.to_thread(_previous, client, patient_id),
+        "previous_assessments": await asyncio.to_thread(_previous, client, patient_id, visit.get("visit_date")),
+        **visit,
         "quick_check": quick_check,
         "symptoms": [s.model_dump() for s in symptom_ins],
         "medication_logs": [],
@@ -383,7 +405,8 @@ async def trigger_symptom_assessment(
         "patient_id": patient_id,
         "workflow_id": workflow_state.workflow_id,
         "free_text": payload.free_text,
-        "extracted_json": {**extracted.model_dump(), **({"quick_check": quick_check} if quick_check else {})},
+        "extracted_json": {**extracted.model_dump(), **({"quick_check": quick_check} if quick_check else {}),
+                           **{k: v for k, v in visit.items() if k != "past_visit" and v}},
     }
     try:
         assessment_result = await asyncio.to_thread(lambda: writer.table("symptom_assessments").insert(assessment_row).execute())

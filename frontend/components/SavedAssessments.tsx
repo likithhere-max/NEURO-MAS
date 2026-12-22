@@ -4,6 +4,7 @@
 import Link from "next/link";
 import RiskBadge from "@/components/RiskBadge";
 import { riskOf } from "@/lib/risk";
+import { visitTime } from "@/lib/visit";
 
 /** Only what was typed in that report. */
 export const reportedText = (a: any): string => String(a?.reported_text ?? a?.free_text ?? "").trim();
@@ -21,7 +22,7 @@ export default function SavedAssessments({ patientId, assessments, limit }: { pa
           <li key={a.id ?? a.workflow_id ?? i} className="row" data-assessment={a.workflow_id}>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold">Assessment {number}</span>
-              <time className="text-xs text-neuro-muted" dateTime={a.created_at}>{new Date(a.created_at).toLocaleString()}</time>
+              <time className="text-xs text-neuro-muted" dateTime={a.visit_date ?? a.created_at}>{visitTime(a)}</time>
               {followUp && <span className="badge badge-info">follow-up</span>}
               <span className="ml-auto flex items-center gap-3">
                 <RiskBadge risk={riskOf(a)} size="sm" />

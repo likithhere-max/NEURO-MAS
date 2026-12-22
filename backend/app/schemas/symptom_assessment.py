@@ -12,6 +12,7 @@ itself is completely unmodified by this feature.
 """
 from __future__ import annotations
 
+from datetime import date
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
@@ -72,6 +73,9 @@ class SymptomAssessmentIn(BaseModel):
     # Only what is reported NOW. Earlier reports are separate records; the server reads them itself.
     free_text: str = Field(max_length=20_000)
     quick_check: Optional[QuickCheck] = None
+    # An earlier visit entered now, by a clinician. The time of saving is kept separately (created_at) and never changed.
+    visit_date: Optional[date] = None
+    record_origin: Optional[Literal["synthetic"]] = None      # invented history: stays with the record and is shown on it
     # Optional structured follow-up answers from the guided questions in the
     # UI (section 18 of the brief) -- merged into the extraction prompt as
     # additional, explicitly-labeled patient-provided context, never treated

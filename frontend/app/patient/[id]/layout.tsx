@@ -8,13 +8,14 @@ import { PatientProvider, usePatient } from "@/components/PatientContext";
 import TabNav from "@/components/TabNav";
 import RiskBadge from "@/components/RiskBadge";
 import { riskOf } from "@/lib/risk";
+import { isSynthetic } from "@/lib/visit";
 import { Avatar, ErrorState, Loading } from "@/components/ui";
 
 // These pages would read "no assessment yet" (or restart the case) if the history failed to load.
 const NEEDS_ASSESSMENT = ["", "assessment", "analysis", "risk", "evidence", "next-steps", "history"];
 
 function PatientFrame({ patientId, children }: { patientId: string; children: React.ReactNode }) {
-  const { patient, latestWorkflow, patientError, assessmentError, refreshAll } = usePatient();
+  const { patient, assessments, latestWorkflow, patientError, assessmentError, refreshAll } = usePatient();
   const pathname = usePathname() ?? "";
   const page = pathname.split("/")[3] ?? "";
 
@@ -38,6 +39,7 @@ function PatientFrame({ patientId, children }: { patientId: string; children: Re
             <p className="text-lg font-semibold">{patient.full_name}</p>
             <p className="text-sm text-neuro-muted">
               {[patient.age != null ? `${patient.age} years` : null, patient.sex].filter(Boolean).join(" · ") || "Age and sex not recorded"}
+              {isSynthetic(assessments) && <span className="text-xs"> · Synthetic record</span>}
             </p>
             {patient.conditions?.length > 0 && (
               <p className="mt-1 flex flex-wrap gap-1">

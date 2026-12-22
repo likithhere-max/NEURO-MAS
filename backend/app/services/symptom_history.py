@@ -60,3 +60,127 @@ def summary(c: dict) -> str:
     part = lambda label, xs: f"{label}: {', '.join(xs[:8])}. " if xs else ""
     return ("Compared with the last saved report. " + part("Reported again", c["reported_again"]) + part("New in this report", c["new_in_this_report"])
             + part("In the last report but not mentioned now (this does not mean it is gone)", c["not_mentioned_now"])).strip()
+
+
+# ---------------------------------------------------------------------------------------------- the whole series of visits
+# Words that say how often / how strong / who helps, in order. The order is that of the words themselves; nothing is measured.
+_OFTEN = [(1, r"\b(?:once or twice (?:a|this|last|in the) month|rarely|hardly ever|once or twice|now and then|occasional(?:ly)?|from time to time|every now and again)\b"),
+          (2, r"\b(?:sometimes|at times|some days|(?:once|twice|a few times|two or three times|three times) (?:a|this|last|in the) week|on (?:two|three) days)\b"),
+          (3, r"\b(?:often|frequently|regularly|most weeks|several times (?:a|this|last|in the) week|(?:four|five) times (?:a|this) week|repeatedly|several times)\b"),
+          (4, r"\b(?:every day|daily|each day|most days|almost every day|nearly every day)\b"),
+          (5, r"\b(?:several times a day|many times a day|all day|constantly|all the time|every few hours|throughout the day)\b")]
+_STRONG = [(1, r"\b(?:mild(?:ly)?|slight(?:ly)?|a little|a bit|minor)\b"), (2, r"\b(?:moderate(?:ly)?|noticeabl[ey]|quite|clearly)\b"),
+           (3, r"\b(?:severe(?:ly)?|very (?:hard|difficult|bad)|serious(?:ly)?|badly)\b")]
+_WHO = r"(?:my |our |the )?(?:family|daughter|son|wife|husband|granddaughter|grandson|sister|brother|neighbou?r|children|relatives?)"
+_HELP = [(1, r"\b(?:on my own|by myself|without (?:any )?help|independent(?:ly)?|did not need (?:any )?help|no help)\b"),
+         (2, r"\b" + _WHO + r"\b[^.;!?]{0,40}\bremind\w*\b|\breminders?\b|\bremind\w* me\b"),
+         (3, r"\b" + _WHO + r"\b[^.;!?]{0,50}\b(?:help\w*|assist\w*|s[ai]ts? with me|stands? (?:beside|next to) me|checks?|goes with me|went with me|together with me)\b|\bwith (?:the )?help (?:of|from) " + _WHO + r"\b"),
+         (4, r"\b" + _WHO + r" (?:cooks|pays|shops|manages|handles|does)\b[^.;!?]{0,25}\bnow\b|\b" + _WHO + r"\b[^.;!?]{0,50}\b(?:now (?:does|do|pays|pay|manages?|handles?|cooks?|keeps?|gives?|prepares?|arranges?)|took over|has taken over|takes care of|(?:does|do) (?:it|this|most|all) (?:for me|of))\b|"
+             r"\b(?:rely|relying|depend\w*) (?:more |mostly |a lot |heavily |completely |entirely )?on\b")]
+HELP_LABEL = {1: "managed alone", 2: "reminders", 3: "help with a task", 4: "family does it or is relied on"}
+_FUNCTION = {
+    "cooking or familiar tasks": r"\b(?:recipe\w*|cook\w*|meals?|dish(?:es)?|stove|gas)\b", "money and bills": r"\b(?:bills?|money|bank\w*|payment\w*|cash|change at the shop|account)\b",
+    "appointments": r"\bappointments?\b", "shopping": r"\b(?:shop\w*|grocer\w*)\b", "medicine routine": r"\b(?:tablets?|pill box|medicines?)\b",
+    "phone or appliances": r"\b(?:phone|remote|washing machine|appliance\w*)\b", "finding the way": r"\b(?:lost my way|found my way|way home|got lost|wrong (?:street|turn|bus))\b"}
+_TROUBLE = re.compile(r"\b(?:forg[eo]t\w*|miss(?:ed|ing)?|mix\w* up|confus\w*|trouble|difficult\w*|hard|struggl\w*|could not|couldn't|cannot|can't|wrong|twice|left out|skipped|"
+                      r"lost|unsure|need\w* (?:help|reminders?)|remind\w*|help\w*|mistake\w*|slow\w*)\b", re.I)
+
+
+def _level(rules: list[tuple[int, str]], text: str) -> tuple[int, str] | None:
+    """The highest level the words state, with the words."""
+    for level, rx in sorted(rules, reverse=True):
+        if m := re.search(rx, text or "", re.I):
+            return level, m.group(0)
+    return None
+
+
+def said(text: str) -> dict:
+    """What fixed rules read in one description: course, how often, how strong, who helped, which activities had trouble."""
+    from app.services import clinical_text
+    current = " ".join(c.text for c in clinical_text.clauses(text or "") if c.status not in ("past", "hypothetical", "other"))
+    sentences = re.split(r"(?<=[.!?])\s+", text or "")
+    out = {"course": clinical_text.progression(current)}
+    # "I still eat, bathe and dress on my own" says nothing about reminders, bills or appointments
+    helped = " ".join(x for x in sentences if not re.search(r"\b(?:eat|bathe|wash|dress)\w*\b", x, re.I))
+    for key, rules in (("often", _OFTEN), ("strong", _STRONG), ("help", _HELP)):
+        found = _level(rules, current if key != "help" else helped)
+        out[key] = {"level": found[0], "words": found[1]} if found else None
+    out["activities"] = [k for k, rx in _FUNCTION.items() if any(re.search(rx, x, re.I) and _TROUBLE.search(x) for x in sentences)]
+    return out
+
+
+def series(now: dict, previous: list[dict]) -> dict | None:
+    """The whole history in order of the visits. `now` and each of `previous` (newest first): {"assessed_at", "symptoms", "said"}.
+    Patient-reported only: words are compared with words."""
+    visits = [*reversed(previous), now]
+    if len(visits) < 3:
+        return None
+    day = lambda v: str(v.get("assessed_at") or "")[:10]
+    names: dict[str, str] = {}
+    seen: dict[str, list[str]] = {}
+    for v in visits:
+        for n in _current(v.get("symptoms") or []):
+            for k in keys(n) if {m.symptom for m in symptom_language.analyse(n)} else {n.lower()}:
+                names.setdefault(k, n)
+                if day(v) not in seen.setdefault(k, []):
+                    seen[k].append(day(v))
+    label = lambda k: _LABELS.get(k, names[k])
+    recurring = sorted(({"symptom": label(k), "visits": len(d), "first": d[0], "last": d[-1]} for k, d in seen.items() if len(d) > 1),
+                       key=lambda x: -x["visits"])
+
+    def steps(key: str, text) -> list[dict]:
+        out: list[dict] = []
+        for v in visits:
+            s = (v.get("said") or {}).get(key)
+            if s and (not out or out[-1]["level"] != s["level"]):
+                out.append({"date": day(v), "level": s["level"], "words": text(s)})
+        return out
+    stable, run = [], []
+    for v in [*visits, None]:
+        if v and (v.get("said") or {}).get("course") == "stable":
+            run.append(day(v))
+        elif run:
+            stable.append({"from": run[0], "to": run[-1], "visits": len(run)})
+            run = []
+    activities: dict[str, dict] = {}
+    for v in visits:
+        for a in (v.get("said") or {}).get("activities") or []:
+            activities.setdefault(a, {"activity": a, "first": day(v), "visits": 0})
+            activities[a].update(visits=activities[a]["visits"] + 1, last=day(v))
+    worse = [day(v) for v in visits if (v.get("said") or {}).get("course") == "worsening"]
+    return {
+        "visits": len(visits), "from": day(visits[0]), "to": day(visits[-1]),
+        "recurring_symptoms": recurring[:12],
+        "first_reported": sorted(({"symptom": label(k), "date": d[0]} for k, d in seen.items() if d[0] != day(visits[0])), key=lambda x: x["date"])[:12],
+        "frequency": steps("often", lambda s: s["words"]), "severity": steps("strong", lambda s: s["words"]),
+        "assistance": steps("help", lambda s: HELP_LABEL[s["level"]]),
+        "functional_difficulties": sorted(activities.values(), key=lambda x: x["first"]),
+        "stable_periods": stable, "worsening_reported_on": worse,
+        "basis": "patient-reported words only; no measurement", "measured_trend": False,
+    }
+
+
+_LABELS = {"memory_complaint": "memory problems", "word_finding": "word-finding difficulty", "daily_task_difficulty": "difficulty with familiar tasks",
+           "getting_lost": "getting lost"}
+
+
+def _ends(steps: list[dict]) -> str:
+    return f"{steps[0]['words'].lower()} ({steps[0]['date']}) to {steps[-1]['words'].lower()} ({steps[-1]['date']})"
+
+
+def series_summary(s: dict) -> str:
+    out = [f"{s['visits']} visits from {s['from']} to {s['to']}, compared by what was reported."]
+    if s["recurring_symptoms"]:
+        out.append("Recurring: " + ", ".join(f"{x['symptom']} ({x['visits']} visits)" for x in s["recurring_symptoms"][:4]) + ".")
+    if s["first_reported"]:
+        out.append("First reported later: " + ", ".join(f"{x['symptom']} ({x['date']})" for x in s["first_reported"][:4]) + ".")
+    for key, name in (("frequency", "How often, in the patient's words"), ("severity", "How strong, in the patient's words"), ("assistance", "Family help")):
+        if len(s[key]) > 1:
+            out.append(f"{name}: from {_ends(s[key])}.")
+    if s["functional_difficulties"]:
+        out.append("Daily activities with difficulty: " + ", ".join(x["activity"] for x in s["functional_difficulties"][:6]) + ".")
+    if s["stable_periods"]:
+        out.append("Reported as unchanged: " + ", ".join(x["from"] if x["visits"] == 1 else f"{x['from']} to {x['to']}" for x in s["stable_periods"][:5]) + ".")
+    if s["worsening_reported_on"]:
+        out.append(f"The patient reported worsening on {len(s['worsening_reported_on'])} visits.")
+    return " ".join(out) + " This is what was reported, not a measured deterioration."

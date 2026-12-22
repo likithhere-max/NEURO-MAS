@@ -6,6 +6,8 @@ import Link from "next/link";
 import { usePatient } from "@/components/PatientContext";
 import { loadSession } from "@/lib/api";
 import RiskBadge from "@/components/RiskBadge";
+import ChangesOverTime from "@/components/ChangesOverTime";
+import { visitTime } from "@/lib/visit";
 import ReportSymptomsButton from "@/components/ReportSymptomsButton";
 import SavedAssessments from "@/components/SavedAssessments";
 import { RISK_MEANING, riskOf } from "@/lib/risk";
@@ -93,7 +95,7 @@ export default function PatientDashboard() {
         </div>
         <div className="card">
           <div className="text-xs text-neuro-muted mb-1">Last updated</div>
-          <div className="text-sm">{new Date(latestWorkflow.started_at).toLocaleString()}</div>
+          <div className="text-sm">{latestAssessment ? visitTime(latestAssessment) : new Date(latestWorkflow.started_at).toLocaleString()}</div>
           {latestAssessment?.workflow_id && (
             <Link href={`/patient/${patientId}/history/${latestAssessment.workflow_id}`} className="block text-xs text-neuro-accent mt-2">
               Open this assessment &rarr;
@@ -109,6 +111,8 @@ export default function PatientDashboard() {
         </div>
         <SavedAssessments patientId={patientId} assessments={assessments} limit={5} />
       </section>
+
+      <ChangesOverTime workflow={latestWorkflow} />
 
       <div className="card">
         <div className="flex items-center justify-between mb-3">

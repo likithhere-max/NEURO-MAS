@@ -10,13 +10,17 @@ DB-agnostic.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
 from supabase import Client
 
 from app.core import consent
+from app.core.config import get_settings
 from app.core.metric_semantics import classify_change
 from app.ml.longitudinal import analyze_series
 from app.orchestrator.orchestrator import WorkflowState
-from app.services import risk_classification, safe_presentation
+from app.services import risk_classification, safe_presentation, symptom_history
 from app.schemas.patient_state import (
     AdherenceState,
     BehavioralState,
@@ -186,6 +190,8 @@ def build_persist_payload(state: WorkflowState) -> dict:
             "emergency_screen": getattr(state, "emergency_screen", {}),
             "verification": getattr(state, "verification", {}),
             "risk": getattr(state, "risk", None) or None,
+            **({"visit_date": state.input_payload["visit_date"], "record_origin": state.input_payload.get("record_origin")}
+               if (state.input_payload or {}).get("visit_date") else {}),
         },
     }
     events = [
@@ -199,7 +205,14 @@ def build_persist_payload(state: WorkflowState) -> dict:
         for e in state.audit_events
     ]
     actions, alerts = [], []
-    for a in state.proposed_actions:
+    # A past visit entered now: its proposed steps stay in the agent results, but they are not opened as today's to-dos or
+    # alerts. A possible emergency is always recorded in full.
+    past_visit = bool((state.input_payload or {}).get("past_visit")) and not state.is_emergency
+    if past_visit:
+        audits.append({"workflow_id": state.workflow_id, "patient_id": state.patient_id, "event": "past_visit_no_new_tasks",
+                       "detail_json": {"visit_date": state.input_payload.get("visit_date"), "steps_kept_in_agent_results": len(state.proposed_actions)},
+                       "timestamp": state.completed_at or state.started_at})
+    for a in [] if past_visit else state.proposed_actions:
         actions.append({
             "id": a.action_id, "patient_id": a.patient_id, "workflow_id": a.workflow_id, "action_type": a.action_type,
             "reason": a.reason, "evidence_json": a.evidence, "risk_level": a.risk_level,
@@ -228,8 +241,6 @@ def persist_workflow(client: Client, state: WorkflowState) -> dict:
         says it is incomplete rather than a silently partial "completed" run, and a retry with the same workflow id
         (idempotency key) detects it and rewrites the children instead of duplicating them.
     """
-    from app.core.config import get_settings
-
     payload = build_persist_payload(state)
     wf_row = payload["workflow"]
 
@@ -291,7 +302,7 @@ def record_emergency_checkpoint(client: Client, state: WorkflowState) -> bool:
     return True
 
 
-def build_case_context(client: Client, patient_id: str, patient: dict | None = None) -> dict:
+def build_case_context(client: Client, patient_id: str, patient: dict | None = None, workflow_id: str | None = None) -> dict:
     """
     Compact, structured summary of a patient's most recent assessment --
     NOT a raw dump of workflow/agent-event rows. Built for two consumers:
@@ -320,14 +331,9 @@ def build_case_context(client: Client, patient_id: str, patient: dict | None = N
     conditions_rows = client.table("conditions").select("preferred_name").eq("patient_id", patient_id).execute().data
     context["patient"]["known_conditions"] = [c["preferred_name"] for c in conditions_rows]
 
-    wf_result = (
-        client.table("workflows")
-        .select("*")
-        .eq("patient_id", patient_id)
-        .order("started_at", desc=True)
-        .limit(1)
-        .execute()
-    )
+    q = client.table("workflows").select("*").eq("patient_id", patient_id)
+    # `workflow_id`: the newest VISIT when the caller knows it (an earlier visit can be entered later)
+    wf_result = (q.eq("id", workflow_id) if workflow_id else q.order("started_at", desc=True)).limit(1).execute()
     if not wf_result.data:
         return context
     wf = wf_result.data[0]
@@ -451,6 +457,7 @@ def assessment_history(client: Client, patient_id: str, limit: int | None = None
     """Every saved assessment as its own record, newest first, with its own time, text, symptoms, risk and check result."""
     q = client.table("symptom_assessments").select("*").eq("patient_id", patient_id).order("created_at", desc=True)
     rows = q.execute().data or []
+    rows.sort(key=visit_key, reverse=True)           # by the date of the visit; the time of saving decides within a day
     ids = [r["workflow_id"] for r in rows if r.get("workflow_id")]
     workflows = client.table("workflows").select("*").in_("id", ids).execute().data or [] if ids else []
     by_id = {w["id"]: w for w in workflows}
@@ -459,7 +466,8 @@ def assessment_history(client: Client, patient_id: str, limit: int | None = None
     for i, r in enumerate(rows):
         w = by_id.get(r.get("workflow_id")) or {}
         check = (w.get("result_json") or {}).get("verification") or {}
-        out.append({**r, "number": len(rows) - i, "follow_up": i < len(rows) - 1,
+        extra = r.get("extracted_json") or {}
+        out.append({**r, "number": len(rows) - i, "visit_date": extra.get("visit_date"), "record_origin": extra.get("record_origin"), "follow_up": i < len(rows) - 1,
                     "reported_text": reported_text(r, rows[i + 1:]),
                     "is_emergency": w.get("is_emergency"), "risk": risk.get(r.get("workflow_id")),
                     "verification_outcome": check.get("outcome") or "NOT_RUN",
@@ -467,10 +475,31 @@ def assessment_history(client: Client, patient_id: str, limit: int | None = None
     return out[:limit] if limit else out
 
 
-def previous_assessments(client: Client, patient_id: str, limit: int = 5) -> list[dict]:
-    """What the Monitoring Agent compares a new report with (symptom names and times only, no free text)."""
-    return [{"assessed_at": r.get("created_at"), "is_emergency": r.get("is_emergency"),
-             "category": (r.get("risk") or {}).get("category"),
-             "symptoms": [{k: s.get(k) for k in ("name", "status", "frequency", "progression", "severity")}
-                          for s in ((r.get("extracted_json") or {}).get("symptoms") or [])]}
-            for r in assessment_history(client, patient_id, limit)]
+def visit_key(row: dict) -> tuple[str, str]:
+    """(date of the visit, time of saving). Without a visit date, the visit is the day it was saved (display time zone)."""
+    saved = str(row.get("created_at") or "")
+    return str((row.get("extracted_json") or {}).get("visit_date") or local_day(saved)), saved
+
+
+def local_day(stamp: str) -> str:
+    try:
+        d = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone(ZoneInfo(get_settings().display_timezone)).date().isoformat()
+    except Exception:  # noqa: BLE001 - an unreadable stamp sorts by its own text
+        return stamp[:10]
+
+
+def previous_assessments(client: Client, patient_id: str, before: str | None = None, limit: int = 60) -> list[dict]:
+    """What the Monitoring Agent compares a new report with, newest first: only visits up to `before` (a visit date), so an
+    earlier visit entered late is not compared with later ones. The text itself is only read here, by fixed rules, and only
+    what they found is passed on."""
+    out = []
+    for r in assessment_history(client, patient_id):
+        day = visit_key(r)[0]
+        if before and day > before:
+            continue
+        out.append({"assessed_at": r.get("visit_date") or r.get("created_at"), "is_emergency": r.get("is_emergency"),
+                    "category": (r.get("risk") or {}).get("category"), "said": symptom_history.said(r["reported_text"]),
+                    "symptoms": [{k: s.get(k) for k in ("name", "status", "frequency", "progression", "severity")}
+                                 for s in ((r.get("extracted_json") or {}).get("symptoms") or [])]})
+    return out[:limit]

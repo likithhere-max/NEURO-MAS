@@ -187,7 +187,7 @@ _rule("walking_difficulty", _WALK,
       _w(r"slow\w*|drag\w*|tiny|small|short\w*|hard\w*|difficult\w*|trouble|problem\w*|struggl\w*|freez\w*|frozen|stuck|"
          r"glued|start\w*|changed|worse|effort\w*|laboured|labored|stiff\w*|strange\w*|funny|not (?:normal|proper\w*|right)|"
          r"cannot (?:walk|go)|ages|forever|disturb\w*|abnormal\w*|impair\w*|unstead\w*|instabilit\w*"), gap=5,
-      unless=r"\b(?:steps (?:involved|needed|required|for|to (?:make|cook|prepare)|in (?:the|a) (?:recipe|process))|(?:remember|follow|forget)\w* the steps|several steps)\b")
+      unless=r"\b(?:steps (?:involved|needed|required|for|to (?:make|cook|prepare)|in (?:the|a) (?:recipe|process))|(?:remember|follow|forget)\w* the steps|(?:several|all|some|order of|sequence of) (?:the )?steps)\b")
 _rule("walking_difficulty", _w(r"feet|foot|legs?"),
       _w(r"drag\w*|stuck|glued|will not (?:move|go)|freez\w*|shuffl\w*|not cooperat\w*|not lift|do not lift|(?:does )?not swing"), gap=6)
 _rule("walking_difficulty", _WALK, _w(r"mess|a (?:real )?(?:job|struggle|chore|effort)|with (?:a|my) (?:stick|cane|frame)"), gap=8)

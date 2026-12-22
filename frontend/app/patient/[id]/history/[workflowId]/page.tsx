@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { friendlyMessage } from "@/lib/errors";
 import { RISK_MEANING, riskOf } from "@/lib/risk";
+import { visitTime } from "@/lib/visit";
 import AgentActivityPanel from "@/components/AgentActivityPanel";
 import AssessmentSummary from "@/components/AssessmentSummary";
 import { normalizeWorkflowFromGet, usePatient } from "@/components/PatientContext";
@@ -47,7 +48,7 @@ export default function SavedAssessmentPage() {
     <div className="space-y-4">
       {back}
       <PageHeader title={number ? `Assessment ${number}` : "Saved assessment"}
-        subtitle={`${new Date(row?.created_at ?? workflow.started_at).toLocaleString()}${row?.follow_up ? " · follow-up of an earlier report" : ""}`} />
+        subtitle={`${row ? visitTime(row) : new Date(workflow.started_at).toLocaleString()}${row?.follow_up ? " · follow-up of an earlier report" : ""}`} />
       {workflow.is_emergency && (
         <p role="alert" className="notice notice-critical font-medium">
           This report was flagged as a possible emergency. If it is happening now, call your emergency number.
@@ -56,6 +57,11 @@ export default function SavedAssessmentPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <section className="card md:col-span-2" aria-label="What was reported">
           <h2 className="card-title mb-2">What was reported</h2>
+          {row?.visit_date && (
+            <p className="mb-2 text-xs text-neuro-muted">
+              Visit on {visitTime(row)} · saved on {new Date(row.created_at).toLocaleString()}{row.record_origin === "synthetic" && " · synthetic record"}
+            </p>
+          )}
           <p className="whitespace-pre-wrap text-sm">{row ? reportedText(row) : "The original words of this entry were not found."}</p>
         </section>
         <section className="card" aria-label="Symptoms read from it">

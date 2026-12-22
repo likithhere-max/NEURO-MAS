@@ -41,7 +41,7 @@ _AGENT_WORDS = {
     "personalization_agent": r"personal\w*|plan", "knowledge_agent": r"knowledge|evidence|source", "emergency_escalation_agent": r"emergenc\w*",
 }
 _FOLLOW_UP = re.compile(r"\b(?:it|that|this|those|these|them|they|one|ones|same|why|more|again|and what about|what about|how so|go on|explain)\b", re.I)
-MAX_ASSESSMENTS = 12
+MAX_ASSESSMENTS = 40
 
 
 def _zone() -> ZoneInfo | timezone:
@@ -62,6 +62,18 @@ def _local(stamp: str | None) -> datetime | None:
 def when(stamp: str | None) -> str:
     d = _local(stamp)
     return d.strftime("%d %b %Y, %H:%M") if d else "time not recorded"
+
+
+def visit_time(a: dict) -> str:
+    """The date of the visit; for an entry made on the day itself, the time it was saved."""
+    return date.fromisoformat(a["visit_date"]).strftime("%d %b %Y") if a.get("visit_date") else when(a.get("created_at"))
+
+
+def _visit_day(a: dict) -> date | None:
+    if a.get("visit_date"):
+        return date.fromisoformat(a["visit_date"])
+    d = _local(a.get("created_at"))
+    return d.date() if d else None
 
 
 def _asked_days(q: str, today: date) -> tuple[date, date] | None:
@@ -97,12 +109,12 @@ def _names(a: dict, status: tuple = ("present", "uncertain", None, "")) -> list[
 
 def _index_line(a: dict) -> str:
     risk = (a.get("risk") or {}).get("category") or "not recorded"
-    return (f"- Assessment {a['number']} on {when(a.get('created_at'))}: risk {risk.replace('UNASSESSABLE', 'not enough information')}; "
+    return (f"- Assessment {a['number']} on {visit_time(a)}: risk {risk.replace('UNASSESSABLE', 'not enough information')}; "
             f"symptoms read: {', '.join(n.split(' (')[0] for n in _names(a)[:8]) or 'none'}")
 
 
 def _full(a: dict) -> list[str]:
-    lines = [f"Assessment {a['number']} ({when(a.get('created_at'))}):",
+    lines = [f"Assessment {a['number']} ({visit_time(a)}):",
              f"  [patient] own words: \"{str(a.get('reported_text') or '')[:1800]}\"",
              f"  [record] symptoms read from it: {'; '.join(_names(a)) or 'none'}"]
     gone = _names(a, ("denied",)), _names(a, ("past",))
@@ -129,8 +141,8 @@ def _risk_lines(a: dict) -> list[str]:
 def build(client: Client, patient: dict, question: str, history: list[dict]) -> dict:
     """build_case_context (kept for the fixed-text answers) + `sections`: [(title, [lines])] chosen for this question."""
     pid = patient["id"]
-    context = build_case_context(client, pid, patient=patient)
     rows = assessment_history(client, pid)
+    context = build_case_context(client, pid, patient=patient, workflow_id=rows[0].get("workflow_id") if rows else None)
     context["assessment_count"] = len(rows)
     if not context.get("has_assessment"):
         return context
@@ -146,7 +158,7 @@ def build(client: Client, patient: dict, question: str, history: list[dict]) -> 
     chosen = rows[:1]
     days = _asked_days(q, now.date())
     if days:
-        on_days = [a for a in rows if (d := _local(a.get("created_at"))) and days[0] <= d.date() <= days[1]]
+        on_days = [a for a in rows if (d := _visit_day(a)) and days[0] <= d <= days[1]]
         chosen = on_days[:4]
         if not on_days:
             sections.append(("NOTE", [f"No assessment was saved between {days[0]} and {days[1]}. Say so; do not guess."]))
@@ -222,6 +234,15 @@ def _agent_sections(client: Client, a: dict, q: str, topics: set[str], context: 
         trained = diag.get("trained_model")
         lines.append("[agent] trained condition model: " + ("ran (research use, not validated)" if trained else "none is installed, so no machine-learning diagnosis was made"))
     if "monitoring" in topics or "compare" in topics:
+        visits = ((by.get("longitudinal_agent") or {}).get("raw_payload") or {}).get("visit_history")
+        if visits:
+            sections.append(("ALL VISITS OVER TIME (reported, not measured)", [
+                f"[rules] {visits['visits']} visits from {visits['from']} to {visits['to']}",
+                *[f"[rules] {x['symptom']}: in {x['visits']} visits, first {x['first']}, last {x['last']}" for x in visits["recurring_symptoms"][:8]],
+                *[f"[rules] how often, in the patient's words: {' -> '.join(x['words'] + ' (' + x['date'] + ')' for x in visits['frequency'][:12])}"][:len(visits["frequency"])],
+                *[f"[rules] family help: {' -> '.join(x['words'] + ' (' + x['date'] + ')' for x in visits['assistance'][:12])}"][:len(visits["assistance"])],
+                *[f"[rules] difficulty with {x['activity']}: {x['visits']} visits, first {x['first']}" for x in visits["functional_difficulties"][:8]],
+                *[f"[rules] reported as unchanged from {x['from']} to {x['to']}" for x in visits["stable_periods"][:6]]]))
         reports = ((by.get("longitudinal_agent") or {}).get("raw_payload") or {}).get("anomaly_reports") or {}
         lines.append("[agent] measured readings analysed by the statistical model: " + (", ".join(k.replace("_", " ") for k in reports) or "none, so there is no measured trend"))
     if lines:

@@ -22,6 +22,7 @@ nothing to explain (no trend history at all).
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timezone
 
 from pydantic import BaseModel
 
@@ -127,10 +128,12 @@ class LongitudinalAgent(BaseNeuroAgent):
         return synthetic_research.signal("series", series=state.metric_series)
 
     @staticmethod
-    def _history_findings(history: dict | None) -> list[AgentFinding]:
+    def _history_findings(history: dict | None, series: dict | None = None) -> list[AgentFinding]:
         if not history or not history["comparable"]:
             return []
         out = [AgentFinding(label="compared_with_last_report", detail=symptom_history.summary(history), severity="info")]
+        if series:
+            out.append(AgentFinding(label="all_visits_compared", detail=symptom_history.series_summary(series), severity="info", value=series["visits"]))
         if history["earlier_emergency_at"]:
             out.append(AgentFinding(label="earlier_report_was_an_emergency", severity="medium",
                                     detail=f"An earlier report ({str(history['earlier_emergency_at'])[:16].replace('T', ' ')} UTC) was flagged as "
@@ -143,9 +146,15 @@ class LongitudinalAgent(BaseNeuroAgent):
         payload = task.input_payload or {}
         history = symptom_history.compare([o for o in payload.get("observations") or [] if isinstance(o, dict)],
                                           payload.get("previous_assessments") or [])
-        history_findings = self._history_findings(history)
+        series = symptom_history.series(
+            {"assessed_at": payload.get("visit_date") or datetime.now(timezone.utc).isoformat(),
+             "symptoms": [o for o in payload.get("observations") or [] if isinstance(o, dict)],
+             "said": symptom_history.said(" ".join(str(o.get("free_text") or "") for o in payload.get("observations") or []
+                                                   if isinstance(o, dict) and "(verbatim)" in str(o.get("name"))))},
+            payload.get("previous_assessments") or [])
+        history_findings = self._history_findings(history, series)
         if not trends and history:
-            text = symptom_history.summary(history)
+            text = symptom_history.summary(history) + (" " + symptom_history.series_summary(series) if series else "")
             return AgentResult(
                 agent_name=self.name, task_id=task.task_id,
                 status=AgentStatus.COMPLETED if history["comparable"] else AgentStatus.INSUFFICIENT_DATA,
@@ -154,7 +163,7 @@ class LongitudinalAgent(BaseNeuroAgent):
                 + " No measured readings exist, so no trend was calculated.",
                 requires_human_review=bool(history["earlier_emergency_at"]),
                 recommended_next_agents=["risk_stratification_agent", "personalization_agent"],
-                raw_payload={"trend_summary": [], "symptom_history": history, "narrative_source": "template_fallback",
+                raw_payload={"trend_summary": [], "symptom_history": history, "visit_history": series, "narrative_source": "template_fallback",
                              "template_summary": text})
         if not trends:
             return AgentResult(
@@ -255,7 +264,7 @@ class LongitudinalAgent(BaseNeuroAgent):
         )
 
         if history:
-            template_summary += " " + symptom_history.summary(history)
+            template_summary += " " + symptom_history.summary(history) + (" " + symptom_history.series_summary(series) if series else "")
 
         warnings = ["confidence_is_metric_coverage_not_probability"]
         if insufficient:
@@ -293,6 +302,6 @@ class LongitudinalAgent(BaseNeuroAgent):
                 "insufficient_history_metrics": insufficient,
                 "anomaly_reports": {t.metric: t.anomaly_report for t in trends if t.anomaly_report},
                 "narrative_source": narrative_source, "template_summary": template_summary,
-                "symptom_history": history,
+                "symptom_history": history, "visit_history": series,
             },
         )
