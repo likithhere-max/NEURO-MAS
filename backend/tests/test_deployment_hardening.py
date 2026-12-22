@@ -199,3 +199,25 @@ def test_env_example_lists_names_only():
             if "=" in line and not line.lstrip().startswith("#"):
                 value = line.split("=", 1)[1].strip()
                 assert not re.search(r"(sb_secret_|AIza|eyJ)[A-Za-z0-9_\-]{10,}|-----BEGIN", value), path.name
+
+
+# ---- API reference pages (pre-deployment audit 2026-12-21) ---------------------------------------------------------
+_DOCS_PROBE = """
+from fastapi.testclient import TestClient
+import app.main as m
+c = TestClient(m.app)
+print(",".join(str(c.get(p).status_code) for p in ("/docs", "/redoc", "/openapi.json")))
+"""
+
+
+@pytest.mark.parametrize("environment,expected", [("production", "404,404,404"), ("development", "200,200,200")])
+def test_api_reference_pages_are_not_served_in_production(environment, expected):
+    import os, subprocess, sys
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("SUPABASE", "CORS", "FRONTEND", "ENVIRONMENT"))}
+    env.update(ENVIRONMENT=environment, SUPABASE_URL="https://x.supabase.co", SUPABASE_PUBLISHABLE_KEY="pub",
+               SUPABASE_SECRET_KEY="sec", FRONTEND_URL="https://site.netlify.app",
+               CORS_ORIGINS='["https://site.netlify.app"]', LOG_LEVEL="ERROR")
+    out = subprocess.run([sys.executable, "-c", _DOCS_PROBE], cwd=ROOT / "backend", env=env,
+                         capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, out.stderr[-800:]
+    assert out.stdout.strip().splitlines()[-1] == expected

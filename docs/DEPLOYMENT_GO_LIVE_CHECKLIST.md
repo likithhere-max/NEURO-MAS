@@ -46,9 +46,9 @@ These were checked by starting the new backend in production mode with placehold
 ## C. Supabase (live project)
 - [ ] ⛔ Stage 1 (`10_…`), then the post-check, **before** B3/B4.
 - [ ] ⛔ Stage 2 (`20_…`) **after** B6 and a smoke test, then the post-check and probes (22/22).
-- [ ] ⛔ Authentication > URL Configuration: Site URL `https://nuromass.netlify.app`, redirect URL `https://nuromass.netlify.app/**`.
+- [ ] ⛔ Authentication > URL Configuration: Site URL `https://nuromass.netlify.app`, redirect URL exactly `https://nuromass.netlify.app/reset-password` (details: `SUPABASE_AUTH_HARDENING_CHECKLIST.md`).
 - [ ] ⛔ Authentication > Providers > Email: **Confirm email ON**. Its current value is NOT TESTED; it couldn't be read with the tools available.
-- [ ] ⛔ Leaked-password protection: the security advisor reports it OFF. Turn it on if your plan offers it.
+- [ ] ⛔ Leaked-password protection: OFF; it needs the Pro plan (Supabase docs), so on free set minimum password length 8 instead.
 
 ## D. Netlify: existing site `nuromass`
 Current state: Next.js, Git-linked, production branch `phase2/advanced-ml-hardening` (`329b31c`).

@@ -1,20 +1,49 @@
 {
-  "_comment": "Expectations for the TEST project backup (neuro-mas-deployment-rehearsal). Derived from the verified Phase 2 restore snapshot. Not for production: production has different counts and must have match_knowledge_chunks.",
+  "_comment": "Expectations for the TEST project backup (neuro-mas-deployment-rehearsal) in its CURRENT state: Stage 1 and Stage 2 applied on 2026-12-20 (19 public tables, 37 policies, verified by a read-only query on 2026-12-21). Row counts are unchanged from the Phase 2 snapshot. Not for production.",
   "public_tables": [
-    "actions", "agent_event_log", "alerts", "allergies", "audit_events", "chat_messages",
-    "conditions", "knowledge_chunks", "longitudinal_metrics", "medications", "metric_readings",
-    "observations", "patients", "profiles", "symptom_assessments", "workflows"
+    "actions",
+    "agent_event_log",
+    "alerts",
+    "allergies",
+    "audit_events",
+    "caregiver_links",
+    "chat_messages",
+    "conditions",
+    "emergency_contacts",
+    "knowledge_chunks",
+    "longitudinal_metrics",
+    "medications",
+    "metric_readings",
+    "notifications",
+    "observations",
+    "patients",
+    "profiles",
+    "symptom_assessments",
+    "workflows"
   ],
-  "policy_count": 35,
-  "required_extensions": ["vector"],
-  "advisory_extensions": ["pgcrypto", "uuid-ossp"],
+  "policy_count": 37,
+  "required_extensions": [
+    "vector"
+  ],
+  "advisory_extensions": [
+    "pgcrypto",
+    "uuid-ossp"
+  ],
   "functions_required": [],
-  "functions_known_missing": ["match_knowledge_chunks"],
+  "functions_known_missing": [
+    "match_knowledge_chunks"
+  ],
   "excluded_tables": [
-    "auth.schema_migrations", "storage.migrations", "supabase_functions.migrations",
-    "storage.buckets_vectors", "storage.vector_indexes"
+    "auth.schema_migrations",
+    "storage.migrations",
+    "supabase_functions.migrations",
+    "storage.buckets_vectors",
+    "storage.vector_indexes"
   ],
   "auth_user_table": "auth.users",
   "auth_identity_table": "auth.identities",
-  "storage_tables": ["storage.buckets", "storage.objects"]
+  "storage_tables": [
+    "storage.buckets",
+    "storage.objects"
+  ]
 }

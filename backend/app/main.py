@@ -21,13 +21,19 @@ logging.getLogger("neuromas").info(
     "startup environment=%s server_controlled_results=%s cors_origins=%d cors_pattern=%s notification_channel=%s",
     settings.environment, settings.results_are_server_controlled, len(settings.cors_origins),
     bool(settings.cors_origin_regex), settings.notification_channel)
+# The interactive API reference (/docs, /redoc, /openapi.json) maps every endpoint for whoever asks. It stays available for
+# local development and tests, and is switched off in production (pre-deployment audit 2026-12-21).
+_api_docs = settings.environment.lower() != "production"
 app = FastAPI(
     title="NEURO-MAS API",
     description=(
         "A Multi-Agent Collaborative System for Autonomous and Personalized "
-        "Neurological Healthcare. See /docs for the interactive API reference."
+        "Neurological Healthcare. See /docs for the interactive API reference (not served in production)."
     ),
     version="0.1.0",
+    docs_url="/docs" if _api_docs else None,
+    redoc_url="/redoc" if _api_docs else None,
+    openapi_url="/openapi.json" if _api_docs else None,
 )
 # Audit fix: "*" origins combined with allow_credentials=True. This API authenticates with a Bearer
 # header (no cookies), so credentials mode is not needed and stays off.

@@ -33,3 +33,32 @@ Not started (backend suite already re-run after Batch 1).
 
 ## Batch 5: release-candidate preparation
 Not started. Render/Netlify configuration and rollback docs exist from earlier stages; deployment stays blocked until approval.
+
+## 2026-12-21: final pre-deployment audit (Opus)
+| # | Task | Status | Files | Tests | Evidence | Remaining |
+|---|---|---|---|---|---|---|
+| A1 | Git state | DONE | none | — | PC: 0 real changes (690 entries are file-mode/CRLF noise); both copies at `5d7a7fd` | none |
+| A2 | Live services read-only | DONE | none | — | Render still `329b31c`, auto-deploy and Auto Sync ON, `FRONTEND_URL` and `SERVER_CONTROLLED_RESULTS` missing; Supabase advisors: 3 warnings | owner settings |
+| A3 | Test accounts on production | BLOCKED | none | — | read-only query blocked by auto mode | your approval |
+| A4 | API reference pages off in production | DONE | `backend/app/main.py`, `backend/tests/test_deployment_hardening.py` | 2 new tests pass; fail on old code | `SECURITY_AUDIT.md` | none |
+| A5 | Backup analyzer expectations for the Stage 2 test project | DONE | `backup_rehearsal/expected_objects.json` | 36/36 self-tests | read-only query: 19 tables, 37 policies | you run the CLI backup |
+| A6 | Dependency scans | DONE | none | npm audit, pip-audit | 0 known vulnerabilities | none |
+| A7 | Frontend tests, typecheck, build, Netlify guard, secret scan | DONE | none | 90/90; tsc clean; builds | guard refuses a URL without `/api/v1` (checked) | real Netlify deploy |
+| A8 | Memory on the free plan | DONE (local) | none | — | about 225 MB peak with all models | in-container measurement |
+| A9 | Deliverables | DONE | 9 documents in `docs/` | — | — | — |
+| A3 | Test accounts on production (read-only query, approved 2026-12-21 23:54) | DONE | none | — | **all 3 exist, none banned**: apitest (patient, last sign-in 2026-09-09), neuromas.test.user (patient, 2026-08-23), neuromas.test.user2 (no profile, 2026-08-23). Nothing changed. | ⛔ delete or re-password before go-live |
+| A10 | Rollback rehearsal on test project | PREPARED, NOT RUN | `docs/evidence/real_supabase_rehearsal_2026-12-20/ROLLBACK_REHEARSAL_PLAN.md` | — | files identical to package | your approval of each Supabase prompt |
+| A10 | Rollback rehearsal on real Supabase test project (approved 2026-12-21 23:56) | **DONE, all as expected** | evidence `probe_reports.txt` [5]-[9], two compare files | probes after each step | Rollback 2: 10 fail; Rollback 1: 13 fail (P22 matches the file); data identical; Stage 1 re-applied: 10 fail; Stage 2 re-applied: **22/22**; data identical; helper dropped | none |
+
+## 2026-12-22: operational preparation (no production change)
+| # | Task | Status | Files | Tests / checks | Evidence | Remaining |
+|---|---|---|---|---|---|---|
+| B1 | Patch verification | DONE | — | 18 expected files present; applies cleanly to a fresh checkout of `5d7a7fd` and to the PC's `deploy/prep-2026-12-20` (scratch extract; sha256 `0ec36d51...` before this round's additions) | this ledger | re-check after this round (new files added) |
+| B2 | Regression on the patched tree | DONE | — | targeted 58 + 36 passed; package check OK; real-PostgreSQL suite 82/82; full main suite: see B9 | logs | — |
+| B3 | Production backup expectations | DONE | `backup_rehearsal/backup_expectations_READONLY.sql`, `make_expectations.py`, fixture, 3 tests | run read-only on the TEST project; generated expectations equal the hand-checked files; requiring an absent function is refused; 39/39 self-tests | fixture `test_project_backup_expectations_2026-12-22.json` | production run (⛔) |
+| B4 | Windows CLI backup rehearsal | PREPARED | `WINDOWS_TEST_PROJECT_RUN_INSTRUCTIONS.md` (updated; §4b dress rehearsal) | — | — | you run it |
+| B5 | Production backup verification checklist | PREPARED | `PRODUCTION_BACKUP_VERIFICATION_CHECKLIST.md` | — | — | ⛔ |
+| B6 | Dashboard safety switches | PREPARED | `DASHBOARD_SAFETY_SWITCHES.md` | wording checked against Render and Netlify docs | — | ⛔ |
+| B7 | Supabase Auth hardening checklist | PREPARED | `SUPABASE_AUTH_HARDENING_CHECKLIST.md` | **finding: leaked-password protection is a Pro-plan feature (Supabase docs)**; earlier documents corrected | — | ⛔ |
+| B8 | Production account findings preserved | DONE | `docs/evidence/production_findings_2026-12-21.md` | — | 3 of 3 accounts remain, none banned | ⛔ deletion |
+| B9 | Full regression on the clean patched tree | DONE | — | main suite **1345 passed, 47 skipped, 0 failed** (10 min 9 s); real-PostgreSQL 82/82 | `/tmp` logs of this session | — |

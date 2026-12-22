@@ -4,6 +4,16 @@ Test project: `neuro-mas-deployment-rehearsal`, ID `rtzpezgkjzsrsouihkhf`. **Nev
 
 You type every secret into a **hidden prompt** in your own window. Never paste a connection string, password or key into chat. Never put one in a file or in Git.
 
+**Updated 2026-12-22.** The test project now holds the final migrated state after the rollback rehearsal: 19 public tables, 37 policies, the four fictional accounts and fictional rows. `expected_counts.json` and `expected_objects.json` match that state (checked against a read-only query). The scripts in the folder below were refreshed on 2026-12-22. If your copy says 16 tables or 35 policies, it is stale.
+The data is synthetic or fictional only. Nothing here touches `neuro-mas`.
+
+Order of the rehearsal (about 30 minutes):
+1. Tool checks (sections 1 to 3).
+2. CLI backup with automatic inspection (section 4). Expect `OVERALL: PASS`.
+3. **Production dress rehearsal** (section 4b): the exact flow of `PRODUCTION_BACKUP_VERIFICATION_CHECKLIST.md`, against the test project.
+4. Auth and Storage rehearsal (section 6).
+5. Send back the result files (section 7).
+
 Open **Windows PowerShell** (or PowerShell 7). Every command below can be pasted as-is. The scripts are in:
 ```powershell
 $Rehearsal = "C:\Users\likit\Downloads\neuro-mas-ai-always-on\neuro-mas-backups\2026-12-20_deploy-prep\backup_rehearsal"
@@ -50,6 +60,18 @@ It checks the tools again, then shows a **hidden** prompt: paste the session poo
 
 Output goes to `%USERPROFILE%\Downloads\neuro-mas-backups\2026-12-20_cli-backup-test\run-<date-time>\`. Treat that folder as private. It holds dump files (fictional data here, but practise as if real). **Do not send the `.sql` files anywhere.**
 
+## 4b. Production dress rehearsal (same steps as the production checklist, on the test project)
+This checks the expectation flow you will use on production, where no hand-made expectation files exist.
+1. Dashboard > project **neuro-mas-deployment-rehearsal** (address bar shows `rtzpezgkjzsrsouihkhf`) > SQL Editor > New query. Paste `backup_expectations_READONLY.sql` from the folder > Run. Copy the result cell and save it as `backup-expectations.json` in the newest `run-...` folder from step 4.
+2. Then:
+```powershell
+$run = Get-ChildItem "$env:USERPROFILE\Downloads\neuro-mas-backups\2026-12-20_cli-backup-test" -Directory | Sort-Object Name | Select-Object -Last 1
+python -I .\make_expectations.py "$($run.FullName)\backup-expectations.json" "$($run.FullName)\generated"
+python -I .\analyze_dump.py $run.FullName --expected "$($run.FullName)\generated\expected_counts.json" --objects "$($run.FullName)\generated\expected_objects.json" --out "$($run.FullName)\inspection-generated.json"
+```
+Expected: `INSPECTION VERDICT: PASS`. The generated files also require a COPY block for the three empty tables (`notifications`, `caregiver_links`, `emergency_contacts`). If those are reported missing, the CLI leaves empty tables out: tell me and I adjust the check. Don't edit it yourself.
+3. Practise the checksum copy check from the production checklist, section D, on this folder: copy it elsewhere and run the verification line. It must print nothing.
+
 ## 5. Run the dump analyzer again on its own (optional, any time)
 ```powershell
 $run = Get-ChildItem "$env:USERPROFILE\Downloads\neuro-mas-backups\2026-12-20_cli-backup-test" -Directory | Sort-Object Name | Select-Object -Last 1
@@ -74,6 +96,7 @@ Only these (they contain no connection string, key, password, token or row data)
 - `inspection.json`
 - `SHA256SUMS.txt`
 - `auth_storage_results.json`
+- `inspection-generated.json` (from section 4b)
 
 If anything printed FAIL, send those files too. A FAIL is useful information, not a problem to hide.
 
