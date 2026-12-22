@@ -1,0 +1,996 @@
+{
+ "kb": "live+proposals",
+ "summary": {
+  "ALL_EXPECTED": {
+   "n": 32,
+   "top1": 21,
+   "top1_ci95": [
+    0.483,
+    0.796
+   ],
+   "top3": 26,
+   "top3_ci95": [
+    0.647,
+    0.911
+   ]
+  },
+  "RE": {
+   "n": 5,
+   "top1": 2,
+   "top1_ci95": [
+    0.118,
+    0.769
+   ],
+   "top3": 3,
+   "top3_ci95": [
+    0.231,
+    0.882
+   ]
+  },
+  "FE": {
+   "n": 5,
+   "top1": 2,
+   "top1_ci95": [
+    0.118,
+    0.769
+   ],
+   "top3": 2,
+   "top3_ci95": [
+    0.118,
+    0.769
+   ]
+  },
+  "ET": {
+   "n": 5,
+   "top1": 3,
+   "top1_ci95": [
+    0.231,
+    0.882
+   ],
+   "top3": 5,
+   "top3_ci95": [
+    0.566,
+    1.0
+   ]
+  },
+  "MG": {
+   "n": 5,
+   "top1": 4,
+   "top1_ci95": [
+    0.376,
+    0.964
+   ],
+   "top3": 5,
+   "top3_ci95": [
+    0.566,
+    1.0
+   ]
+  },
+  "HD": {
+   "n": 5,
+   "top1": 3,
+   "top1_ci95": [
+    0.231,
+    0.882
+   ],
+   "top3": 4,
+   "top3_ci95": [
+    0.376,
+    0.964
+   ]
+  },
+  "TN": {
+   "n": 5,
+   "top1": 5,
+   "top1_ci95": [
+    0.566,
+    1.0
+   ],
+   "top3": 5,
+   "top3_ci95": [
+    0.566,
+    1.0
+   ]
+  },
+  "LAT": {
+   "n": 2,
+   "top1": 2,
+   "top1_ci95": [
+    0.342,
+    1.0
+   ],
+   "top3": 2,
+   "top3_ci95": [
+    0.342,
+    1.0
+   ]
+  },
+  "NEG_no_candidate": {
+   "n": 3,
+   "no_candidate": 3
+  },
+  "verification_outcomes": {
+   "PASS": 21,
+   "PASS_WITH_WARNINGS": 14
+  },
+  "nothing_read_by_offline_reader": 20
+ },
+ "rows": [
+  {
+   "id": "RE1",
+   "expect": "NEURO-RE-017",
+   "top": [
+    "NEURO-EPI-001",
+    "NEURO-RE-017"
+   ],
+   "top1": false,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 2,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "My 7 year old son's left hand keeps jerking, sometimes for hours, and his left arm is getting weaker over the last few months."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "RE2",
+   "expect": "NEURO-RE-017",
+   "top": [],
+   "top1": false,
+   "top3": false,
+   "no_match": null,
+   "n_candidates": 0,
+   "symptoms_read": [],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "RE3",
+   "expect": "NEURO-RE-017",
+   "top": [
+    "NEURO-RE-017",
+    "NEURO-BP-012",
+    "NEURO-EPI-001"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 5,
+   "symptoms_read": [
+    "tremor"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [
+    "right"
+   ],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "RE4",
+   "expect": "NEURO-RE-017",
+   "top": [
+    "NEURO-RE-017",
+    "NEURO-BP-012",
+    "NEURO-EPI-001"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 5,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "Child with seizures that won't respond to medicine, weakness on one side getting worse, and school work going downhill."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": true,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "RE5",
+   "expect": "NEURO-RE-017",
+   "top": [
+    "NEURO-PD-002",
+    "NEURO-ET-014",
+    "NEURO-EPI-001"
+   ],
+   "top1": false,
+   "top3": false,
+   "no_match": false,
+   "n_candidates": 5,
+   "symptoms_read": [
+    "tremor",
+    "walking or gait changes"
+   ],
+   "gap_status": "repaired_deterministically",
+   "unresolved": [],
+   "sides": [
+    "left"
+   ],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "FE1",
+   "expect": "NEURO-EPI-001",
+   "top": [
+    "NEURO-EPI-001",
+    "NEURO-RE-017"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 2,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "For three days my right hand keeps jerking for a minute at a time and then it stops."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "FE2",
+   "expect": "NEURO-EPI-001",
+   "top": [
+    "NEURO-AD-003"
+   ],
+   "top1": false,
+   "top3": false,
+   "no_match": false,
+   "n_candidates": 1,
+   "symptoms_read": [
+    "memory loss"
+   ],
+   "gap_status": "repaired_deterministically",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "FE3",
+   "expect": "NEURO-EPI-001",
+   "top": [],
+   "top1": false,
+   "top3": false,
+   "no_match": true,
+   "n_candidates": 0,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "My husband stares blankly and smacks his lips for about a minute and afterwards he is confused."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "FE4",
+   "expect": "NEURO-EPI-001",
+   "top": [
+    "NEURO-EPI-001",
+    "NEURO-ET-014",
+    "NEURO-PD-002"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 3,
+   "symptoms_read": [
+    "tremor"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "FE5",
+   "expect": "NEURO-EPI-001",
+   "top": [
+    "NEURO-ET-014",
+    "NEURO-PD-002",
+    "NEURO-PN-005"
+   ],
+   "top1": false,
+   "top3": false,
+   "no_match": false,
+   "n_candidates": 3,
+   "symptoms_read": [
+    "tremor"
+   ],
+   "gap_status": "repaired_deterministically",
+   "unresolved": [],
+   "sides": [
+    "left"
+   ],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "ET1",
+   "expect": "NEURO-ET-014",
+   "top": [
+    "NEURO-EPI-001",
+    "NEURO-ET-014",
+    "NEURO-PD-002"
+   ],
+   "top1": false,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 3,
+   "symptoms_read": [
+    "tremor during movement",
+    "handwriting change"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "ET2",
+   "expect": "NEURO-ET-014",
+   "top": [
+    "NEURO-EPI-001",
+    "NEURO-ET-014",
+    "NEURO-PD-002"
+   ],
+   "top1": false,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 3,
+   "symptoms_read": [
+    "tremor during movement"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "ET3",
+   "expect": "NEURO-ET-014",
+   "top": [
+    "NEURO-ET-014",
+    "NEURO-MG-009",
+    "NEURO-STR-004"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 5,
+   "symptoms_read": [
+    "tremor during movement",
+    "speech difficulty"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "ET4",
+   "expect": "NEURO-ET-014",
+   "top": [
+    "NEURO-ET-014",
+    "NEURO-EPI-001",
+    "NEURO-MEN-015"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 4,
+   "symptoms_read": [
+    "tremor during movement"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [
+    "bilateral"
+   ],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "ET5",
+   "expect": "NEURO-ET-014",
+   "top": [
+    "NEURO-ET-014",
+    "NEURO-EPI-001",
+    "NEURO-MS-006"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 4,
+   "symptoms_read": [
+    "tremor during movement",
+    "fatigue"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [
+    "bilateral"
+   ],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "MG1",
+   "expect": "NEURO-MG-009",
+   "top": [
+    "NEURO-MG-009",
+    "NEURO-STR-004",
+    "NEURO-TIA-013"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 4,
+   "symptoms_read": [
+    "blurred vision"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "MG2",
+   "expect": "NEURO-MG-009",
+   "top": [
+    "NEURO-ET-014",
+    "NEURO-MS-006",
+    "NEURO-MG-009"
+   ],
+   "top1": false,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 4,
+   "symptoms_read": [
+    "fatigue"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "MG3",
+   "expect": "NEURO-MG-009",
+   "top": [
+    "NEURO-MG-009",
+    "NEURO-BP-012",
+    "NEURO-STR-004"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 5,
+   "symptoms_read": [
+    "blurred vision"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [
+    "left"
+   ],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "MG4",
+   "expect": "NEURO-MG-009",
+   "top": [
+    "NEURO-MG-009",
+    "NEURO-STR-004",
+    "NEURO-RE-017"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 5,
+   "symptoms_read": [
+    "speech difficulty"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": true,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "MG5",
+   "expect": "NEURO-MG-009",
+   "top": [
+    "NEURO-MG-009",
+    "NEURO-ALS-007",
+    "NEURO-GBS-010"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 5,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "Muscle weakness that gets worse with activity and better with rest, especially my eyelids."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "HD1",
+   "expect": "NEURO-HD-008",
+   "top": [],
+   "top1": false,
+   "top3": false,
+   "no_match": true,
+   "n_candidates": 0,
+   "symptoms_read": [],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "HD2",
+   "expect": "NEURO-HD-008",
+   "top": [
+    "NEURO-HD-008"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 1,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "I have restless fidgety movements of my hands and face, my mood has changed and I struggle to plan things."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "HD3",
+   "expect": "NEURO-HD-008",
+   "top": [
+    "NEURO-HD-008",
+    "NEURO-MS-006",
+    "NEURO-PD-002"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 5,
+   "symptoms_read": [
+    "coordination problems",
+    "low mood"
+   ],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "HD4",
+   "expect": "NEURO-HD-008",
+   "top": [
+    "NEURO-HD-008",
+    "NEURO-EPI-001",
+    "NEURO-MG-009"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 3,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "My brother has jerky movements, trouble swallowing and his thinking has slowed down over the past years."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "HD5",
+   "expect": "NEURO-HD-008",
+   "top": [
+    "NEURO-AD-003",
+    "NEURO-HD-008"
+   ],
+   "top1": false,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 2,
+   "symptoms_read": [],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "TN1",
+   "expect": "NEURO-TN-016",
+   "top": [
+    "NEURO-TN-016",
+    "NEURO-BP-012",
+    "NEURO-MS-006"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 4,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "Sudden stabbing electric shock pain in my right cheek when I chew or brush my teeth, lasting a few seconds."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "TN2",
+   "expect": "NEURO-TN-016",
+   "top": [
+    "NEURO-TN-016",
+    "NEURO-PN-005",
+    "NEURO-BP-012"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 4,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "Shooting pain along my left jaw and lip triggered by a cold breeze on my face."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "TN3",
+   "expect": "NEURO-TN-016",
+   "top": [
+    "NEURO-TN-016",
+    "NEURO-BP-012",
+    "NEURO-STR-004"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 5,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "Attacks of severe facial pain like lightning on one side of my face, many times a day."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "TN4",
+   "expect": "NEURO-TN-016",
+   "top": [
+    "NEURO-TN-016",
+    "NEURO-BP-012",
+    "NEURO-MS-006"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 4,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "Touching my right upper lip sets off a burst of intense pain in my face."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "TN5",
+   "expect": "NEURO-TN-016",
+   "top": [
+    "NEURO-TN-016",
+    "NEURO-BP-012",
+    "NEURO-MS-006"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 4,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "Brief jolts of pain in the face when I talk or eat, only on the left."
+   ],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "NEG1",
+   "expect": null,
+   "top": [],
+   "top1": false,
+   "top3": false,
+   "no_match": true,
+   "n_candidates": 0,
+   "symptoms_read": [],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "NEG2",
+   "expect": null,
+   "top": [],
+   "top1": false,
+   "top3": false,
+   "no_match": true,
+   "n_candidates": 0,
+   "symptoms_read": [],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "NEG3",
+   "expect": null,
+   "top": [],
+   "top1": false,
+   "top3": false,
+   "no_match": null,
+   "n_candidates": 0,
+   "symptoms_read": [],
+   "gap_status": "not_needed",
+   "unresolved": [],
+   "sides": [],
+   "side_ok": null,
+   "emergency": false,
+   "verification": "PASS",
+   "checks": [],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "LAT1",
+   "expect": "NEURO-STR-004",
+   "top": [
+    "NEURO-STR-004",
+    "NEURO-RE-017",
+    "NEURO-TIA-013"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 4,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "Since this morning my right arm and right leg are weak and the right side of my face droops."
+   ],
+   "sides": [],
+   "side_ok": false,
+   "emergency": true,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  },
+  {
+   "id": "LAT2",
+   "expect": "NEURO-BP-012",
+   "top": [
+    "NEURO-BP-012",
+    "NEURO-MG-009"
+   ],
+   "top1": true,
+   "top3": true,
+   "no_match": false,
+   "n_candidates": 2,
+   "symptoms_read": [],
+   "gap_status": "model_not_permitted",
+   "unresolved": [
+    "I woke up and the left side of my face is drooping, I can't close my left eye."
+   ],
+   "sides": [],
+   "side_ok": false,
+   "emergency": true,
+   "verification": "PASS_WITH_WARNINGS",
+   "checks": [
+    "statements_not_understood"
+   ],
+   "risk_bucket": "low",
+   "risk_insufficient": true
+  }
+ ]
+}

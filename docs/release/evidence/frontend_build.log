@@ -1,0 +1,53 @@
+
+> neuro-mas-frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+⚠ React 18 support is deprecated in Next.js 16 and will be removed in Next.js 17. Please upgrade to React 19. Learn more: https://nextjs.org/docs/messages/react-version
+✓ Running next.config.js took 34ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 701ms
+  Running TypeScript ...
+  Finished TypeScript in 3.0s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/14) ...
+  Generating static pages using 1 worker (3/14) 
+  Generating static pages using 1 worker (6/14) 
+  Generating static pages using 1 worker (10/14) 
+✓ Generating static pages using 1 worker (14/14) in 392ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /account
+├ ○ /caregiver
+├ ○ /cohort
+├ ○ /forgot-password
+├ ○ /icon.svg
+├ ○ /login
+├ ○ /ml-lab
+├ ○ /models
+├ ○ /notifications
+├ ƒ /patient/[id]
+├ ƒ /patient/[id]/analysis
+├ ƒ /patient/[id]/analysis/[diseaseId]
+├ ƒ /patient/[id]/assessment
+├ ƒ /patient/[id]/chat
+├ ƒ /patient/[id]/evidence
+├ ƒ /patient/[id]/history
+├ ƒ /patient/[id]/longitudinal
+├ ƒ /patient/[id]/medications
+├ ƒ /patient/[id]/next-steps
+├ ƒ /patient/[id]/profile
+├ ƒ /patient/[id]/reports
+├ ƒ /patient/[id]/risk
+├ ƒ /patient/[id]/tests
+├ ○ /patients
+└ ○ /reset-password
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

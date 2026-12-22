@@ -216,6 +216,16 @@ class CallCancelledError(GeminiServiceError):
     """The caller stopped waiting before this request was sent: nothing was sent."""
 
 
+# The library passes this timeout on to the service as its deadline, and the service answers 400 to a deadline under 10 s
+# (seen on the hosted server on 22 Dec 2026: the 8 s request for missed symptoms failed at once, every time). The caller's own
+# shorter limit still holds: it stops waiting and sets the cancel event.
+MIN_REQUEST_DEADLINE_MS = 11_000
+
+
+def _request_deadline_ms(seconds: float) -> int:
+    return max(MIN_REQUEST_DEADLINE_MS, int(seconds * 1000))
+
+
 def generate_json_with_meta(
     prompt: str,
     response_model: type[BaseModel],
@@ -263,7 +273,7 @@ def generate_json_with_meta(
     if temperature is not None:
         config["temperature"] = temperature
     if timeout_s:
-        config["http_options"] = types.HttpOptions(timeout=max(1000, int(timeout_s * 1000)))
+        config["http_options"] = types.HttpOptions(timeout=_request_deadline_ms(timeout_s))
     if cancel_event is not None and cancel_event.is_set():
         raise CallCancelledError("caller stopped waiting before the request")
     started, attempts = time.monotonic(), 0
@@ -285,12 +295,12 @@ def generate_json_with_meta(
                     raise ExternalProcessingBlockedError(f"external processing blocked before a retry: {again.reason}") from exc
                 if timeout_s:
                     left = timeout_s - (time.monotonic() - started)
-                    config["http_options"] = types.HttpOptions(timeout=max(1000, int(left * 1000)))
+                    config["http_options"] = types.HttpOptions(timeout=_request_deadline_ms(left))
     except ExternalProcessingBlockedError:
         raise
     except Exception as exc:
-        logger.error("gemini_call_failed model=%s elapsed_ms=%d error=%s", chosen_model,
-                     round((time.monotonic() - started) * 1000), type(exc).__name__)
+        logger.error("gemini_call_failed model=%s elapsed_ms=%d error=%s code=%s", chosen_model,      # never the message: it may quote the input
+                     round((time.monotonic() - started) * 1000), type(exc).__name__, getattr(exc, "code", None))
         raise GeminiServiceError(f"Gemini call failed: {type(exc).__name__}") from exc
     elapsed_ms = round((time.monotonic() - started) * 1000)
     usage = getattr(response, "usage_metadata", None)

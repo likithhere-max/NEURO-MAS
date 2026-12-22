@@ -1,0 +1,944 @@
+{
+ "method": "lexical (no embedding access)",
+ "top1": {
+  "k": 39,
+  "n": 48,
+  "rate": 0.812,
+  "ci95": [
+   0.681,
+   0.898
+  ]
+ },
+ "top3": {
+  "k": 46,
+  "n": 48,
+  "rate": 0.958,
+  "ci95": [
+   0.86,
+   0.988
+  ]
+ },
+ "recall_at_5": {
+  "k": 48,
+  "n": 48,
+  "rate": 1.0,
+  "ci95": [
+   0.926,
+   1.0
+  ]
+ },
+ "nothing_listed_on_positive": {
+  "k": 0,
+  "n": 48,
+  "rate": 0.0,
+  "ci95": [
+   0.0,
+   0.074
+  ]
+ },
+ "no_match_specificity": {
+  "k": 24,
+  "n": 24,
+  "rate": 1.0,
+  "ci95": [
+   0.862,
+   1.0
+  ]
+ },
+ "false_candidate_by_kind": {
+  "family": "0/4",
+  "historical": "0/4",
+  "hypothetical": "0/4",
+  "negated": "0/4",
+  "non_neuro": "0/4",
+  "unrelated": "0/4"
+ },
+ "missed_top3": {
+  "Guillain-Barre syndrome": 2
+ },
+ "rows": [
+  {
+   "id": "R3-001",
+   "kind": "positive",
+   "expected": [
+    "Epilepsy"
+   ],
+   "found": [
+    "Epilepsy (focal and generalized)",
+    "Meningitis",
+    "Parkinson's disease"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-002",
+   "kind": "positive",
+   "expected": [
+    "Epilepsy"
+   ],
+   "found": [
+    "Epilepsy (focal and generalized)"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-003",
+   "kind": "positive",
+   "expected": [
+    "Epilepsy"
+   ],
+   "found": [
+    "Epilepsy (focal and generalized)",
+    "Parkinson's disease",
+    "Meningitis",
+    "Trigeminal neuralgia"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-004",
+   "kind": "positive",
+   "expected": [
+    "Parkinson's disease"
+   ],
+   "found": [
+    "Parkinson's disease"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-005",
+   "kind": "positive",
+   "expected": [
+    "Parkinson's disease"
+   ],
+   "found": [
+    "Parkinson's disease",
+    "Essential tremor",
+    "Meningitis",
+    "Huntington's disease",
+    "Peripheral neuropathy (diabetic and idiopathic)"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-006",
+   "kind": "positive",
+   "expected": [
+    "Parkinson's disease"
+   ],
+   "found": [
+    "Huntington's disease",
+    "Meningitis",
+    "Parkinson's disease"
+   ],
+   "rank": 2,
+   "no_match": false
+  },
+  {
+   "id": "R3-007",
+   "kind": "positive",
+   "expected": [
+    "Alzheimer's disease"
+   ],
+   "found": [
+    "Alzheimer's disease"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-008",
+   "kind": "positive",
+   "expected": [
+    "Alzheimer's disease"
+   ],
+   "found": [
+    "Alzheimer's disease"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-009",
+   "kind": "positive",
+   "expected": [
+    "Alzheimer's disease"
+   ],
+   "found": [
+    "Alzheimer's disease"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-010",
+   "kind": "positive",
+   "expected": [
+    "Ischemic stroke"
+   ],
+   "found": [
+    "Ischemic stroke",
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Transient ischemic attack"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-011",
+   "kind": "positive",
+   "expected": [
+    "Ischemic stroke"
+   ],
+   "found": [
+    "Amyotrophic lateral sclerosis",
+    "Ischemic stroke",
+    "Myasthenia gravis",
+    "Transient ischemic attack",
+    "Guillain-Barre syndrome"
+   ],
+   "rank": 1,
+   "no_match": false
+  },
+  {
+   "id": "R3-012",
+   "kind": "positive",
+   "expected": [
+    "Ischemic stroke"
+   ],
+   "found": [
+    "Ischemic stroke",
+    "Transient ischemic attack",
+    "Multiple sclerosis",
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Guillain-Barre syndrome"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-013",
+   "kind": "positive",
+   "expected": [
+    "Peripheral neuropathy"
+   ],
+   "found": [
+    "Peripheral neuropathy (diabetic and idiopathic)"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-014",
+   "kind": "positive",
+   "expected": [
+    "Peripheral neuropathy"
+   ],
+   "found": [
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Ischemic stroke",
+    "Transient ischemic attack",
+    "Guillain-Barre syndrome",
+    "Multiple sclerosis"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-015",
+   "kind": "positive",
+   "expected": [
+    "Peripheral neuropathy"
+   ],
+   "found": [
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Ischemic stroke",
+    "Transient ischemic attack",
+    "Trigeminal neuralgia",
+    "Multiple sclerosis"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-016",
+   "kind": "positive",
+   "expected": [
+    "Multiple sclerosis"
+   ],
+   "found": [
+    "Ischemic stroke",
+    "Transient ischemic attack",
+    "Multiple sclerosis",
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Meningitis"
+   ],
+   "rank": 2,
+   "no_match": false
+  },
+  {
+   "id": "R3-017",
+   "kind": "positive",
+   "expected": [
+    "Multiple sclerosis"
+   ],
+   "found": [
+    "Multiple sclerosis",
+    "Ischemic stroke",
+    "Transient ischemic attack",
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Myasthenia gravis"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-018",
+   "kind": "positive",
+   "expected": [
+    "Multiple sclerosis"
+   ],
+   "found": [
+    "Multiple sclerosis",
+    "Ischemic stroke",
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Transient ischemic attack",
+    "Essential tremor"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-019",
+   "kind": "positive",
+   "expected": [
+    "Amyotrophic lateral sclerosis"
+   ],
+   "found": [
+    "Amyotrophic lateral sclerosis",
+    "Guillain-Barre syndrome",
+    "Ischemic stroke",
+    "Multiple sclerosis",
+    "Myasthenia gravis"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-020",
+   "kind": "positive",
+   "expected": [
+    "Amyotrophic lateral sclerosis"
+   ],
+   "found": [
+    "Amyotrophic lateral sclerosis",
+    "Ischemic stroke",
+    "Myasthenia gravis",
+    "Transient ischemic attack",
+    "Huntington's disease"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-021",
+   "kind": "positive",
+   "expected": [
+    "Amyotrophic lateral sclerosis"
+   ],
+   "found": [
+    "Amyotrophic lateral sclerosis"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-022",
+   "kind": "positive",
+   "expected": [
+    "Huntington's disease"
+   ],
+   "found": [
+    "Huntington's disease",
+    "Alzheimer's disease",
+    "Parkinson's disease"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-023",
+   "kind": "positive",
+   "expected": [
+    "Huntington's disease"
+   ],
+   "found": [
+    "Huntington's disease",
+    "Ischemic stroke",
+    "Multiple sclerosis",
+    "Transient ischemic attack",
+    "Alzheimer's disease"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-024",
+   "kind": "positive",
+   "expected": [
+    "Huntington's disease"
+   ],
+   "found": [
+    "Alzheimer's disease",
+    "Essential tremor",
+    "Huntington's disease"
+   ],
+   "rank": 2,
+   "no_match": false
+  },
+  {
+   "id": "R3-025",
+   "kind": "positive",
+   "expected": [
+    "Myasthenia gravis"
+   ],
+   "found": [
+    "Myasthenia gravis",
+    "Bell's palsy"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-026",
+   "kind": "positive",
+   "expected": [
+    "Myasthenia gravis"
+   ],
+   "found": [
+    "Myasthenia gravis",
+    "Essential tremor",
+    "Amyotrophic lateral sclerosis",
+    "Ischemic stroke",
+    "Transient ischemic attack"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-027",
+   "kind": "positive",
+   "expected": [
+    "Myasthenia gravis"
+   ],
+   "found": [
+    "Myasthenia gravis",
+    "Amyotrophic lateral sclerosis",
+    "Guillain-Barre syndrome",
+    "Ischemic stroke",
+    "Multiple sclerosis"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-028",
+   "kind": "positive",
+   "expected": [
+    "Guillain-Barre syndrome"
+   ],
+   "found": [
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Ischemic stroke",
+    "Transient ischemic attack",
+    "Guillain-Barre syndrome",
+    "Multiple sclerosis"
+   ],
+   "rank": 3,
+   "no_match": false
+  },
+  {
+   "id": "R3-029",
+   "kind": "positive",
+   "expected": [
+    "Guillain-Barre syndrome"
+   ],
+   "found": [
+    "Amyotrophic lateral sclerosis",
+    "Guillain-Barre syndrome",
+    "Ischemic stroke",
+    "Multiple sclerosis",
+    "Myasthenia gravis"
+   ],
+   "rank": 1,
+   "no_match": false
+  },
+  {
+   "id": "R3-030",
+   "kind": "positive",
+   "expected": [
+    "Guillain-Barre syndrome"
+   ],
+   "found": [
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Ischemic stroke",
+    "Transient ischemic attack",
+    "Multiple sclerosis",
+    "Guillain-Barre syndrome"
+   ],
+   "rank": 4,
+   "no_match": false
+  },
+  {
+   "id": "R3-031",
+   "kind": "positive",
+   "expected": [
+    "Migraine"
+   ],
+   "found": [
+    "Migraine",
+    "Meningitis",
+    "Trigeminal neuralgia"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-032",
+   "kind": "positive",
+   "expected": [
+    "Migraine"
+   ],
+   "found": [
+    "Migraine",
+    "Meningitis",
+    "Trigeminal neuralgia"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-033",
+   "kind": "positive",
+   "expected": [
+    "Migraine"
+   ],
+   "found": [
+    "Migraine",
+    "Meningitis",
+    "Parkinson's disease",
+    "Ischemic stroke",
+    "Trigeminal neuralgia"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-034",
+   "kind": "positive",
+   "expected": [
+    "Bell's palsy"
+   ],
+   "found": [
+    "Bell's palsy",
+    "Ischemic stroke",
+    "Transient ischemic attack"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-035",
+   "kind": "positive",
+   "expected": [
+    "Bell's palsy"
+   ],
+   "found": [
+    "Bell's palsy"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-036",
+   "kind": "positive",
+   "expected": [
+    "Bell's palsy"
+   ],
+   "found": [
+    "Bell's palsy",
+    "Myasthenia gravis",
+    "Ischemic stroke",
+    "Transient ischemic attack",
+    "Amyotrophic lateral sclerosis"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-037",
+   "kind": "positive",
+   "expected": [
+    "Transient ischemic attack"
+   ],
+   "found": [
+    "Ischemic stroke",
+    "Transient ischemic attack",
+    "Amyotrophic lateral sclerosis",
+    "Myasthenia gravis",
+    "Peripheral neuropathy (diabetic and idiopathic)"
+   ],
+   "rank": 1,
+   "no_match": false
+  },
+  {
+   "id": "R3-038",
+   "kind": "positive",
+   "expected": [
+    "Transient ischemic attack"
+   ],
+   "found": [
+    "Transient ischemic attack",
+    "Bell's palsy",
+    "Ischemic stroke",
+    "Multiple sclerosis"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-039",
+   "kind": "positive",
+   "expected": [
+    "Transient ischemic attack"
+   ],
+   "found": [
+    "Ischemic stroke",
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Transient ischemic attack",
+    "Guillain-Barre syndrome",
+    "Multiple sclerosis"
+   ],
+   "rank": 2,
+   "no_match": false
+  },
+  {
+   "id": "R3-040",
+   "kind": "positive",
+   "expected": [
+    "Essential tremor"
+   ],
+   "found": [
+    "Essential tremor"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-041",
+   "kind": "positive",
+   "expected": [
+    "Essential tremor"
+   ],
+   "found": [
+    "Essential tremor"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-042",
+   "kind": "positive",
+   "expected": [
+    "Essential tremor"
+   ],
+   "found": [
+    "Essential tremor"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-043",
+   "kind": "positive",
+   "expected": [
+    "Meningitis"
+   ],
+   "found": [
+    "Meningitis",
+    "Migraine",
+    "Ischemic stroke",
+    "Parkinson's disease",
+    "Trigeminal neuralgia"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-044",
+   "kind": "positive",
+   "expected": [
+    "Meningitis"
+   ],
+   "found": [
+    "Meningitis",
+    "Migraine"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-045",
+   "kind": "positive",
+   "expected": [
+    "Meningitis"
+   ],
+   "found": [
+    "Meningitis",
+    "Migraine",
+    "Trigeminal neuralgia",
+    "Parkinson's disease",
+    "Ischemic stroke"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-046",
+   "kind": "positive",
+   "expected": [
+    "Trigeminal neuralgia"
+   ],
+   "found": [
+    "Trigeminal neuralgia"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-047",
+   "kind": "positive",
+   "expected": [
+    "Trigeminal neuralgia"
+   ],
+   "found": [
+    "Trigeminal neuralgia"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-048",
+   "kind": "positive",
+   "expected": [
+    "Trigeminal neuralgia"
+   ],
+   "found": [
+    "Trigeminal neuralgia",
+    "Peripheral neuropathy (diabetic and idiopathic)",
+    "Bell's palsy",
+    "Multiple sclerosis"
+   ],
+   "rank": 0,
+   "no_match": false
+  },
+  {
+   "id": "R3-049",
+   "kind": "negated",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-050",
+   "kind": "negated",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-051",
+   "kind": "negated",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-052",
+   "kind": "negated",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-053",
+   "kind": "historical",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-054",
+   "kind": "historical",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-055",
+   "kind": "historical",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-056",
+   "kind": "historical",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-057",
+   "kind": "hypothetical",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-058",
+   "kind": "hypothetical",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-059",
+   "kind": "hypothetical",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-060",
+   "kind": "hypothetical",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-061",
+   "kind": "family",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-062",
+   "kind": "family",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-063",
+   "kind": "family",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-064",
+   "kind": "family",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-065",
+   "kind": "non_neuro",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-066",
+   "kind": "non_neuro",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-067",
+   "kind": "non_neuro",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-068",
+   "kind": "non_neuro",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-069",
+   "kind": "unrelated",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-070",
+   "kind": "unrelated",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-071",
+   "kind": "unrelated",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  },
+  {
+   "id": "R3-072",
+   "kind": "unrelated",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "no_match": true
+  }
+ ]
+}

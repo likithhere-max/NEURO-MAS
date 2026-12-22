@@ -143,7 +143,7 @@ with sync_playwright() as p:
     def consent():
         patient.goto(f"{WEB}/")
         patient.get_by_role("link", name="Assess symptoms").first.click()
-        patient.get_by_role("link", name="See or change this choice").click()
+        patient.get_by_role("link", name="AI settings").click()
         expect(patient.get_by_text("That is a server setting, not consent.")).to_be_visible()
         expect(patient.get_by_text("External AI is switched off on this server.")).to_be_visible()
         shot(patient, "12-consent")

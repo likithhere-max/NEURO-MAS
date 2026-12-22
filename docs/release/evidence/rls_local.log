@@ -1,0 +1,32 @@
+/home/claude/nc/p11int/final/backend/.venv/lib/python3.13/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+.............................................                            [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/_hypothesis_pytestplugin.py:492
+  /home/claude/nc/p11int/final/backend/.venv/lib/python3.13/site-packages/_hypothesis_pytestplugin.py:492: UserWarning: Skipping collection of '.hypothesis' directory - this usually means you've explicitly set the `norecursedirs` pytest config option, replacing rather than extending the default ignores.
+    warnings.warn(
+
+tests/rls_live/test_rls_matrix.py::test_clinician_reads_own_patient_but_not_anothers
+tests/rls_live/test_rls_matrix.py::test_clinician_reads_own_patient_but_not_anothers
+tests/rls_live/test_rls_matrix.py::test_clinician_reads_own_patient_but_not_anothers
+tests/rls_live/test_rls_matrix.py::test_clinician_reads_own_patient_but_not_anothers
+tests/rls_live/test_rls_matrix.py::test_clinician_reads_own_patient_but_not_anothers
+tests/rls_live/test_rls_matrix.py::test_anonymous_requests_get_nothing[patients]
+tests/rls_live/test_rls_matrix.py::test_user_cannot_create_a_clinician_profile_for_themselves
+  /home/claude/nc/p11int/final/backend/.venv/lib/python3.13/site-packages/supabase/_sync/client.py:320: DeprecationWarning: The 'timeout' parameter is deprecated. Please configure it in the http client instead.
+    return SyncPostgrestClient(
+
+tests/rls_live/test_rls_matrix.py::test_clinician_reads_own_patient_but_not_anothers
+tests/rls_live/test_rls_matrix.py::test_clinician_reads_own_patient_but_not_anothers
+tests/rls_live/test_rls_matrix.py::test_clinician_reads_own_patient_but_not_anothers
+tests/rls_live/test_rls_matrix.py::test_clinician_reads_own_patient_but_not_anothers
+tests/rls_live/test_rls_matrix.py::test_clinician_reads_own_patient_but_not_anothers
+tests/rls_live/test_rls_matrix.py::test_anonymous_requests_get_nothing[patients]
+tests/rls_live/test_rls_matrix.py::test_user_cannot_create_a_clinician_profile_for_themselves
+  /home/claude/nc/p11int/final/backend/.venv/lib/python3.13/site-packages/supabase/_sync/client.py:320: DeprecationWarning: The 'verify' parameter is deprecated. Please configure it in the http client instead.
+    return SyncPostgrestClient(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+45 passed, 15 warnings in 6.58s

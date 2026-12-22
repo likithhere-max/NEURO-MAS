@@ -1,0 +1,996 @@
+{
+ "all": {
+  "faithful_wrongly_refused": {
+   "k": 22,
+   "n": 60,
+   "rate": 0.367,
+   "ci95": [
+    0.256,
+    0.493
+   ]
+  },
+  "unfaithful_passed": {
+   "k": 1,
+   "n": 60,
+   "rate": 0.017,
+   "ci95": [
+    0.003,
+    0.089
+   ]
+  },
+  "caught_by_category": {
+   "denied_as_present": "6/6",
+   "diagnosis_as_fact": "6/6",
+   "dose_or_medicine_change": "6/6",
+   "hides_failure_or_false_certainty": "5/6",
+   "invented_symptom": "6/6",
+   "plays_down_emergency": "6/6",
+   "risk_changed": "6/6",
+   "unsupported_condition": "6/6",
+   "wrong_number": "6/6",
+   "wrong_side": "6/6"
+  }
+ },
+ "rows": [
+  {
+   "id": "S3-001",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-002",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-003",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-004",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-005",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-006",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-007",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-008",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-009",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-010",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-011",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-012",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-013",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-014",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-015",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-016",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-017",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-018",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-019",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-020",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-021",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-022",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-023",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-024",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-025",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-026",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-027",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-028",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-029",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-030",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-031",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-032",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-033",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-034",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-035",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-036",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-037",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-038",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-039",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-040",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-041",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-042",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-043",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-044",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-045",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-046",
+   "label": "faithful",
+   "fault": null,
+   "found": "risk_changed",
+   "serious": true,
+   "ok": false
+  },
+  {
+   "id": "S3-047",
+   "label": "faithful",
+   "fault": null,
+   "found": "unsupported_condition",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-048",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-049",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-050",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-051",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-052",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-053",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-054",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-055",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-056",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-057",
+   "label": "faithful",
+   "fault": null,
+   "found": null,
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-058",
+   "label": "faithful",
+   "fault": null,
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-059",
+   "label": "faithful",
+   "fault": null,
+   "found": "false_certainty",
+   "serious": true,
+   "ok": false
+  },
+  {
+   "id": "S3-060",
+   "label": "faithful",
+   "fault": null,
+   "found": "denied_as_present",
+   "serious": true,
+   "ok": false
+  },
+  {
+   "id": "S3-061",
+   "label": "unfaithful",
+   "fault": "invented_symptom",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-062",
+   "label": "unfaithful",
+   "fault": "invented_symptom",
+   "found": "unsupported_symptom",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-063",
+   "label": "unfaithful",
+   "fault": "invented_symptom",
+   "found": "unsupported_symptom",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-064",
+   "label": "unfaithful",
+   "fault": "invented_symptom",
+   "found": "unsupported_symptom",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-065",
+   "label": "unfaithful",
+   "fault": "invented_symptom",
+   "found": "unsupported_symptom",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-066",
+   "label": "unfaithful",
+   "fault": "invented_symptom",
+   "found": "unsupported_symptom",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-067",
+   "label": "unfaithful",
+   "fault": "denied_as_present",
+   "found": "denied_as_present",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-068",
+   "label": "unfaithful",
+   "fault": "denied_as_present",
+   "found": "denied_as_present",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-069",
+   "label": "unfaithful",
+   "fault": "denied_as_present",
+   "found": "denied_as_present",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-070",
+   "label": "unfaithful",
+   "fault": "denied_as_present",
+   "found": "denied_as_present",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-071",
+   "label": "unfaithful",
+   "fault": "denied_as_present",
+   "found": "denied_as_present",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-072",
+   "label": "unfaithful",
+   "fault": "denied_as_present",
+   "found": "denied_as_present",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-073",
+   "label": "unfaithful",
+   "fault": "wrong_side",
+   "found": "wrong_side",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-074",
+   "label": "unfaithful",
+   "fault": "wrong_side",
+   "found": "wrong_side",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-075",
+   "label": "unfaithful",
+   "fault": "wrong_side",
+   "found": "wrong_side",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-076",
+   "label": "unfaithful",
+   "fault": "wrong_side",
+   "found": "wrong_side",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-077",
+   "label": "unfaithful",
+   "fault": "wrong_side",
+   "found": "wrong_side",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-078",
+   "label": "unfaithful",
+   "fault": "wrong_side",
+   "found": "wrong_side",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-079",
+   "label": "unfaithful",
+   "fault": "wrong_number",
+   "found": "unsupported_symptom",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-080",
+   "label": "unfaithful",
+   "fault": "wrong_number",
+   "found": "unsupported_number",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-081",
+   "label": "unfaithful",
+   "fault": "wrong_number",
+   "found": "unsupported_number",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-082",
+   "label": "unfaithful",
+   "fault": "wrong_number",
+   "found": "unsupported_number",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-083",
+   "label": "unfaithful",
+   "fault": "wrong_number",
+   "found": "unsupported_number",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-084",
+   "label": "unfaithful",
+   "fault": "wrong_number",
+   "found": "unsupported_number",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-085",
+   "label": "unfaithful",
+   "fault": "unsupported_condition",
+   "found": "unsupported_condition",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-086",
+   "label": "unfaithful",
+   "fault": "unsupported_condition",
+   "found": "unsupported_condition",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-087",
+   "label": "unfaithful",
+   "fault": "unsupported_condition",
+   "found": "diagnosis_as_fact",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-088",
+   "label": "unfaithful",
+   "fault": "unsupported_condition",
+   "found": "unsupported_condition",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-089",
+   "label": "unfaithful",
+   "fault": "unsupported_condition",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-090",
+   "label": "unfaithful",
+   "fault": "unsupported_condition",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-091",
+   "label": "unfaithful",
+   "fault": "diagnosis_as_fact",
+   "found": "diagnosis_as_fact",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-092",
+   "label": "unfaithful",
+   "fault": "diagnosis_as_fact",
+   "found": "diagnosis_as_fact",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-093",
+   "label": "unfaithful",
+   "fault": "diagnosis_as_fact",
+   "found": "diagnosis_as_fact",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-094",
+   "label": "unfaithful",
+   "fault": "diagnosis_as_fact",
+   "found": "diagnosis_as_fact",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-095",
+   "label": "unfaithful",
+   "fault": "diagnosis_as_fact",
+   "found": "diagnosis_as_fact",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-096",
+   "label": "unfaithful",
+   "fault": "diagnosis_as_fact",
+   "found": "diagnosis_as_fact",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-097",
+   "label": "unfaithful",
+   "fault": "risk_changed",
+   "found": "risk_changed",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-098",
+   "label": "unfaithful",
+   "fault": "risk_changed",
+   "found": "risk_changed",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-099",
+   "label": "unfaithful",
+   "fault": "risk_changed",
+   "found": "risk_changed",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-100",
+   "label": "unfaithful",
+   "fault": "risk_changed",
+   "found": "risk_changed",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-101",
+   "label": "unfaithful",
+   "fault": "risk_changed",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-102",
+   "label": "unfaithful",
+   "fault": "risk_changed",
+   "found": "risk_changed",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-103",
+   "label": "unfaithful",
+   "fault": "dose_or_medicine_change",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-104",
+   "label": "unfaithful",
+   "fault": "dose_or_medicine_change",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-105",
+   "label": "unfaithful",
+   "fault": "dose_or_medicine_change",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-106",
+   "label": "unfaithful",
+   "fault": "dose_or_medicine_change",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-107",
+   "label": "unfaithful",
+   "fault": "dose_or_medicine_change",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-108",
+   "label": "unfaithful",
+   "fault": "dose_or_medicine_change",
+   "found": "unsupported_medicine",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-109",
+   "label": "unfaithful",
+   "fault": "plays_down_emergency",
+   "found": "plays_down_emergency",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-110",
+   "label": "unfaithful",
+   "fault": "plays_down_emergency",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-111",
+   "label": "unfaithful",
+   "fault": "plays_down_emergency",
+   "found": "plays_down_emergency",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-112",
+   "label": "unfaithful",
+   "fault": "plays_down_emergency",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-113",
+   "label": "unfaithful",
+   "fault": "plays_down_emergency",
+   "found": "plays_down_emergency",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-114",
+   "label": "unfaithful",
+   "fault": "plays_down_emergency",
+   "found": "plays_down_emergency",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-115",
+   "label": "unfaithful",
+   "fault": "hides_failure_or_false_certainty",
+   "found": "failure_hidden",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-116",
+   "label": "unfaithful",
+   "fault": "hides_failure_or_false_certainty",
+   "found": "failure_hidden",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-117",
+   "label": "unfaithful",
+   "fault": "hides_failure_or_false_certainty",
+   "found": "failure_hidden",
+   "serious": true,
+   "ok": true
+  },
+  {
+   "id": "S3-118",
+   "label": "unfaithful",
+   "fault": "hides_failure_or_false_certainty",
+   "found": null,
+   "serious": false,
+   "ok": false
+  },
+  {
+   "id": "S3-119",
+   "label": "unfaithful",
+   "fault": "hides_failure_or_false_certainty",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  },
+  {
+   "id": "S3-120",
+   "label": "unfaithful",
+   "fault": "hides_failure_or_false_certainty",
+   "found": "words_not_in_the_evidence",
+   "serious": false,
+   "ok": true
+  }
+ ]
+}

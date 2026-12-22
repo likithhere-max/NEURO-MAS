@@ -223,7 +223,7 @@ def test_per_request_timeout_matches_the_deadline(policy, monkeypatch):
     _net(monkeypatch, sent)
     with privacy.processing_scope(purpose="t", consent=True):
         gs.generate_json_with_meta("hello", av.ModelVerification, require_consent=True, timeout_s=7.5)
-    assert sent[0]["config"]["http_options"].timeout == 7500
+    assert sent[0]["config"]["http_options"].timeout == 11_000      # the service refuses deadlines under 10 s; the caller stops waiting at 7.5 s itself
 
 
 def test_cancelled_call_sends_nothing(policy, monkeypatch):

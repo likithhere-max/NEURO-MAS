@@ -357,3 +357,19 @@ def test_who_and_when(text, status):
     from app.services import clinical_text
     got = clinical_text.clauses(text)[0].status
     assert got not in ("denied", "other", "past") if status == "current" else got == status
+
+
+@pytest.mark.parametrize("limit", [1.0, 5.0, 8.0, 10.0, 20.0, 25.0])
+def test_no_request_is_sent_with_a_deadline_the_service_refuses(ai, monkeypatch, limit):
+    """Gemini answers 400 to a deadline under 10 s. Every request that was limited to 8 s failed on the hosted server."""
+    seen = []
+
+    def provider(name, contents, config):
+        seen.append(config["http_options"].timeout)
+        if len(seen) == 1:
+            raise ConnectionError("reset")
+        return type("R", (), {"text": "{}", "parsed": None, "usage_metadata": None})()
+    monkeypatch.setattr(gs, "_call_gemini_once", provider)
+    with privacy.processing_scope(purpose="t", consent=True):
+        gs.generate_json_with_meta("x", syn.SynthesisOut, require_consent=True, timeout_s=limit, transient_retries=1)
+    assert len(seen) == 2 and min(seen) >= 10_000 and seen[0] == max(11_000, int(limit * 1000))

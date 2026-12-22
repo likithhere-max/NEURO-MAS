@@ -1,0 +1,176 @@
+{
+ "date": "2026-12-22T21:00:04+0530",
+ "environment": "disposable local stack + production Next.js build + Chrome",
+ "results": [
+  {
+   "check": "login with a real API and database",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "patient list shows own patient",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "patient list hides another clinician's patient",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "assessment completes through the UI",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "AI review shown as not run without consent (never as completed)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "unassessable risk is not shown as 'low'",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the symptom screen says AI processing is off and what that means",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "fixed template shown without consent, with the patient's own words and no claim of being checked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the template shows no score beside a condition",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "analysis page: scores labelled as similarity, not probability",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "analysis page: template shown, detail marked as not checked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chat without consent: says AI is off and answers from the record",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "emergency is shown prominently",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the template opens with the emergency message",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "consent card lists all uses, limits and withdrawal",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "agreement cannot be recorded without the confirmation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "consent recorded through the UI",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "consent withdrawn through the UI",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "another clinician's patient is not shown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "after sign-out the patient's data is not shown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "after sign-out no token remains in the browser",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no uncaught page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "prototype notice before sign-in: invented patients only, AI service named, not called anonymous",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sign-up asks to use invented information only",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "final AI explanation is shown, labelled as AI wording and as no diagnosis",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "each step of the run is shown with what happened",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "a sentence can be traced to the patient's words",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the review ran before the explanation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "after turning AI off for the patient nothing is sent and fixed text is shown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "master switch off: the screens say so, the assessment works, nothing is sent",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "analysis page has no sideways scrolling at 390 px",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "analysis page has no sideways scrolling at 820 px",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "analysis page has no sideways scrolling at 1440 px",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no uncaught page errors with the prototype settings",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

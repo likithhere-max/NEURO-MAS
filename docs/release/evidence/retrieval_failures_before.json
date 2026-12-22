@@ -1,0 +1,853 @@
+{
+ "n": 68,
+ "stages": {
+  "vocabulary": 12,
+  "ranking": 12,
+  "ok": 39,
+  "extraction": 1,
+  "kb_coverage": 4
+ },
+ "expected_supported": "51/68",
+ "ceiling_note": "a case whose condition is not 'supported' cannot be found by ANY retriever, embeddings included",
+ "rows": [
+  {
+   "id": "H001",
+   "expect": "NEURO-EPI-001",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-AD-003",
+    "NEURO-TN-016"
+   ],
+   "query": "people at school keep telling me I zone out for like 10 seconds, just staring and smacking my lips, then I carry on like nothing happend. it happens loads of times a day and I dont remember any of it memory loss memory loss (patient wrote \"do not remember\")"
+  },
+  {
+   "id": "H002",
+   "expect": "NEURO-EPI-001",
+   "stage": "ranking",
+   "supported": true,
+   "rank": null,
+   "top3": [
+    "NEURO-MEN-015",
+    "NEURO-PD-002"
+   ],
+   "query": "Woke up on the kitchen floor with a really sore bitten tongue and I'd wet myself. My wife says I went stiff and then was jerking all over for about two minutes, and I was confused and sleepy for an hour after. stiffness (rigidity) stiffness (rigidity) (patient wrote \"stiff\")"
+  },
+  {
+   "id": "H003",
+   "expect": "NEURO-EPI-001",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-PN-005"
+   ],
+   "query": "I get this weird rising feeling from my stomach and smell burning rubber that isnt there, then I lose a few minutes. my friends say I fiddle with my shirt buttons and dont answer them when its happening"
+  },
+  {
+   "id": "H004",
+   "expect": "NEURO-EPI-001",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-TN-016"
+   ],
+   "query": "had another fit last night, shaking all over, then slept for hours after. thats the third one this year"
+  },
+  {
+   "id": "H005",
+   "expect": "NEURO-PD-002",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-ET-014"
+   ],
+   "query": "My right thumb and fingers do a rolling sort of movement when the hand is just resting on my lap, it stops when I pick up my mug. Also my handwriting has gone really small and cramped. handwriting change (right) handwriting change (patient wrote \"handwriting has gone really small\")"
+  },
+  {
+   "id": "H006",
+   "expect": "NEURO-PD-002",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-PD-002",
+    "NEURO-HD-008",
+    "NEURO-PN-005"
+   ],
+   "query": "ive got so slow at everything, doing up buttons takes ages, I shuffle when I walk and my wife says my face has gone blank, no expression. slowness of movement (bradykinesia) slowness of movement (bradykinesia) (patient wrote \"i have got so slow\") walking or gait changes walking or gait changes (patient wrote \"shuffle\")"
+  },
+  {
+   "id": "H007",
+   "expect": "NEURO-PD-002",
+   "stage": "ranking",
+   "supported": true,
+   "rank": null,
+   "top3": [
+    "NEURO-STR-004",
+    "NEURO-MEN-015",
+    "NEURO-MS-006"
+   ],
+   "query": "I feel stiff like a robot, my arms don't swing when I walk anymore and I almost topple when I turn round. My voice has gone very quiet, people keep asking me to speak up. balance problems balance problems (patient wrote \"almost topple\") speech difficulty speech difficulty (recurring; patient wrote \"asking me to speak up\") stiffness (rigidity) stiffness (rigidity) (patient wrote \"stiff\")"
+  },
+  {
+   "id": "H008",
+   "expect": "NEURO-PD-002",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-PD-002",
+    "NEURO-ET-014"
+   ],
+   "query": "slight trembling in one hand when its resting and I'm moving slower generally. about a year now resting tremor resting tremor (patient wrote \"trembling in one hand when it is resting\") slowness of movement (bradykinesia) slowness of movement (bradykinesia) (patient wrote \"i am moving slower\")"
+  },
+  {
+   "id": "H009",
+   "expect": "NEURO-AD-003",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-AD-003"
+   ],
+   "query": "I keep forgetting conversations from yesterday and ask the same questions again and again. It has been creeping up for about 2 years. memory loss memory loss (recurring; patient wrote \"forgetting\")"
+  },
+  {
+   "id": "H010",
+   "expect": "NEURO-AD-003",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-AD-003"
+   ],
+   "query": "misplacing things constantly, found my keys in the fridge, sometimes cant remember my grandkids names, and I just cant manage paying the bills anymore, used to be so organised memory loss memory loss (constantly; patient wrote \"misplacing\")"
+  },
+  {
+   "id": "H011",
+   "expect": "NEURO-AD-003",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-AD-003",
+    "NEURO-PD-002"
+   ],
+   "query": "memory getting slowly worse, I'm 74. new stuff just doesn't stick but I remember my childhood fine memory loss memory loss (patient wrote \"memory\") slowness of movement (bradykinesia) slowness of movement (bradykinesia) (patient wrote \"slowly worse, i am\")"
+  },
+  {
+   "id": "H012",
+   "expect": "NEURO-AD-003",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-AD-003"
+   ],
+   "query": "Can't find the right words anymore, I repeat the same stories, I got mixed up about what day it is and I left the cooker on twice this month. word-finding difficulty (mixed) word-finding difficulty (patient wrote \"find the right words\")"
+  },
+  {
+   "id": "H013",
+   "expect": "NEURO-STR-004",
+   "stage": "ok",
+   "supported": true,
+   "rank": 3,
+   "top3": [
+    "NEURO-TIA-013",
+    "NEURO-AD-003",
+    "NEURO-STR-004"
+   ],
+   "query": "About an hour ago my face dropped on the right side, my right arm went weak and I can't get my words out properly. speech difficulty (right) speech difficulty (patient wrote \"weak and i cannot get my words\") word-finding difficulty (right) word-finding difficulty (patient wrote \"cannot get my words\")"
+  },
+  {
+   "id": "H014",
+   "expect": "NEURO-STR-004",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-PD-002",
+    "NEURO-HD-008",
+    "NEURO-PN-005"
+   ],
+   "query": "suddenly cant see anything on the left side out of either eye and my left leg is dragging. started at breakfast this morning and still the same walking or gait changes (left) walking or gait changes (patient wrote \"leg is dragging\")"
+  },
+  {
+   "id": "H015",
+   "expect": "NEURO-STR-004",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-STR-004",
+    "NEURO-TIA-013",
+    "NEURO-PN-005"
+   ],
+   "query": "woke up and my left arm and leg are numb and heavy and my speech is slurred, its still like this 5 hours later numbness or tingling (left) numbness or tingling (patient wrote \"numb\") speech difficulty (left) speech difficulty (patient wrote \"slurred\")"
+  },
+  {
+   "id": "H016",
+   "expect": "NEURO-STR-004",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-STR-004",
+    "NEURO-TIA-013",
+    "NEURO-MS-006"
+   ],
+   "query": "All of a sudden 2 hrs ago I got really dizzy, cant walk in a straight line, seeing double and my speech is slurry. Still there now. blurred vision blurred vision (patient wrote \"seeing double\") dizziness dizziness (patient wrote \"dizzy\") speech difficulty speech difficulty (patient wrote \"slurry\") walking or gait changes walking or gait changes (patient wrote \"cannot walk\")"
+  },
+  {
+   "id": "H017",
+   "expect": "NEURO-PN-005",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-PN-005",
+    "NEURO-ET-014",
+    "NEURO-STR-004"
+   ],
+   "query": "Burning and pins and needles in both feet, worse at night, it feels like I'm wearing socks when I'm not. I've had diabetes for 15 years. numbness or tingling (bilateral) numbness or tingling (patient wrote \"pins and needles\")"
+  },
+  {
+   "id": "H018",
+   "expect": "NEURO-PN-005",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-PN-005",
+    "NEURO-STR-004",
+    "NEURO-TIA-013"
+   ],
+   "query": "numbness creeping up from my toes to my ankles over months and now its starting in my fingertips too. I keep tripping on rugs because I cant feel my feet properly falls falls (recurring; patient wrote \"keep tripping\") numbness or tingling numbness or tingling (patient wrote \"numbness\")"
+  },
+  {
+   "id": "H019",
+   "expect": "NEURO-PN-005",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-PN-005",
+    "NEURO-STR-004",
+    "NEURO-TIA-013"
+   ],
+   "query": "feet feel like I'm walking on pebbles and they tingle all the time, both of them numbness or tingling numbness or tingling (all the time; patient wrote \"tingle\")"
+  },
+  {
+   "id": "H020",
+   "expect": "NEURO-PN-005",
+   "stage": "ranking",
+   "supported": true,
+   "rank": null,
+   "top3": [
+    "NEURO-TN-016"
+   ],
+   "query": "Electric shock like pains in my feet and lower legs, I can't stand the bedsheet touching them at night. I'll be honest I drink quite a lot."
+  },
+  {
+   "id": "H021",
+   "expect": "NEURO-MS-006",
+   "stage": "ranking",
+   "supported": true,
+   "rank": 5,
+   "top3": [
+    "NEURO-STR-004",
+    "NEURO-PN-005",
+    "NEURO-TIA-013"
+   ],
+   "query": "I'm 29. Last year I lost most of the vision in my right eye for a few weeks and it hurt to move the eye, it came back. Now my legs are tingly and weak and I have to rush to the toilet to pee. numbness or tingling numbness or tingling (patient wrote \"tingly\")"
+  },
+  {
+   "id": "H022",
+   "expect": "NEURO-MS-006",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-TN-016",
+    "NEURO-STR-004",
+    "NEURO-PN-005"
+   ],
+   "query": "when I bend my head forward I get an electric shock running down my spine into my legs. also numbness down one side of my body that came on over a few days numbness or tingling numbness or tingling (patient wrote \"numbness\")"
+  },
+  {
+   "id": "H023",
+   "expect": "NEURO-MS-006",
+   "stage": "ok",
+   "supported": true,
+   "rank": 3,
+   "top3": [
+    "NEURO-TN-016",
+    "NEURO-STR-004",
+    "NEURO-MS-006"
+   ],
+   "query": "Episodes of numbness and blurry vision that come and go over the past couple of years, each one lasting a few weeks. I'm exhausted all the time and hot showers make everything worse. blurred vision blurred vision (patient wrote \"blurry\") fatigue fatigue (all the time; patient wrote \"exhausted\") numbness or tingling numbness or tingling (patient wrote \"numbness\")"
+  },
+  {
+   "id": "H024",
+   "expect": "NEURO-MS-006",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-MS-006",
+    "NEURO-HD-008",
+    "NEURO-STR-004"
+   ],
+   "query": "balance is off, legs feel heavy, and my vision went double for a couple of weeks. 34 yr old woman balance problems balance problems (patient wrote \"balance\") blurred vision blurred vision (patient wrote \"vision went double\")"
+  },
+  {
+   "id": "H025",
+   "expect": "NEURO-ALS-007",
+   "stage": "ok",
+   "supported": true,
+   "rank": 2,
+   "top3": [
+    "NEURO-ET-014",
+    "NEURO-ALS-007",
+    "NEURO-GBS-010"
+   ],
+   "query": "My right hand has gone weak, I can't turn keys, and the muscle between my thumb and first finger has wasted away. I see little twitches under the skin on my arms. tremor tremor (patient wrote \"twitch under the skin on my arms\")"
+  },
+  {
+   "id": "H026",
+   "expect": "NEURO-ALS-007",
+   "stage": "ranking",
+   "supported": true,
+   "rank": null,
+   "top3": [
+    "NEURO-STR-004",
+    "NEURO-BP-012",
+    "NEURO-TIA-013"
+   ],
+   "query": "my speech is getting slurred and I choke on drinks, my tongue looks like its quivering when I look in the mirror. legs getting weak too, over about 8 months tremor during movement tremor during movement (patient wrote \"drinks, my tongue looks like it is quivering\") speech difficulty speech difficulty (patient wrote \"slurred\")"
+  },
+  {
+   "id": "H027",
+   "expect": "NEURO-ALS-007",
+   "stage": "ranking",
+   "supported": true,
+   "rank": null,
+   "top3": [
+    "NEURO-ET-014",
+    "NEURO-STR-004",
+    "NEURO-PD-002"
+   ],
+   "query": "foot drop on the left that started a year ago, now the other leg is weak as well and the muscles keep twitching and cramping tremor (left) tremor (recurring; patient wrote \"leg is weak as well and the muscles keep twitching\")"
+  },
+  {
+   "id": "H028",
+   "expect": "NEURO-ALS-007",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-ALS-007",
+    "NEURO-ET-014",
+    "NEURO-GBS-010"
+   ],
+   "query": "Slowly losing strength in my arms and legs, muscle twitching everywhere, but feeling is completely normal. tremor tremor (patient wrote \"arms and legs, muscle twitching\")"
+  },
+  {
+   "id": "H029",
+   "expect": "NEURO-HD-008",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-AD-003"
+   ],
+   "query": "I can't stop these little jerky dancing movements, my hands and face keep fidgeting on their own. My mood is all over the place and I'm getting forgetful. memory loss memory loss (patient wrote \"forgetful\")"
+  },
+  {
+   "id": "H030",
+   "expect": "NEURO-HD-008",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [],
+   "query": "people say I look restless, I keep twitching and pulling faces without meaning to. im 42 and ive become really irritable and cant plan anything anymore"
+  },
+  {
+   "id": "H031",
+   "expect": "NEURO-HD-008",
+   "stage": "ok",
+   "supported": true,
+   "rank": 2,
+   "top3": [
+    "NEURO-MS-006",
+    "NEURO-HD-008",
+    "NEURO-PD-002"
+   ],
+   "query": "My walking has got strange, lurching like I'm drunk, and I get random jerky movements in my arms. Getting depressed and clumsy too. balance problems balance problems (patient wrote \"lurching\") coordination problems coordination problems (patient wrote \"clumsy\") low mood low mood (patient wrote \"depressed\") walking or gait changes walking or gait changes (patient wrote \"walking has got strange\")"
+  },
+  {
+   "id": "H032",
+   "expect": "NEURO-HD-008",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-PD-002"
+   ],
+   "query": "uncontrollable writhing movements slowly worse over a few years, trouble swallowing and my thinking is slower slowness of movement (bradykinesia) slowness of movement (bradykinesia) (patient wrote \"movements slowly\")"
+  },
+  {
+   "id": "H033",
+   "expect": "NEURO-MG-009",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-STR-004",
+    "NEURO-TIA-013",
+    "NEURO-MS-006"
+   ],
+   "query": "My eyelids droop more and more as the day goes on and by the evening I'm seeing double. Better after I have a nap. blurred vision blurred vision (patient wrote \"seeing double\")"
+  },
+  {
+   "id": "H034",
+   "expect": "NEURO-MG-009",
+   "stage": "ranking",
+   "supported": true,
+   "rank": null,
+   "top3": [
+    "NEURO-ET-014",
+    "NEURO-STR-004",
+    "NEURO-TIA-013"
+   ],
+   "query": "chewing gets so tiring halfway through dinner that I have to hold my jaw up with my hand, and my voice goes nasal if I talk for a long time speech difficulty speech difficulty (patient wrote \"voice goes nasal\")"
+  },
+  {
+   "id": "H035",
+   "expect": "NEURO-MG-009",
+   "stage": "ok",
+   "supported": true,
+   "rank": 3,
+   "top3": [
+    "NEURO-BP-012",
+    "NEURO-STR-004",
+    "NEURO-MG-009"
+   ],
+   "query": "arms go weak when I hold them up to wash my hair but they're fine after a rest. one droopy eye"
+  },
+  {
+   "id": "H036",
+   "expect": "NEURO-MG-009",
+   "stage": "ok",
+   "supported": true,
+   "rank": 3,
+   "top3": [
+    "NEURO-ALS-007",
+    "NEURO-GBS-010",
+    "NEURO-MG-009"
+   ],
+   "query": "Muscle weakness that gets worse the more I use the muscle and better with rest, mostly my eyes and neck."
+  },
+  {
+   "id": "H037",
+   "expect": "NEURO-GBS-010",
+   "stage": "ranking",
+   "supported": true,
+   "rank": null,
+   "top3": [
+    "NEURO-PN-005",
+    "NEURO-BP-012",
+    "NEURO-STR-004"
+   ],
+   "query": "Two weeks after a bad stomach bug my feet started tingling, and now in 3 days my legs are so weak I can barely get up the stairs. It's spreading into my arms. numbness or tingling numbness or tingling (patient wrote \"tingling\")"
+  },
+  {
+   "id": "H038",
+   "expect": "NEURO-GBS-010",
+   "stage": "ok",
+   "supported": true,
+   "rank": 3,
+   "top3": [
+    "NEURO-ALS-007",
+    "NEURO-BP-012",
+    "NEURO-GBS-010"
+   ],
+   "query": "weakness started in both legs and is moving up fast. the doctor tapped my knees and got nothing, no reflex. had flu a couple of weeks ago"
+  },
+  {
+   "id": "H039",
+   "expect": "NEURO-GBS-010",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-PN-005",
+    "NEURO-STR-004",
+    "NEURO-TIA-013"
+   ],
+   "query": "tingling hands and feet then getting weaker every day, now its hard to stand up, my back aches too. all started after a cold numbness or tingling numbness or tingling (every day; patient wrote \"tingling\")"
+  },
+  {
+   "id": "H040",
+   "expect": "NEURO-GBS-010",
+   "stage": "ranking",
+   "supported": true,
+   "rank": null,
+   "top3": [
+    "NEURO-ET-014",
+    "NEURO-AD-003",
+    "NEURO-MS-006"
+   ],
+   "query": "Both legs went weak over a few days, now both sides of my face feel weak and I'm getting short of breath. fatigue (bilateral) fatigue (patient wrote \"feel weak\")"
+  },
+  {
+   "id": "H041",
+   "expect": "NEURO-MIG-011",
+   "stage": "ok",
+   "supported": true,
+   "rank": 3,
+   "top3": [
+    "NEURO-TN-016",
+    "NEURO-BP-012",
+    "NEURO-MIG-011"
+   ],
+   "query": "Throbbing pain on one side of my head, I have to lie in a dark room because light and noise are unbearable, and I throw up. Lasts most of the day, happens a few times a month. light sensitivity light sensitivity (patient wrote \"light and noise are unbearable\") nausea nausea (patient wrote \"throw up\")"
+  },
+  {
+   "id": "H042",
+   "expect": "NEURO-MIG-011",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-MIG-011",
+    "NEURO-MEN-015",
+    "NEURO-STR-004"
+   ],
+   "query": "before the headache starts I see zigzag shimmery lines for about 20 mins, then a pounding headache behind my left eye and I feel sick headache (left) headache (patient wrote \"headache\") nausea (left) nausea (patient wrote \"feel sick\")"
+  },
+  {
+   "id": "H043",
+   "expect": "NEURO-MIG-011",
+   "stage": "ok",
+   "supported": true,
+   "rank": 2,
+   "top3": [
+    "NEURO-MEN-015",
+    "NEURO-MIG-011",
+    "NEURO-STR-004"
+   ],
+   "query": "bad headaches around my period, pulsing, worse when I move about, I feel nauseous headache headache (patient wrote \"headaches\") nausea nausea (patient wrote \"nauseous\")"
+  },
+  {
+   "id": "H044",
+   "expect": "NEURO-MIG-011",
+   "stage": "ranking",
+   "supported": true,
+   "rank": 4,
+   "top3": [
+    "NEURO-STR-004",
+    "NEURO-TN-016",
+    "NEURO-MEN-015"
+   ],
+   "query": "Recurring headaches since I was a teenager, usually one sided, I need to sleep them off. headache headache (patient wrote \"headaches\")"
+  },
+  {
+   "id": "H045",
+   "expect": "NEURO-BP-012",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-BP-012"
+   ],
+   "query": "Woke up and the right side of my face won't move. I can't close my right eye or smile on that side and food falls out of my mouth. My forehead won't wrinkle on that side either. falls (right) falls (patient wrote \"falls\")"
+  },
+  {
+   "id": "H046",
+   "expect": "NEURO-BP-012",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-BP-012"
+   ],
+   "query": "my face is lopsided since yesterday, left side drooping, sounds are too loud in my left ear and food tastes weird. arms and legs totally fine"
+  },
+  {
+   "id": "H047",
+   "expect": "NEURO-BP-012",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-BP-012",
+    "NEURO-STR-004"
+   ],
+   "query": "I cant shut my eye properly on one side and that side of my mouth droops. came on over a day, had an ache behind the ear the day before"
+  },
+  {
+   "id": "H048",
+   "expect": "NEURO-BP-012",
+   "stage": "ranking",
+   "supported": true,
+   "rank": null,
+   "top3": [
+    "NEURO-PN-005",
+    "NEURO-STR-004",
+    "NEURO-TIA-013"
+   ],
+   "query": "Half my face went sort of numb and droopy overnight, I'm dribbling when I drink. numbness or tingling numbness or tingling (patient wrote \"numb\")"
+  },
+  {
+   "id": "H049",
+   "expect": "NEURO-TIA-013",
+   "stage": "extraction",
+   "supported": false,
+   "rank": null,
+   "top3": [],
+   "query": "I feel fine now."
+  },
+  {
+   "id": "H050",
+   "expect": "NEURO-TIA-013",
+   "stage": "vocabulary",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-TN-016"
+   ],
+   "query": "earlier today for a few minutes it was like a curtain came down over my right eye, then it lifted again by itself"
+  },
+  {
+   "id": "H051",
+   "expect": "NEURO-TIA-013",
+   "stage": "ranking",
+   "supported": true,
+   "rank": 4,
+   "top3": [
+    "NEURO-AD-003",
+    "NEURO-STR-004",
+    "NEURO-MS-006"
+   ],
+   "query": "Had a short spell where I couldn't find my words and my right hand was clumsy, lasted maybe 10 min, gone now. I'm 68 with high blood pressure. coordination problems (right) coordination problems (patient wrote \"clumsy\") word-finding difficulty (right) word-finding difficulty (patient wrote \"find my words\")"
+  },
+  {
+   "id": "H052",
+   "expect": "NEURO-TIA-013",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-TIA-013",
+    "NEURO-STR-004",
+    "NEURO-PN-005"
+   ],
+   "query": "brief episodes of face tingling and arm weakness that go away within half an hour, had two this week numbness or tingling numbness or tingling (episodes; patient wrote \"tingling\")"
+  },
+  {
+   "id": "H053",
+   "expect": "NEURO-ET-014",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-ET-014",
+    "NEURO-PD-002"
+   ],
+   "query": "Both hands tremble when I hold a cup or write, A glass of wine calms it down. tremor during movement (bilateral) tremor during movement (patient wrote \"tremble when i hold\")"
+  },
+  {
+   "id": "H054",
+   "expect": "NEURO-ET-014",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-ET-014",
+    "NEURO-STR-004",
+    "NEURO-TIA-013"
+   ],
+   "query": "my head nods like 'no no' without me meaning it and my voice wobbles, has slowly been getting more over 10 years speech difficulty speech difficulty (patient wrote \"voice wobbles, has slowly\")"
+  },
+  {
+   "id": "H055",
+   "expect": "NEURO-ET-014",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-ET-014",
+    "NEURO-PD-002"
+   ],
+   "query": "Trembling when I try to thread a needle or eat soup, the spoon rattles on the bowl. tremor during movement tremor during movement (patient wrote \"trembling when i try to thread\")"
+  },
+  {
+   "id": "H056",
+   "expect": "NEURO-ET-014",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-ET-014",
+    "NEURO-PD-002"
+   ],
+   "query": "shaky when using my hands, for years now tremor during movement tremor during movement (patient wrote \"shaky when using\")"
+  },
+  {
+   "id": "H057",
+   "expect": "NEURO-MEN-015",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-MEN-015",
+    "NEURO-MIG-011",
+    "NEURO-TN-016"
+   ],
+   "query": "Worst headache ever, fever 39. 5, my neck is so stiff I can't put my chin on my chest, light hurts my eyes and I keep vomiting. headache headache (patient wrote \"headache\") light sensitivity light sensitivity (patient wrote \"light hurts\") nausea nausea (patient wrote \"vomiting\") neck pain neck pain (patient wrote \"neck is so stiff\") stiffness (rigidity) stiffness (rigidity) (patient wrote \"stiff\")"
+  },
+  {
+   "id": "H058",
+   "expect": "NEURO-MEN-015",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-MEN-015",
+    "NEURO-BP-012",
+    "NEURO-MS-006"
+   ],
+   "query": "high fever and confused since this afternoon and now there's a rash of purple spots that dont fade when I press a glass on them. my neck hurts neck pain neck pain (patient wrote \"neck hurts\")"
+  },
+  {
+   "id": "H059",
+   "expect": "NEURO-MEN-015",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-MEN-015",
+    "NEURO-BP-012",
+    "NEURO-STR-004"
+   ],
+   "query": "in my college dorm, really bad headache, fever, stiff neck, and I feel really drowsy headache headache (patient wrote \"headache\") neck pain neck pain (patient wrote \"stiff neck\") stiffness (rigidity) stiffness (rigidity) (patient wrote \"stiff\")"
+  },
+  {
+   "id": "H060",
+   "expect": "NEURO-MEN-015",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-MEN-015",
+    "NEURO-TN-016",
+    "NEURO-BP-012"
+   ],
+   "query": "Fever with a headache and I can't stand bright light, my neck aches when I bend it. headache headache (patient wrote \"headache\") light sensitivity light sensitivity (patient wrote \"cannot stand bright\") neck pain neck pain (patient wrote \"neck aches\")"
+  },
+  {
+   "id": "H061",
+   "expect": "NEURO-TN-016",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-TN-016"
+   ],
+   "query": "Stabbing electric shocks in my right cheek and jaw, a few seconds each, set off by brushing my teeth or a breeze on my face. Dozens a day."
+  },
+  {
+   "id": "H062",
+   "expect": "NEURO-TN-016",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-TN-016",
+    "NEURO-BP-012",
+    "NEURO-STR-004"
+   ],
+   "query": "lightning pain along my lower jaw when I chew or talk, I'm scared to eat. in between attacks Im completely fine speech difficulty speech difficulty (patient wrote \"lower jaw when i chew or talk\")"
+  },
+  {
+   "id": "H063",
+   "expect": "NEURO-TN-016",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-TN-016",
+    "NEURO-PN-005",
+    "NEURO-BP-012"
+   ],
+   "query": "sharp shooting pain on one side of my face when I touch my upper lip, like being stabbed with a knife"
+  },
+  {
+   "id": "H064",
+   "expect": "NEURO-TN-016",
+   "stage": "ok",
+   "supported": true,
+   "rank": 1,
+   "top3": [
+    "NEURO-TN-016",
+    "NEURO-BP-012",
+    "NEURO-MS-006"
+   ],
+   "query": "Face pain that comes in brief jolts, triggered by washing my face."
+  },
+  {
+   "id": "H065",
+   "expect": "NEURO-RE-017",
+   "stage": "kb_coverage",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-EPI-001",
+    "NEURO-ET-014",
+    "NEURO-MEN-015"
+   ],
+   "query": "I'm 13. My left hand and the left side of my face keep jerking, it barely stops even when I sleep, it's been going for months. My left arm is getting weaker and my seizures are getting more often even on 3 different medicines. sleep problems (left) sleep problems (recurring; patient wrote \"barely stops even when i sleep\")"
+  },
+  {
+   "id": "H066",
+   "expect": "NEURO-RE-017",
+   "stage": "kb_coverage",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-EPI-001",
+    "NEURO-MEN-015"
+   ],
+   "query": "seizures on one side of my body that wont stop with meds, that side getting weaker and weaker, my school work has gone downhill. the MRI said one side of my brain is shrinking"
+  },
+  {
+   "id": "H067",
+   "expect": "NEURO-RE-017",
+   "stage": "kb_coverage",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-MS-006",
+    "NEURO-ET-014",
+    "NEURO-STR-004"
+   ],
+   "query": "constant twitching in my right fingers for weeks nonstop, plus fits, and my right side is getting clumsy. I'm 10 (mum is helping me type) coordination problems (right) coordination problems (patient wrote \"clumsy\") tremor (right) tremor (patient wrote \"twitching in my right fingers\")"
+  },
+  {
+   "id": "H068",
+   "expect": "NEURO-RE-017",
+   "stage": "kb_coverage",
+   "supported": false,
+   "rank": null,
+   "top3": [
+    "NEURO-BP-012"
+   ],
+   "query": "Fits that started 2 years ago when I was a kid, always on the same side, and now that side is weak and getting worse."
+  }
+ ]
+}

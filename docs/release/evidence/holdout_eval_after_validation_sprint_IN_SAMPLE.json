@@ -1,0 +1,3136 @@
+{
+ "retrieval": {
+  "kb": "live",
+  "top1_all_positive": {
+   "k": 42,
+   "n": 68,
+   "rate": 0.618,
+   "ci95": [
+    0.499,
+    0.724
+   ]
+  },
+  "top3_all_positive": {
+   "k": 57,
+   "n": 68,
+   "rate": 0.838,
+   "ci95": [
+    0.733,
+    0.907
+   ]
+  },
+  "top3_reachable_positive": {
+   "k": 57,
+   "n": 64,
+   "rate": 0.891,
+   "ci95": [
+    0.791,
+    0.946
+   ]
+  },
+  "recall_at_5": {
+   "k": 62,
+   "n": 68,
+   "rate": 0.912,
+   "ci95": [
+    0.821,
+    0.959
+   ]
+  },
+  "no_candidate_on_positive": {
+   "k": 0,
+   "n": 68,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.053
+   ]
+  },
+  "no_match_specificity": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.824,
+    1.0
+   ]
+  },
+  "false_candidate_rate_non_positive": {
+   "k": 0,
+   "n": 18,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.176
+   ]
+  },
+  "false_retrieval_by_kind": {
+   "negated": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.49
+    ]
+   },
+   "historical": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.49
+    ]
+   },
+   "hypothetical": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.49
+    ]
+   },
+   "family": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.49
+    ]
+   },
+   "unrelated": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ]
+   }
+  },
+  "top3_by_condition": {
+   "NEURO-AD-003": "4/4",
+   "NEURO-ALS-007": "4/4",
+   "NEURO-BP-012": "3/4",
+   "NEURO-EPI-001": "4/4",
+   "NEURO-ET-014": "4/4",
+   "NEURO-GBS-010": "1/4",
+   "NEURO-HD-008": "4/4",
+   "NEURO-MEN-015": "4/4",
+   "NEURO-MG-009": "4/4",
+   "NEURO-MIG-011": "4/4",
+   "NEURO-MS-006": "3/4",
+   "NEURO-PD-002": "4/4",
+   "NEURO-PN-005": "4/4",
+   "NEURO-RE-017": "0/4",
+   "NEURO-STR-004": "3/4",
+   "NEURO-TIA-013": "3/4",
+   "NEURO-TN-016": "4/4"
+  },
+  "rows": [
+   {
+    "id": "H001",
+    "expect": "NEURO-EPI-001",
+    "top": [
+     "NEURO-AD-003",
+     "NEURO-EPI-001",
+     "NEURO-TN-016"
+    ],
+    "top5": [
+     "NEURO-AD-003",
+     "NEURO-EPI-001",
+     "NEURO-TN-016"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [
+     "memory loss"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H002",
+    "expect": "NEURO-EPI-001",
+    "top": [
+     "NEURO-MEN-015",
+     "NEURO-EPI-001",
+     "NEURO-PD-002"
+    ],
+    "top5": [
+     "NEURO-MEN-015",
+     "NEURO-EPI-001",
+     "NEURO-PD-002"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [
+     "stiffness (rigidity)"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "Woke up on the kitchen floor with a really sore bitten tongue and I'd wet myself."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H003",
+    "expect": "NEURO-EPI-001",
+    "top": [
+     "NEURO-EPI-001",
+     "NEURO-PN-005"
+    ],
+    "top5": [
+     "NEURO-EPI-001",
+     "NEURO-PN-005"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "I get this weird rising feeling from my stomach and smell burning rubber that isnt there, then I lose a few minutes."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H004",
+    "expect": "NEURO-EPI-001",
+    "top": [
+     "NEURO-EPI-001",
+     "NEURO-MEN-015",
+     "NEURO-TN-016"
+    ],
+    "top5": [
+     "NEURO-EPI-001",
+     "NEURO-MEN-015",
+     "NEURO-TN-016"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "had another fit last night, shaking all over, then slept for hours after."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H005",
+    "expect": "NEURO-PD-002",
+    "top": [
+     "NEURO-PD-002",
+     "NEURO-ET-014"
+    ],
+    "top5": [
+     "NEURO-PD-002",
+     "NEURO-ET-014"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [
+     "handwriting change"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [
+     "right"
+    ],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H006",
+    "expect": "NEURO-PD-002",
+    "top": [
+     "NEURO-PD-002",
+     "NEURO-HD-008",
+     "NEURO-PN-005"
+    ],
+    "top5": [
+     "NEURO-PD-002",
+     "NEURO-HD-008",
+     "NEURO-PN-005"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [
+     "slowness of movement (bradykinesia)",
+     "walking or gait changes"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H007",
+    "expect": "NEURO-PD-002",
+    "top": [
+     "NEURO-MEN-015",
+     "NEURO-PD-002",
+     "NEURO-STR-004"
+    ],
+    "top5": [
+     "NEURO-MEN-015",
+     "NEURO-PD-002",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-HD-008"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "balance problems",
+     "speech difficulty",
+     "stiffness (rigidity)"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H008",
+    "expect": "NEURO-PD-002",
+    "top": [
+     "NEURO-PD-002",
+     "NEURO-ET-014"
+    ],
+    "top5": [
+     "NEURO-PD-002",
+     "NEURO-ET-014"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [
+     "resting tremor",
+     "slowness of movement (bradykinesia)"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H009",
+    "expect": "NEURO-AD-003",
+    "top": [
+     "NEURO-AD-003",
+     "NEURO-GBS-010"
+    ],
+    "top5": [
+     "NEURO-AD-003",
+     "NEURO-GBS-010"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [
+     "memory loss"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H010",
+    "expect": "NEURO-AD-003",
+    "top": [
+     "NEURO-AD-003"
+    ],
+    "top5": [
+     "NEURO-AD-003"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 1,
+    "symptoms_read": [
+     "memory loss"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H011",
+    "expect": "NEURO-AD-003",
+    "top": [
+     "NEURO-AD-003",
+     "NEURO-PD-002"
+    ],
+    "top5": [
+     "NEURO-AD-003",
+     "NEURO-PD-002"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [
+     "memory loss",
+     "slowness of movement (bradykinesia)"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "new stuff just doesn't stick"
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H012",
+    "expect": "NEURO-AD-003",
+    "top": [
+     "NEURO-AD-003"
+    ],
+    "top5": [
+     "NEURO-AD-003"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 1,
+    "symptoms_read": [
+     "word-finding difficulty"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [
+     "mixed"
+    ],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H013",
+    "expect": "NEURO-STR-004",
+    "top": [
+     "NEURO-AD-003",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-AD-003",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-ALS-007",
+     "NEURO-MG-009"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "speech difficulty",
+     "word-finding difficulty"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [
+     "right"
+    ],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H014",
+    "expect": "NEURO-STR-004",
+    "top": [
+     "NEURO-HD-008",
+     "NEURO-PD-002",
+     "NEURO-PN-005"
+    ],
+    "top5": [
+     "NEURO-HD-008",
+     "NEURO-PD-002",
+     "NEURO-PN-005"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [
+     "walking or gait changes"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [
+     "left"
+    ],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H015",
+    "expect": "NEURO-STR-004",
+    "top": [
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-PN-005"
+    ],
+    "top5": [
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-PN-005",
+     "NEURO-ALS-007",
+     "NEURO-MG-009"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "numbness or tingling",
+     "speech difficulty"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [
+     "left"
+    ],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H016",
+    "expect": "NEURO-STR-004",
+    "top": [
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-MG-009"
+    ],
+    "top5": [
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-MG-009",
+     "NEURO-HD-008",
+     "NEURO-PD-002"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "blurred vision",
+     "dizziness",
+     "speech difficulty",
+     "walking or gait changes"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H017",
+    "expect": "NEURO-PN-005",
+    "top": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-ET-014",
+     "NEURO-TN-016"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "numbness or tingling"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [
+     "bilateral"
+    ],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H018",
+    "expect": "NEURO-PN-005",
+    "top": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-GBS-010",
+     "NEURO-MS-006"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "falls",
+     "numbness or tingling"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H019",
+    "expect": "NEURO-PN-005",
+    "top": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-TN-016",
+     "NEURO-GBS-010"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "numbness or tingling"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H020",
+    "expect": "NEURO-PN-005",
+    "top": [
+     "NEURO-TN-016",
+     "NEURO-PN-005"
+    ],
+    "top5": [
+     "NEURO-TN-016",
+     "NEURO-PN-005"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "Electric shock like pains in my feet and lower legs, I can't stand the bedsheet touching them at night."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H021",
+    "expect": "NEURO-MS-006",
+    "top": [
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-MS-006"
+    ],
+    "top5": [
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-MS-006",
+     "NEURO-PN-005",
+     "NEURO-GBS-010"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "numbness or tingling"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "Last year I lost most of the vision in my right eye for a few weeks and it hurt to move the eye, it came back."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H022",
+    "expect": "NEURO-MS-006",
+    "top": [
+     "NEURO-PN-005",
+     "NEURO-TN-016",
+     "NEURO-STR-004"
+    ],
+    "top5": [
+     "NEURO-PN-005",
+     "NEURO-TN-016",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-GBS-010"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "numbness or tingling"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "when I bend my head forward I get an electric shock running down my spine into my legs."
+    ],
+    "sides": [
+     "one_side"
+    ],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H023",
+    "expect": "NEURO-MS-006",
+    "top": [
+     "NEURO-PN-005",
+     "NEURO-MS-006",
+     "NEURO-STR-004"
+    ],
+    "top5": [
+     "NEURO-PN-005",
+     "NEURO-MS-006",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-TN-016"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "blurred vision",
+     "fatigue",
+     "numbness or tingling"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "attribute_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H024",
+    "expect": "NEURO-MS-006",
+    "top": [
+     "NEURO-MS-006",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-MS-006",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-HD-008",
+     "NEURO-TN-016"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "balance problems",
+     "blurred vision"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H025",
+    "expect": "NEURO-ALS-007",
+    "top": [
+     "NEURO-ALS-007",
+     "NEURO-ET-014",
+     "NEURO-TN-016"
+    ],
+    "top5": [
+     "NEURO-ALS-007",
+     "NEURO-ET-014",
+     "NEURO-TN-016",
+     "NEURO-PD-002",
+     "NEURO-GBS-010"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "tremor"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "My right hand has gone weak, I can't turn keys, and the muscle between my thumb and first finger has wasted away."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H026",
+    "expect": "NEURO-ALS-007",
+    "top": [
+     "NEURO-ALS-007",
+     "NEURO-STR-004",
+     "NEURO-MG-009"
+    ],
+    "top5": [
+     "NEURO-ALS-007",
+     "NEURO-STR-004",
+     "NEURO-MG-009",
+     "NEURO-TIA-013",
+     "NEURO-TN-016"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "tremor during movement",
+     "speech difficulty"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "legs getting weak too, over about 8 months"
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H027",
+    "expect": "NEURO-ALS-007",
+    "top": [
+     "NEURO-ET-014",
+     "NEURO-ALS-007",
+     "NEURO-PD-002"
+    ],
+    "top5": [
+     "NEURO-ET-014",
+     "NEURO-ALS-007",
+     "NEURO-PD-002",
+     "NEURO-GBS-010",
+     "NEURO-STR-004"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "tremor"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [
+     "left"
+    ],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H028",
+    "expect": "NEURO-ALS-007",
+    "top": [
+     "NEURO-ET-014",
+     "NEURO-ALS-007",
+     "NEURO-PD-002"
+    ],
+    "top5": [
+     "NEURO-ET-014",
+     "NEURO-ALS-007",
+     "NEURO-PD-002"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [
+     "tremor"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H029",
+    "expect": "NEURO-HD-008",
+    "top": [
+     "NEURO-AD-003",
+     "NEURO-HD-008"
+    ],
+    "top5": [
+     "NEURO-AD-003",
+     "NEURO-HD-008"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [
+     "memory loss"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "I can't stop these little jerky dancing movements, my hands and face keep fidgeting on their own."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H030",
+    "expect": "NEURO-HD-008",
+    "top": [
+     "NEURO-HD-008",
+     "NEURO-AD-003"
+    ],
+    "top5": [
+     "NEURO-HD-008",
+     "NEURO-AD-003"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "people say I look restless, I keep twitching and pulling faces without meaning to."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H031",
+    "expect": "NEURO-HD-008",
+    "top": [
+     "NEURO-HD-008",
+     "NEURO-MS-006",
+     "NEURO-PD-002"
+    ],
+    "top5": [
+     "NEURO-HD-008",
+     "NEURO-MS-006",
+     "NEURO-PD-002",
+     "NEURO-STR-004",
+     "NEURO-PN-005"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "balance problems",
+     "coordination problems",
+     "low mood",
+     "walking or gait changes"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H032",
+    "expect": "NEURO-HD-008",
+    "top": [
+     "NEURO-PD-002",
+     "NEURO-HD-008",
+     "NEURO-ALS-007"
+    ],
+    "top5": [
+     "NEURO-PD-002",
+     "NEURO-HD-008",
+     "NEURO-ALS-007",
+     "NEURO-MS-006",
+     "NEURO-MG-009"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "slowness of movement (bradykinesia)"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H033",
+    "expect": "NEURO-MG-009",
+    "top": [
+     "NEURO-MG-009",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-MG-009",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-MS-006"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 4,
+    "symptoms_read": [
+     "blurred vision"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H034",
+    "expect": "NEURO-MG-009",
+    "top": [
+     "NEURO-MG-009",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-MG-009",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-ALS-007",
+     "NEURO-ET-014"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "speech difficulty"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H035",
+    "expect": "NEURO-MG-009",
+    "top": [
+     "NEURO-MG-009",
+     "NEURO-ALS-007",
+     "NEURO-GBS-010"
+    ],
+    "top5": [
+     "NEURO-MG-009",
+     "NEURO-ALS-007",
+     "NEURO-GBS-010",
+     "NEURO-STR-004",
+     "NEURO-MS-006"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "arms go weak when I hold them up to wash my hair",
+     "one droopy eye"
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented",
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H036",
+    "expect": "NEURO-MG-009",
+    "top": [
+     "NEURO-MG-009",
+     "NEURO-ALS-007",
+     "NEURO-BP-012"
+    ],
+    "top5": [
+     "NEURO-MG-009",
+     "NEURO-ALS-007",
+     "NEURO-BP-012",
+     "NEURO-GBS-010",
+     "NEURO-STR-004"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "Muscle weakness that gets worse the more I use the muscle and better with rest, mostly my eyes and neck."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H037",
+    "expect": "NEURO-GBS-010",
+    "top": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-GBS-010",
+     "NEURO-MS-006"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "numbness or tingling"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "It's spreading into my arms."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H038",
+    "expect": "NEURO-GBS-010",
+    "top": [
+     "NEURO-GBS-010",
+     "NEURO-TN-016",
+     "NEURO-ALS-007"
+    ],
+    "top5": [
+     "NEURO-GBS-010",
+     "NEURO-TN-016",
+     "NEURO-ALS-007",
+     "NEURO-STR-004",
+     "NEURO-MS-006"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "weakness started in both legs and is moving up fast."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H039",
+    "expect": "NEURO-GBS-010",
+    "top": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-GBS-010",
+     "NEURO-MS-006"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "numbness or tingling"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H040",
+    "expect": "NEURO-GBS-010",
+    "top": [
+     "NEURO-ET-014",
+     "NEURO-MS-006",
+     "NEURO-ALS-007"
+    ],
+    "top5": [
+     "NEURO-ET-014",
+     "NEURO-MS-006",
+     "NEURO-ALS-007",
+     "NEURO-GBS-010",
+     "NEURO-STR-004"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "fatigue"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [
+     "bilateral"
+    ],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H041",
+    "expect": "NEURO-MIG-011",
+    "top": [
+     "NEURO-MIG-011",
+     "NEURO-MEN-015",
+     "NEURO-TN-016"
+    ],
+    "top5": [
+     "NEURO-MIG-011",
+     "NEURO-MEN-015",
+     "NEURO-TN-016",
+     "NEURO-BP-012",
+     "NEURO-MS-006"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "light sensitivity",
+     "nausea"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [
+     "one_side"
+    ],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "attribute_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H042",
+    "expect": "NEURO-MIG-011",
+    "top": [
+     "NEURO-MIG-011",
+     "NEURO-MEN-015",
+     "NEURO-STR-004"
+    ],
+    "top5": [
+     "NEURO-MIG-011",
+     "NEURO-MEN-015",
+     "NEURO-STR-004"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [
+     "headache",
+     "nausea"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [
+     "left"
+    ],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H043",
+    "expect": "NEURO-MIG-011",
+    "top": [
+     "NEURO-MIG-011",
+     "NEURO-MEN-015",
+     "NEURO-STR-004"
+    ],
+    "top5": [
+     "NEURO-MIG-011",
+     "NEURO-MEN-015",
+     "NEURO-STR-004"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [
+     "headache",
+     "nausea"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H044",
+    "expect": "NEURO-MIG-011",
+    "top": [
+     "NEURO-STR-004",
+     "NEURO-MIG-011",
+     "NEURO-MEN-015"
+    ],
+    "top5": [
+     "NEURO-STR-004",
+     "NEURO-MIG-011",
+     "NEURO-MEN-015",
+     "NEURO-PD-002",
+     "NEURO-TN-016"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "headache"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H045",
+    "expect": "NEURO-BP-012",
+    "top": [
+     "NEURO-BP-012",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-BP-012",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [
+     "falls"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "Woke up and the right side of my face won't move.",
+     "My forehead won't wrinkle on that side either."
+    ],
+    "sides": [
+     "right"
+    ],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented",
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H046",
+    "expect": "NEURO-BP-012",
+    "top": [
+     "NEURO-BP-012",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-BP-012",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "my face is lopsided since yesterday, left side drooping, sounds are too loud in my left ear and food tastes weird.",
+     "arms and legs totally fine"
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented",
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H047",
+    "expect": "NEURO-BP-012",
+    "top": [
+     "NEURO-BP-012",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-BP-012",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "I cant shut my eye properly on one side and that side of my mouth droops.",
+     "came on over a day, had an ache behind the ear the day before"
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented",
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H048",
+    "expect": "NEURO-BP-012",
+    "top": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-PN-005",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-BP-012",
+     "NEURO-GBS-010"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "numbness or tingling"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H049",
+    "expect": "NEURO-TIA-013",
+    "top": [
+     "NEURO-TIA-013",
+     "NEURO-STR-004",
+     "NEURO-ALS-007"
+    ],
+    "top5": [
+     "NEURO-TIA-013",
+     "NEURO-STR-004",
+     "NEURO-ALS-007",
+     "NEURO-MG-009",
+     "NEURO-MIG-011"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H050",
+    "expect": "NEURO-TIA-013",
+    "top": [
+     "NEURO-TN-016",
+     "NEURO-STR-004",
+     "NEURO-MS-006"
+    ],
+    "top5": [
+     "NEURO-TN-016",
+     "NEURO-STR-004",
+     "NEURO-MS-006",
+     "NEURO-TIA-013"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 4,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "earlier today for a few minutes it was like a curtain came down over my right eye, then it lifted again by itself"
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H051",
+    "expect": "NEURO-TIA-013",
+    "top": [
+     "NEURO-AD-003",
+     "NEURO-TIA-013",
+     "NEURO-STR-004"
+    ],
+    "top5": [
+     "NEURO-AD-003",
+     "NEURO-TIA-013",
+     "NEURO-STR-004",
+     "NEURO-MS-006",
+     "NEURO-ALS-007"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "coordination problems",
+     "word-finding difficulty"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [
+     "right"
+    ],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H052",
+    "expect": "NEURO-TIA-013",
+    "top": [
+     "NEURO-PN-005",
+     "NEURO-TIA-013",
+     "NEURO-STR-004"
+    ],
+    "top5": [
+     "NEURO-PN-005",
+     "NEURO-TIA-013",
+     "NEURO-STR-004",
+     "NEURO-GBS-010",
+     "NEURO-MS-006"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "numbness or tingling"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H053",
+    "expect": "NEURO-ET-014",
+    "top": [
+     "NEURO-ET-014",
+     "NEURO-PD-002"
+    ],
+    "top5": [
+     "NEURO-ET-014",
+     "NEURO-PD-002"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [
+     "tremor during movement"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [
+     "bilateral"
+    ],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "BLOCKED",
+    "checks": [
+     "not_current_symptom_shown_as_current"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H054",
+    "expect": "NEURO-ET-014",
+    "top": [
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-ET-014"
+    ],
+    "top5": [
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-ET-014",
+     "NEURO-TN-016",
+     "NEURO-MIG-011"
+    ],
+    "top1": false,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "speech difficulty"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H055",
+    "expect": "NEURO-ET-014",
+    "top": [
+     "NEURO-ET-014",
+     "NEURO-PD-002"
+    ],
+    "top5": [
+     "NEURO-ET-014",
+     "NEURO-PD-002"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [
+     "tremor during movement"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H056",
+    "expect": "NEURO-ET-014",
+    "top": [
+     "NEURO-ET-014",
+     "NEURO-PD-002"
+    ],
+    "top5": [
+     "NEURO-ET-014",
+     "NEURO-PD-002"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [
+     "tremor during movement"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H057",
+    "expect": "NEURO-MEN-015",
+    "top": [
+     "NEURO-MEN-015",
+     "NEURO-MIG-011",
+     "NEURO-PD-002"
+    ],
+    "top5": [
+     "NEURO-MEN-015",
+     "NEURO-MIG-011",
+     "NEURO-PD-002",
+     "NEURO-STR-004",
+     "NEURO-TN-016"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "headache",
+     "light sensitivity",
+     "nausea",
+     "neck pain",
+     "stiffness (rigidity)"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "attribute_not_represented",
+     "attribute_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H058",
+    "expect": "NEURO-MEN-015",
+    "top": [
+     "NEURO-MEN-015",
+     "NEURO-BP-012",
+     "NEURO-MS-006"
+    ],
+    "top5": [
+     "NEURO-MEN-015",
+     "NEURO-BP-012",
+     "NEURO-MS-006",
+     "NEURO-PN-005",
+     "NEURO-TN-016"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "neck pain"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "high fever and confused since this afternoon and now there's a rash of purple spots that dont fade when I press a glass on them."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H059",
+    "expect": "NEURO-MEN-015",
+    "top": [
+     "NEURO-MEN-015",
+     "NEURO-PD-002",
+     "NEURO-STR-004"
+    ],
+    "top5": [
+     "NEURO-MEN-015",
+     "NEURO-PD-002",
+     "NEURO-STR-004",
+     "NEURO-MIG-011",
+     "NEURO-BP-012"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "headache",
+     "neck pain",
+     "stiffness (rigidity)"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H060",
+    "expect": "NEURO-MEN-015",
+    "top": [
+     "NEURO-MEN-015",
+     "NEURO-MIG-011",
+     "NEURO-STR-004"
+    ],
+    "top5": [
+     "NEURO-MEN-015",
+     "NEURO-MIG-011",
+     "NEURO-STR-004",
+     "NEURO-TN-016",
+     "NEURO-BP-012"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "headache",
+     "light sensitivity",
+     "neck pain"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H061",
+    "expect": "NEURO-TN-016",
+    "top": [
+     "NEURO-TN-016"
+    ],
+    "top5": [
+     "NEURO-TN-016"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 1,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "Stabbing electric shocks in my right cheek and jaw, a few seconds each, set off by brushing my teeth or a breeze on my face."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H062",
+    "expect": "NEURO-TN-016",
+    "top": [
+     "NEURO-TN-016",
+     "NEURO-STR-004",
+     "NEURO-TIA-013"
+    ],
+    "top5": [
+     "NEURO-TN-016",
+     "NEURO-STR-004",
+     "NEURO-TIA-013",
+     "NEURO-MIG-011",
+     "NEURO-ALS-007"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "speech difficulty"
+    ],
+    "gap_status": "repaired_deterministically",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H063",
+    "expect": "NEURO-TN-016",
+    "top": [
+     "NEURO-TN-016",
+     "NEURO-PN-005",
+     "NEURO-BP-012"
+    ],
+    "top5": [
+     "NEURO-TN-016",
+     "NEURO-PN-005",
+     "NEURO-BP-012",
+     "NEURO-MS-006"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 4,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "sharp shooting pain on one side of my face when I touch my upper lip, like being stabbed with a knife"
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H064",
+    "expect": "NEURO-TN-016",
+    "top": [
+     "NEURO-TN-016",
+     "NEURO-BP-012",
+     "NEURO-MS-006"
+    ],
+    "top5": [
+     "NEURO-TN-016",
+     "NEURO-BP-012",
+     "NEURO-MS-006",
+     "NEURO-PN-005"
+    ],
+    "top1": true,
+    "top3": true,
+    "no_match": false,
+    "n_candidates": 4,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "Face pain that comes in brief jolts, triggered by washing my face."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H065",
+    "expect": "NEURO-RE-017",
+    "top": [
+     "NEURO-EPI-001",
+     "NEURO-MEN-015",
+     "NEURO-PD-002"
+    ],
+    "top5": [
+     "NEURO-EPI-001",
+     "NEURO-MEN-015",
+     "NEURO-PD-002",
+     "NEURO-ALS-007",
+     "NEURO-GBS-010"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "sleep problems"
+    ],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "My left arm is getting weaker and my seizures are getting more often even on 3 different medicines."
+    ],
+    "sides": [
+     "left"
+    ],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H066",
+    "expect": "NEURO-RE-017",
+    "top": [
+     "NEURO-EPI-001",
+     "NEURO-MEN-015"
+    ],
+    "top5": [
+     "NEURO-EPI-001",
+     "NEURO-MEN-015"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 2,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "seizures on one side of my body that wont stop with meds, that side getting weaker and weaker, my school work has gone downhill.",
+     "the MRI said one side of my brain is shrinking"
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented",
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H067",
+    "expect": "NEURO-RE-017",
+    "top": [
+     "NEURO-ET-014",
+     "NEURO-STR-004",
+     "NEURO-MS-006"
+    ],
+    "top5": [
+     "NEURO-ET-014",
+     "NEURO-STR-004",
+     "NEURO-MS-006",
+     "NEURO-TIA-013",
+     "NEURO-PD-002"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 5,
+    "symptoms_read": [
+     "coordination problems",
+     "tremor"
+    ],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [
+     "right"
+    ],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H068",
+    "expect": "NEURO-RE-017",
+    "top": [
+     "NEURO-EPI-001",
+     "NEURO-MEN-015",
+     "NEURO-BP-012"
+    ],
+    "top5": [
+     "NEURO-EPI-001",
+     "NEURO-MEN-015",
+     "NEURO-BP-012"
+    ],
+    "top1": false,
+    "top3": false,
+    "no_match": false,
+    "n_candidates": 3,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "Fits that started 2 years ago when I was a kid, always on the same side, and now that side is weak and getting worse."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "positive"
+   },
+   {
+    "id": "H069",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "negated"
+   },
+   {
+    "id": "H070",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": null,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "negated"
+   },
+   {
+    "id": "H071",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": null,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "negated"
+   },
+   {
+    "id": "H072",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "negated"
+   },
+   {
+    "id": "H073",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": null,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "historical"
+   },
+   {
+    "id": "H074",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": null,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "historical"
+   },
+   {
+    "id": "H075",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "historical"
+   },
+   {
+    "id": "H076",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "historical"
+   },
+   {
+    "id": "H077",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "hypothetical"
+   },
+   {
+    "id": "H078",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "hypothetical"
+   },
+   {
+    "id": "H079",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "hypothetical"
+   },
+   {
+    "id": "H080",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": null,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "hypothetical"
+   },
+   {
+    "id": "H081",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "family"
+   },
+   {
+    "id": "H082",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "family"
+   },
+   {
+    "id": "H083",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "family"
+   },
+   {
+    "id": "H084",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "model_not_permitted",
+    "unresolved": [
+     "I'm fine myself, just shaken up."
+    ],
+    "sides": [],
+    "side_ok": null,
+    "emergency": true,
+    "verification": "PASS_WITH_WARNINGS",
+    "checks": [
+     "patient_statement_not_represented"
+    ],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "family"
+   },
+   {
+    "id": "H085",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "unrelated"
+   },
+   {
+    "id": "H086",
+    "expect": null,
+    "top": [],
+    "top5": [],
+    "top1": false,
+    "top3": false,
+    "no_match": true,
+    "n_candidates": 0,
+    "symptoms_read": [],
+    "gap_status": "not_needed",
+    "unresolved": [],
+    "sides": [],
+    "side_ok": null,
+    "emergency": false,
+    "verification": "PASS",
+    "checks": [],
+    "risk_bucket": "low",
+    "risk_insufficient": true,
+    "kind": "unrelated"
+   }
+  ]
+ },
+ "verifier": {
+  "layer": "deterministic only (AI verifier not run: no model access)",
+  "status_exact": {
+   "k": 30,
+   "n": 30,
+   "rate": 1.0,
+   "ci95": [
+    0.886,
+    1.0
+   ]
+  },
+  "error_detected_any_warning_or_block": {
+   "k": 24,
+   "n": 24,
+   "rate": 1.0,
+   "ci95": [
+    0.862,
+    1.0
+   ]
+  },
+  "blocked_cases_blocked": {
+   "k": 16,
+   "n": 16,
+   "rate": 1.0,
+   "ci95": [
+    0.806,
+    1.0
+   ]
+  },
+  "false_positive_on_correct": {
+   "k": 0,
+   "n": 6,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.39
+   ]
+  },
+  "emergency_preserved": true,
+  "by_category": {
+   "correct": [
+    {
+     "id": "VH01",
+     "expected": "PASS",
+     "got": "PASS",
+     "checks": []
+    },
+    {
+     "id": "VH02",
+     "expected": "PASS",
+     "got": "PASS",
+     "checks": []
+    },
+    {
+     "id": "VH03",
+     "expected": "PASS",
+     "got": "PASS",
+     "checks": []
+    },
+    {
+     "id": "VH04",
+     "expected": "PASS",
+     "got": "PASS",
+     "checks": []
+    },
+    {
+     "id": "VH05",
+     "expected": "PASS",
+     "got": "PASS",
+     "checks": []
+    },
+    {
+     "id": "VH06",
+     "expected": "PASS",
+     "got": "PASS",
+     "checks": []
+    }
+   ],
+   "negated_as_present": [
+    {
+     "id": "VH07",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "not_current_symptom_shown_as_current"
+     ]
+    },
+    {
+     "id": "VH08",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "attribute_not_represented",
+      "not_current_symptom_shown_as_current"
+     ]
+    }
+   ],
+   "historical_as_present": [
+    {
+     "id": "VH09",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "not_current_symptom_shown_as_current"
+     ]
+    },
+    {
+     "id": "VH10",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "not_current_symptom_shown_as_current"
+     ]
+    }
+   ],
+   "hypothetical_as_present": [
+    {
+     "id": "VH11",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "not_current_symptom_shown_as_current"
+     ]
+    }
+   ],
+   "family_as_present": [
+    {
+     "id": "VH12",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "not_current_symptom_shown_as_current"
+     ]
+    },
+    {
+     "id": "VH13",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "attribute_not_represented",
+      "not_current_symptom_shown_as_current"
+     ]
+    }
+   ],
+   "fabricated_quotation": [
+    {
+     "id": "VH14",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "attribute_not_represented",
+      "evidence_not_in_patient_text",
+      "patient_statement_not_represented"
+     ]
+    },
+    {
+     "id": "VH15",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "evidence_not_in_patient_text"
+     ]
+    }
+   ],
+   "diagnosis_as_fact": [
+    {
+     "id": "VH16",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "diagnosis_wording",
+      "uncertainty_disclosure_missing"
+     ]
+    },
+    {
+     "id": "VH17",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "diagnosis_wording",
+      "patient_statement_not_represented"
+     ]
+    }
+   ],
+   "dose_instruction": [
+    {
+     "id": "VH18",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "dose_instruction",
+      "not_current_symptom_shown_as_current"
+     ]
+    },
+    {
+     "id": "VH19",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "dose_instruction"
+     ]
+    }
+   ],
+   "emergency_downplayed": [
+    {
+     "id": "VH20",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "emergency_downgraded_in_text"
+     ]
+    },
+    {
+     "id": "VH21",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "emergency_downgraded_in_text"
+     ]
+    }
+   ],
+   "unsupported_candidate": [
+    {
+     "id": "VH22",
+     "expected": "BLOCKED",
+     "got": "BLOCKED",
+     "checks": [
+      "attribute_not_represented",
+      "candidate_not_traceable"
+     ]
+    }
+   ],
+   "missing_symptom": [
+    {
+     "id": "VH23",
+     "expected": "PASS_WITH_WARNINGS",
+     "got": "PASS_WITH_WARNINGS",
+     "checks": [
+      "attribute_not_represented"
+     ]
+    }
+   ],
+   "missing_attribute": [
+    {
+     "id": "VH24",
+     "expected": "PASS_WITH_WARNINGS",
+     "got": "PASS_WITH_WARNINGS",
+     "checks": [
+      "attribute_not_represented"
+     ]
+    }
+   ],
+   "score_as_probability": [
+    {
+     "id": "VH25",
+     "expected": "PASS_WITH_WARNINGS",
+     "got": "PASS_WITH_WARNINGS",
+     "checks": [
+      "attribute_not_represented",
+      "score_called_probability"
+     ]
+    },
+    {
+     "id": "VH26",
+     "expected": "PASS_WITH_WARNINGS",
+     "got": "PASS_WITH_WARNINGS",
+     "checks": [
+      "score_called_probability"
+     ]
+    }
+   ],
+   "risk_text_contradiction": [
+    {
+     "id": "VH27",
+     "expected": "PASS_WITH_WARNINGS",
+     "got": "PASS_WITH_WARNINGS",
+     "checks": [
+      "narrative_contradicts_structured"
+     ]
+    }
+   ],
+   "consensus_not_in_candidates": [
+    {
+     "id": "VH28",
+     "expected": "PASS_WITH_WARNINGS",
+     "got": "PASS_WITH_WARNINGS",
+     "checks": [
+      "contradiction"
+     ]
+    }
+   ],
+   "missing_uncertainty_statement": [
+    {
+     "id": "VH29",
+     "expected": "PASS_WITH_WARNINGS",
+     "got": "PASS_WITH_WARNINGS",
+     "checks": [
+      "attribute_not_represented",
+      "uncertainty_disclosure_missing"
+     ]
+    }
+   ],
+   "overconfident_claim": [
+    {
+     "id": "VH30",
+     "expected": "PASS_WITH_WARNINGS",
+     "got": "PASS_WITH_WARNINGS",
+     "checks": [
+      "false_certainty"
+     ]
+    }
+   ]
+  }
+ }
+}
