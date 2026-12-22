@@ -217,18 +217,18 @@ sentence says "until now" or "like this". Please check these negation rules as w
 ## Versions this package describes
 | Source file | SHA-256 (first 16) |
 |---|---|
-| `app/services/clinical_rules.py` | `00dd0b14730e285a` |
+| `app/services/clinical_rules.py` | `3ea433abbcb376fd` |
 | `app/services/report_intake.py` | `4f70624c31a319b1` |
 | `app/agents/data_intake.py` | `21c19d41f23cfbef` |
 | `app/agents/risk.py` | `04f3f72afbd1be44` |
 | `app/agents/signal_analysis.py` | `390076667be1b01b` |
-| `app/agents/longitudinal.py` | `e54c6927f6988877` |
+| `app/agents/longitudinal.py` | `f31321a1537cd2ae` |
 | `app/agents/diagnostic.py` | `30ba87455026ba30` |
 | `app/agents/personalization.py` | `d77d1f8dddd42a73` |
 | `app/ml/monitoring.py` | `97abde04ec7bf408` |
 | `app/core/metric_semantics.py` | `efaa4ceb4e813e66` |
 | `data/diseases_curated.json` | `6ea3b1f4aa669ee5` |
-| `app/rag/knowledge_retriever.py` | `bd616c467d576a06` |
+| `app/rag/knowledge_retriever.py` | `855053a3f1b4c87f` |
 | `app/core/consensus.py` | `60f84bc57bedae0e` |
 | `app/services/output_verification.py` | `564d1c8f3d4d7aac` |
 | `app/services/gap_recognition.py` | `d0b77fb75c17aeb7` |
@@ -238,7 +238,7 @@ sentence says "until now" or "like this". Please check these negation rules as w
 | `app/services/safe_presentation.py` | `4de8c0e495eac055` |
 | `app/core/consent.py` | `098bd49ac2009f2d` |
 | `app/services/ai_recovery.py` | `afb13bdcc60e6cc5` |
-| `app/services/ai_synthesis.py` | `8675987074c654f2` |
+| `app/services/ai_synthesis.py` | `b2763555054ba73c` |
 
 ## Sign-off (to be completed by the reviewer, not by software)
 Name: ______  Registration no.: ______  Speciality: ______  Date: ______  Signature: ______

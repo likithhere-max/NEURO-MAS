@@ -273,7 +273,7 @@ _ACUTE = re.compile(r"\b(?:sudden(?:ly)?|abrupt(?:ly)?|all of a sudden|out of no
                     r"at the moment|this (?:morning|afternoon|evening)|(?:since|from|last) (?:this morning|yesterday|last night|night)|"
                     r"yesterday|woke up|came on|minutes?|hours?|hrs?)\b")
 _NOT_ACUTE = re.compile(r"\b(?:not|no|never|rather than|without|nothing|instead of)\b[^.;!?]{0,30}?\b(?:sudden(?:ly)?|abrupt(?:ly)?|"
-                        r"overnight)\b|\b(?:a )?(?:few|couple of|some|several) hours earlier\b|\bminutes? of\b")
+                        r"overnight)\b|\bcame on (?:very |quite |so |rather )?(?:gradual(?:ly)?|slowly|little by little|bit by bit|over (?:the )?(?:last |past )?(?:\w+ ){0,2}(?:weeks|months|years))\b|\b(?:a )?(?:few|couple of|some|several) hours earlier\b|\bminutes? of\b")
 _LONG_STANDING = re.compile(r"\bgradual(?:ly)?\b|\bslowly\b|\b(?:over|for|past|last|during)\b[^.;,!?]{0,28}\b(?:weeks|months?|years?)\b")
 _NOW_AND_THEN = re.compile(r"\b(?:sometimes|occasionally|at times|now and then|from time to time|there are (?:times|moments)|often|"
                            r"frequently|more and more|increasingly|during conversations?|in conversations?|when i'm (?:speaking|talking))\b")

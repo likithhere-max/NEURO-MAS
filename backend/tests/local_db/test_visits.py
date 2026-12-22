@@ -80,3 +80,12 @@ def test_who_may_enter_a_visit_date_and_which(w):
     assert send(w, w.own, "I forget names.", "pat", visit_date="2026-01-01", record_origin="synthetic").status_code == 403
     r = send(w, pid, "My face is drooping on one side.", visit_date="2026-01-01", record_origin="synthetic").json()
     assert r["workflow"]["is_emergency"] and w.s.sql(f"select count(*) from alerts where patient_id='{pid}'") != "0"    # an emergency is never dropped
+
+
+def test_a_yes_to_getting_worse_counts_in_the_series(w):
+    pid = w.api.post("/patients", headers=w.h["doc"], json={"full_name": "Third Fictional"}).json()["id"]
+    for day, worse in (("2026-10-01", "no"), ("2026-10-05", "yes"), ("2026-10-09", "yes")):
+        last = send(w, pid, "I often forget names.", visit_date=day, record_origin="synthetic", quick_check={"worse": worse})
+        assert last.status_code == 200
+    seen = next(r for n, r in last.json()["workflow"]["agent_results"].items() if n == "longitudinal_agent")["raw_payload"]["visit_history"]
+    assert seen["worsening_reported_on"] == ["2026-10-05", "2026-10-09"] and seen["stable_periods"] == []

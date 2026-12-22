@@ -499,7 +499,7 @@ def previous_assessments(client: Client, patient_id: str, before: str | None = N
         if before and day > before:
             continue
         out.append({"assessed_at": r.get("visit_date") or r.get("created_at"), "is_emergency": r.get("is_emergency"),
-                    "category": (r.get("risk") or {}).get("category"), "said": symptom_history.said(r["reported_text"]),
+                    "category": (r.get("risk") or {}).get("category"), "said": symptom_history.said(r["reported_text"], (r.get("extracted_json") or {}).get("quick_check")),
                     "symptoms": [{k: s.get(k) for k in ("name", "status", "frequency", "progression", "severity")}
                                  for s in ((r.get("extracted_json") or {}).get("symptoms") or [])]})
     return out[:limit]

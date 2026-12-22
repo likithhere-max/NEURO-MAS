@@ -94,12 +94,14 @@ def _level(rules: list[tuple[int, str]], text: str) -> tuple[int, str] | None:
     return None
 
 
-def said(text: str) -> dict:
+def said(text: str, quick_check: dict | None = None) -> dict:
     """What fixed rules read in one description: course, how often, how strong, who helped, which activities had trouble."""
     from app.services import clinical_text
     current = " ".join(c.text for c in clinical_text.clauses(text or "") if c.status not in ("past", "hypothetical", "other"))
     sentences = re.split(r"(?<=[.!?])\s+", text or "")
     out = {"course": clinical_text.progression(current)}
+    if (quick_check or {}).get("worse") == "yes":               # asked and answered; the risk rules count it the same way
+        out["course"] = "worsening"
     # "I still eat, bathe and dress on my own" says nothing about reminders, bills or appointments
     helped = " ".join(x for x in sentences if not re.search(r"\b(?:eat|bathe|wash|dress)\w*\b", x, re.I))
     for key, rules in (("often", _OFTEN), ("strong", _STRONG), ("help", _HELP)):
@@ -118,9 +120,12 @@ def series(now: dict, previous: list[dict]) -> dict | None:
     day = lambda v: str(v.get("assessed_at") or "")[:10]
     names: dict[str, str] = {}
     seen: dict[str, list[str]] = {}
+    known: set[str] = set()                    # symptoms the fixed rules know; the rest are the reader's own phrases
     for v in visits:
         for n in _current(v.get("symptoms") or []):
-            for k in keys(n) if {m.symptom for m in symptom_language.analyse(n)} else {n.lower()}:
+            concepts = {m.symptom for m in symptom_language.analyse(n)}
+            known |= concepts
+            for k in concepts or {n.lower()}:
                 names.setdefault(k, n)
                 if day(v) not in seen.setdefault(k, []):
                     seen[k].append(day(v))
@@ -151,7 +156,9 @@ def series(now: dict, previous: list[dict]) -> dict | None:
     return {
         "visits": len(visits), "from": day(visits[0]), "to": day(visits[-1]),
         "recurring_symptoms": recurring[:12],
-        "first_reported": sorted(({"symptom": label(k), "date": d[0]} for k, d in seen.items() if d[0] != day(visits[0])), key=lambda x: x["date"])[:12],
+        "first_reported": sorted(({"symptom": label(k), "date": d[0]} for k, d in seen.items() if d[0] != day(visits[0]) and k in known), key=lambda x: x["date"])[:12],
+        # phrases that are not a symptom the rules know ("sleep well", "daughter reminds"): kept, but not called new symptoms
+        "other_phrases": sorted(({"phrase": names[k], "date": d[0]} for k, d in seen.items() if k not in known), key=lambda x: x["date"])[:20],
         "frequency": steps("often", lambda s: s["words"]), "severity": steps("strong", lambda s: s["words"]),
         "assistance": steps("help", lambda s: HELP_LABEL[s["level"]]),
         "functional_difficulties": sorted(activities.values(), key=lambda x: x["first"]),

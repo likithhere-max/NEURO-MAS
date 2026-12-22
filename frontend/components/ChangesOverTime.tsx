@@ -31,7 +31,7 @@ export default function ChangesOverTime({ workflow }: { workflow: any }) {
       </p>
       <dl className="space-y-3">
         {h.recurring_symptoms?.length > 0 && (
-          <Row title="Recurring">{h.recurring_symptoms.slice(0, 6).map((x: any) => `${x.symptom} (${x.visits} visits)`).join(", ")}</Row>
+          <Row title="Recurring">{h.recurring_symptoms.slice(0, 6).map((x: any) => `${x.symptom} (${x.visits} ${x.visits === 1 ? "visit" : "visits"})`).join(", ")}</Row>
         )}
         {h.first_reported?.length > 0 && (
           <Row title="First reported later">{h.first_reported.slice(0, 6).map((x: any) => `${x.symptom} (${plainDate(x.date)})`).join(", ")}</Row>
@@ -39,13 +39,13 @@ export default function ChangesOverTime({ workflow }: { workflow: any }) {
         {h.frequency?.length > 1 && <Row title="How often"><Steps items={h.frequency} /></Row>}
         {h.severity?.length > 1 && <Row title="How strong"><Steps items={h.severity} /></Row>}
         {h.functional_difficulties?.length > 0 && (
-          <Row title="Daily activities">{h.functional_difficulties.map((x: any) => `${x.activity} (${x.visits} visits, since ${plainDate(x.first)})`).join(", ")}</Row>
+          <Row title="Daily activities">{h.functional_difficulties.map((x: any) => `${x.activity} (${x.visits} ${x.visits === 1 ? "visit" : "visits"}, since ${plainDate(x.first)})`).join(", ")}</Row>
         )}
         {h.assistance?.length > 1 && <Row title="Family help"><Steps items={h.assistance} /></Row>}
         {h.stable_periods?.length > 0 && (
           <Row title="Reported as unchanged">{h.stable_periods.map((x: any) => x.visits === 1 ? plainDate(x.from) : `${plainDate(x.from)} to ${plainDate(x.to)}`).join(", ")}</Row>
         )}
-        {h.worsening_reported_on?.length > 0 && <Row title="Reported as worse">on {h.worsening_reported_on.length} visits</Row>}
+        {h.worsening_reported_on?.length > 0 && <Row title="Reported as worse">on {h.worsening_reported_on.length} {h.worsening_reported_on.length === 1 ? "visit" : "visits"}</Row>}
         {!workflow.agent_results.longitudinal_agent.raw_payload.anomaly_reports && <Row title="Measured change">None. No readings were recorded.</Row>}
       </dl>
     </section>

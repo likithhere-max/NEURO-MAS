@@ -181,7 +181,7 @@ _rule("handwriting_change", _WRITE,
          r"different|worse|hard\w*|difficult\w*|trouble|changed|squiggl\w*|crooked|untidy|cannot read|read (?:my|it)|jagged|"
          r"(?:does |do )?not look (?:like|the same)|decipher|wonky|struggl\w*|seismograph|spider|gone to pot|goes"), gap=8)
 
-_WALK = _w(r"walk|walks|walking|gait|steps?|stride|getting around|getting about|getting across")
+_WALK = _w(r"walk|walks|walking|gait|(?<!order of )(?<!order of the )(?<!sequence of )(?<!all the )steps?|stride|getting around|getting about|getting across")
 _rule("walking_difficulty", _w(r"shuffl\w*|waddl\w*|limp(?:ing)?"))
 _rule("walking_difficulty", _WALK,
       _w(r"slow\w*|drag\w*|tiny|small|short\w*|hard\w*|difficult\w*|trouble|problem\w*|struggl\w*|freez\w*|frozen|stuck|"
@@ -232,7 +232,8 @@ _rule("memory_complaint", unless=r"forgot\w* how \w+", *[_w(r"forget(?!ting (?:w
                              r"slips? (?:out of )?my mind|slips my memory|same (?:question|thing|story) (?:again|twice|over)|"
                              r"misplac\w*|los(?:e|ing) track|blank(?:ed)? on|bhool\w*|no idea why i|does not stick|vanish\w* from my (?:head|mind)|"
                              r"(?:go|goes|gone|went) (?:clean )?(?:out of|from) my (?:head|mind)|complete blank|like a sieve|no recollection|"
-                             r"never heard of it|sticky notes|i repeat myself|keep(?:s)? repeating")])
+                             r"never heard of it|sticky notes|i repeat myself|keep(?:s)? repeating|repeat\w* (?:\w+ ){0,2}(?:questions?|stor(?:y|ies))|"
+                             r"ask\w* (?:\w+ ){0,3}same questions?|tell\w* (?:\w+ ){0,3}same stor(?:y|ies)")])
 _rule("memory_complaint", _w(r"where i (?:put|kept|left|parked)"), _w(r"forget\w*|remember|cannot find|search\w*|hunt\w*|no idea"),
       gap=6)
 

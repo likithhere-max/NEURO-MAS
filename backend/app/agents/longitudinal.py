@@ -150,7 +150,7 @@ class LongitudinalAgent(BaseNeuroAgent):
             {"assessed_at": payload.get("visit_date") or datetime.now(timezone.utc).isoformat(),
              "symptoms": [o for o in payload.get("observations") or [] if isinstance(o, dict)],
              "said": symptom_history.said(" ".join(str(o.get("free_text") or "") for o in payload.get("observations") or []
-                                                   if isinstance(o, dict) and "(verbatim)" in str(o.get("name"))))},
+                                                   if isinstance(o, dict) and "(verbatim)" in str(o.get("name"))), payload.get("quick_check"))},
             payload.get("previous_assessments") or [])
         history_findings = self._history_findings(history, series)
         if not trends and history:

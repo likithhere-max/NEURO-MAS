@@ -82,7 +82,7 @@ left right both one two half time times day days week weeks month months year ye
 seconds onset sudden severe mild moderate episode episodes attack attacks problem problems difficulty difficulties change
 changes loss ear ears muscle muscles light lights later stages stage early late movement movements activity rest symptoms symptom sensory psychic signs
 patient patients many less like small short usually typical typically cases disease disorder within between finding
-amounts pattern term suggestive couple place 1
+amounts pattern term suggestive couple place 1 last lasts lasting
 """.split())       # last two lines, 22 Dec 2026: filler of the entries' own prose ("in many patients", "shock-like")
 
 
